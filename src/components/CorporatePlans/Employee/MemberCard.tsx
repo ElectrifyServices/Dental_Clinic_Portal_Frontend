@@ -7,7 +7,7 @@ import {
   Button, PlanBadge,
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem
 } from '../../ui'; 
-
+ 
 interface MemberCardProps {
   employee: CorporateEmployee;
   plans: CorporatePlan[];
