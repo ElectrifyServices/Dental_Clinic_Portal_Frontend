@@ -1,0 +1,386 @@
+name: Compliance Evidence Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+      - ci/code
+      - ci/test
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'prisma/**'
+      - 'test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.github/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'prisma/**'
+      - 'test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.github/**'
+  workflow_dispatch:
+
+concurrency:
+  group: compliance-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  COMPONENT_NAME: DentalClinic_CoreService
+  COMPONENT_TYPE: backend
+  SYSTEM_NAME: Dental Clinic Platform
+  DATA_CLASSIFICATION: confidential
+  NODE_VERSION: '20.x'
+
+jobs:
+  compliance-scan:
+    name: Compliance Scan & Gate
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: compliance_zap
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      checks: write
+
+    steps:
+      # ── 1. Checkout this application repository ────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      # ── 2. Checkout Compliance Engine (SSH Deploy Key) ─────────────────────
+      - name: Setup SSH for Compliance Engine
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.COMPLIANCE_ENGINE_SSH_KEY }}
+
+      - name: Checkout Compliance Engine
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ElectrifyServices/security_compliance
+          ssh-key: ${{ secrets.COMPLIANCE_ENGINE_SSH_KEY }}
+          path: .compliance-engine
+          ref: main
+
+      # ── 3. Setup Node.js ───────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      # ── 4. Install Gitleaks ────────────────────────────────────────────────
+      # Pinned (rather than resolved from the GitHub API at run time) so the
+      # scan is reproducible and immune to unauthenticated API rate-limiting
+      # on shared Actions runner IPs, which previously caused this step to
+      # resolve a garbage version string and 404 on download.
+      - name: Install Gitleaks
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+        run: |
+          echo "Installing Gitleaks v${GITLEAKS_VERSION}..."
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz
+          sudo mv gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      # ── 5. Install Semgrep ─────────────────────────────────────────────────
+      - name: Install Semgrep
+        run: |
+          python3 -m pip install --break-system-packages semgrep || pipx install semgrep || pip install semgrep
+          semgrep --version
+
+      # ── 6. Install Trivy ───────────────────────────────────────────────────
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          trivy --version
+
+      # ── 7. Install repo dependencies (for npm audit) & generate Prisma ─────
+      - name: Install application dependencies
+        run: npm ci
+
+      # Some npm packages (e.g. bcrypt) bundle a Dockerfile used only to
+      # build native bindings from source on unsupported platforms. It is
+      # never used to build this app's own image, but container-scanning
+      # tools that walk the filesystem after install still flag it as our
+      # misconfiguration. Strip any such vendored Dockerfiles so only this
+      # repo's own container definitions (if any) are ever scanned.
+      - name: Remove vendored Dockerfiles from node_modules
+        run: find node_modules -iname 'Dockerfile*' -delete
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      # ── 8. Auto-generate systems config from env vars ──────────────────────
+      - name: Generate systems config
+        run: |
+          mkdir -p .compliance
+          cat > .compliance/systems.json << EOF
+          {
+            "catalogVersion": "1.0",
+            "system": {
+              "name": "${{ env.SYSTEM_NAME }}",
+              "dataClassification": "${{ env.DATA_CLASSIFICATION }}",
+              "certificationTargets": ["ISO-27001", "OWASP-ASVS"]
+            },
+            "components": [
+              {
+                "name": "${{ env.COMPONENT_NAME }}",
+                "type": "${{ env.COMPONENT_TYPE }}",
+                "path": "${{ github.workspace }}",
+                "owner": "${{ github.repository_owner }}"
+              }
+            ]
+          }
+          EOF
+
+      # ── 9. Run all security scans ──────────────────────────────────────────
+      - name: Run compliance scans
+        id: scan
+        run: |
+          mkdir -p .compliance/evidence .compliance/reports
+          node .compliance-engine/src/engine/adapter-runner.js scan \
+            --profile     pr-gate \
+            --component   "${{ env.COMPONENT_NAME }}" \
+            --system      .compliance/systems.json \
+            --output      .compliance/evidence \
+            --environment staging
+        continue-on-error: true
+
+      # ── 9b. Build + start the app, then run a REAL OWASP ZAP DAST scan ───────
+      # Replaces the earlier step that wrote a hard-coded "PASS / 0 findings"
+      # manifest without scanning anything. GitHub-hosted runners ship Docker,
+      # so the official ZAP image scans the app started on this same runner via
+      # host.docker.internal. Test-only values are generated at run time and
+      # nothing here uses real secrets or a deployed URL.
+      - name: Prepare DAST test environment
+        run: |
+          {
+            echo "PORT=3002"
+            echo "NODE_ENV=production"
+            echo "LOG_LEVEL=error"
+            echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)"
+            echo "JWT_REFRESH_SECRET=$(openssl rand -hex 32)"
+            echo "JWT_AUDIENCE=compliance-dast"
+            echo "JWT_ISSUER=compliance-dast"
+            echo "REDIS_URL=redis://localhost:6379"
+            echo "REDIS_HOST=localhost"
+            echo "REDIS_PORT=6379"
+            echo "FRONTEND_URL=http://localhost:5173"
+            echo "APP_BASE_URL=http://localhost:3002"
+            echo "DATABASE_URL=postgresql://postgres@localhost:5432/compliance_zap"
+          } >> "$GITHUB_ENV"
+
+      - name: Build application for DAST scan
+        run: npm run build
+        continue-on-error: true
+
+      - name: Apply database migrations to the DAST test database
+        run: npx prisma migrate deploy
+        continue-on-error: true
+
+      - name: Start application
+        run: |
+          nohup node dist/main > app.log 2>&1 &
+          echo $! > app.pid
+        continue-on-error: true
+
+      - name: Wait for application to be ready
+        run: |
+          for i in $(seq 1 45); do
+            if curl -sf "http://localhost:$PORT/health" > /dev/null; then
+              echo "Application is up."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application did not become ready in time - ZAP will report this as an error."
+          tail -n 60 app.log || true
+        continue-on-error: true
+
+      - name: Run OWASP ZAP DAST scan
+        run: |
+          node .compliance-engine/src/engine/adapter-runner.js scan \
+            --profile     full-compliance \
+            --component   "${{ env.COMPONENT_NAME }}" \
+            --system      .compliance/systems.json \
+            --output      .compliance/evidence \
+            --environment local \
+            --tools       zap \
+            --target-url  "http://host.docker.internal:$PORT"
+        continue-on-error: true
+
+      - name: Stop application
+        if: always()
+        run: |
+          if [ -f app.pid ]; then kill "$(cat app.pid)" 2>/dev/null || true; fi
+
+      # ── 10. Evaluate controls and generate full remediation report ──────────
+      - name: Generate compliance report
+        id: report
+        run: |
+          node .compliance-engine/src/engine/adapter-runner.js report \
+            --profile     pr-gate \
+            --system      .compliance/systems.json \
+            --evidence    .compliance/evidence \
+            --environment staging \
+            --out         .compliance/reports
+        continue-on-error: true
+
+      # ── 11. Parse the release decision from the JSON report ────────────────
+      - name: Parse release decision
+        id: decision
+        run: |
+          REPORT_JSON=$(ls .compliance/reports/*_compliance-report.json 2>/dev/null | tail -1)
+          if [ -z "$REPORT_JSON" ]; then
+            echo "release_decision=ERROR"    >> $GITHUB_OUTPUT
+            echo "verified=0"               >> $GITHUB_OUTPUT
+            echo "fail=0"                   >> $GITHUB_OUTPUT
+            echo "partial=0"                >> $GITHUB_OUTPUT
+            echo "blockers=Report generation failed — check scan step logs" >> $GITHUB_OUTPUT
+          else
+            DECISION=$(node -e "const r=require('./$REPORT_JSON');console.log(r.release?.releaseDecision||'UNKNOWN')")
+            VERIFIED=$(node  -e "const r=require('./$REPORT_JSON');console.log(r.counts?.VERIFIED||0)")
+            FAIL=$(node      -e "const r=require('./$REPORT_JSON');console.log(r.counts?.FAIL||0)")
+            PARTIAL=$(node   -e "const r=require('./$REPORT_JSON');console.log(r.counts?.PARTIAL||0)")
+            BLOCKERS=$(node  -e "const r=require('./$REPORT_JSON');(r.release?.blockers||[]).forEach(b=>console.log('- ❌ '+b))")
+            echo "release_decision=$DECISION" >> $GITHUB_OUTPUT
+            echo "verified=$VERIFIED"         >> $GITHUB_OUTPUT
+            echo "fail=$FAIL"                 >> $GITHUB_OUTPUT
+            echo "partial=$PARTIAL"           >> $GITHUB_OUTPUT
+            {
+              echo "blockers<<EOF"
+              echo "$BLOCKERS"
+              echo "EOF"
+            } >> $GITHUB_OUTPUT
+          fi
+
+      # ── 12. Post PR comment with gate result ───────────────────────────────
+      - name: Post compliance summary to PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const decision  = '${{ steps.decision.outputs.release_decision }}';
+            const verified  = '${{ steps.decision.outputs.verified }}';
+            const fail      = '${{ steps.decision.outputs.fail }}';
+            const partial   = '${{ steps.decision.outputs.partial }}';
+            const blockers  = `${{ steps.decision.outputs.blockers }}`;
+            const component = '${{ env.COMPONENT_NAME }}';
+            const system    = '${{ env.SYSTEM_NAME }}';
+            const runUrl    = `https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`;
+            const icon   = decision === 'ALLOW' ? '✅' : decision === 'BLOCK' ? '❌' : '⚠️';
+            const status = decision === 'ALLOW'
+              ? 'ALLOW — No critical blockers found'
+              : decision === 'BLOCK'
+              ? 'BLOCK — Critical/high findings must be fixed before merge'
+              : 'MANUAL APPROVAL REQUIRED';
+
+            const body = [
+              `## ${icon} Compliance Gate: **${status}**`,
+              `> **System:** ${system} | **Component:** \`${component}\``,
+              ``,
+              `| Status | Count |`,
+              `| --- | --- |`,
+              `| ✅ VERIFIED | ${verified} |`,
+              `| ❌ FAIL | ${fail} |`,
+              `| ⚠️ PARTIAL | ${partial} |`,
+              ``,
+              blockers ? `### Blockers preventing merge:\n${blockers}\n` : '',
+              `📄 **[Download Full Report with Issue / Source / Cause / Solution](${runUrl})** → Artifacts → \`compliance-report\``,
+              ``,
+              `> _Generated by the Compliance Evidence Platform — evidence retained for 400 days_`,
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo:  context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c =>
+              c.user.type === 'Bot' && c.body.includes('Compliance Gate'));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner:      context.repo.owner,
+                repo:       context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner:        context.repo.owner,
+                repo:         context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      # ── 13. Upload evidence manifests (400 days) ───────────────────────────
+      - name: Upload evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: compliance-evidence-${{ github.run_id }}
+          path: .compliance/evidence/
+          retention-days: 400
+
+      # ── 14. Upload full compliance report (400 days) ───────────────────────
+      - name: Upload compliance report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: compliance-report-${{ github.run_id }}
+          path: .compliance/reports/
+          retention-days: 400
+
+      # ── 15. Fail the check to block the PR merge ───────────────────────────
+      - name: Enforce gate decision
+        run: |
+          DECISION="${{ steps.decision.outputs.release_decision }}"
+          echo "Release decision: $DECISION"
+          if [ "$DECISION" = "BLOCK" ]; then
+            echo ""
+            echo "COMPLIANCE GATE: BLOCKED"
+            echo "Critical or high severity findings exist. Fix them before merging."
+            echo "Download the 'compliance-report' artifact for the full remediation playbook."
+            exit 1
+          elif [ "$DECISION" = "ERROR" ]; then
+            echo "COMPLIANCE GATE: ERROR — report could not be generated"
+            exit 1
+          else
+            echo "COMPLIANCE GATE: $DECISION — merge is permitted"
+            exit 0
+          fi

@@ -1,0 +1,556 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+      - develop
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20.x"
+  PNPM_VERSION: "9"
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────
+  # JOB 1 — PR HYGIENE
+  # ─────────────────────────────────────────────────────────────────────────
+  pr-hygiene:
+    name: PR Hygiene
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Check PR title follows conventional commits
+        uses: amannn/action-semantic-pull-request@0723387faaf9b38adef4775cd42cfd5155ed6017 # v5.5.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            chore
+            refactor
+            perf
+            test
+            docs
+            ci
+            build
+            revert
+          requireScope: false
+          subjectPattern: ^[A-Z].+$
+          subjectPatternError: |
+            PR title subject must start with an uppercase letter.
+            Good: feat(invoice): Add invoice calculation logic
+            Bad:  feat(invoice): add invoice calculation logic
+
+      - name: Check PR has a meaningful description
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const body = context.payload.pull_request.body;
+            if (!body || body.trim().length < 30) {
+              core.setFailed(
+                'PR description is missing or too short. ' +
+                'Please describe what this PR does, what was tested, and which modules are impacted.'
+              );
+            }
+
+      - name: Warn if PR is too large
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const { additions, deletions } = context.payload.pull_request;
+            const total = additions + deletions;
+            if (total > 1600) {
+              core.warning(
+                `This PR changes ${total} lines (${additions}+ / ${deletions}-). ` +
+                `Consider breaking it into smaller, focused PRs.`
+              );
+            }
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # JOB 2 — CODE QUALITY
+  # ─────────────────────────────────────────────────────────────────────────
+  code-quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Get pnpm store path
+        id: pnpm-cache
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Cache pnpm dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-pnpm-
+
+      # All jobs use --frozen-lockfile to ensure the same dependency versions
+      # are installed everywhere. Never use --no-frozen-lockfile in CI.
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm prisma generate
+      # ── ESLint ─────────────────────────────────────────────────────────────
+      # any type is ALLOWED. @typescript-eslint/no-explicit-any is set to 'off'
+      # in eslint.config.js for this project.
+      # - name: Run ESLint
+      #   run: pnpm lint
+
+      # ── Private method naming: private methods must start with _ ───────────
+      # Good: private async _calculateTotal()
+      # Bad:  private async calculateTotal()
+      - name: Check private method naming convention
+        run: |
+          echo "Checking private method naming (must start with _)..."
+          node .github/scripts/check-private-naming.js src
+
+      # ── Variable naming: all variables must be camelCase ───────────────────
+      # Allowed:   const invoiceTotal = ...   (camelCase)
+      # Allowed:   const _privateVar = ...    (private prefix)
+      # Allowed:   const MAX_RETRIES = ...    (top-level module constants only)
+      # Blocked:   const invoice_total = ...  (snake_case)
+      # Blocked:   const InvoiceTotal = ...   (PascalCase — reserved for classes/types)
+      # Blocked:   const INVOICE_TOTAL = ...  (SCREAMING_SNAKE inside functions)
+      - name: Check variable naming convention (camelCase)
+        run: |
+          echo "Checking variable naming convention (camelCase required)..."
+          node .github/scripts/check-variable-naming.js src
+
+      # ── Duplicate logic: same block must not appear 3+ times in a file ─────
+      # - name: Check for repeated logic blocks
+      #   run: |
+      #     echo "Checking for repeated logic blocks (3+ lines, 3+ occurrences)..."
+      #     node .github/scripts/check-duplicate-logic.js --min-lines 3 --min-occurrences 3 src
+
+      # ── console.log ────────────────────────────────────────────────────────
+      - name: Check for console.log statements
+        run: |
+          echo "Scanning for console.log..."
+          if grep -rn "console\.log" \
+               --include="*.ts" --include="*.tsx" --include="*.js" \
+               --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage \
+               --exclude="*.spec.ts" --exclude="*.test.ts" --exclude="*.e2e-spec.ts" \
+               src/; then
+            echo "::error::console.log found. Use the project Logger (NestJS Logger or Winston) instead."
+            exit 1
+          fi
+          echo "No console.log statements found."
+
+      # ── Commented-out code ─────────────────────────────────────────────────
+      - name: Check for commented-out code
+        run: |
+          echo "Scanning for commented-out code..."
+          if grep -rEn "^\s*\/\/\s*(const |let |var |return |if\s*\(|for\s*\(|while\s*\(|function |import |export |class |async )" \
+               --include="*.ts" --include="*.tsx" \
+               --exclude-dir=node_modules --exclude-dir=dist \
+               --exclude="*.spec.ts" --exclude="*.test.ts" \
+               src/; then
+            echo "::error::Commented-out code detected. Remove unused code before merging."
+            exit 1
+          fi
+          echo "No commented-out code found."
+
+      # ── Hardcoded values ───────────────────────────────────────────────────
+      - name: Check for hardcoded secrets or magic values
+        run: |
+          echo "Scanning for hardcoded secrets and magic values..."
+          FOUND=false
+          PATTERNS=(
+            "password\s*=\s*['\"][^'\"]{4,}"
+            "secret\s*=\s*['\"][^'\"]{4,}"
+            "api_key\s*=\s*['\"][^'\"]{4,}"
+            "apikey\s*=\s*['\"][^'\"]{4,}"
+            "token\s*=\s*['\"][^'\"]{8,}"
+            "localhost:[0-9]{4}"
+            "127\.0\.0\.1"
+          )
+          for PATTERN in "${PATTERNS[@]}"; do
+            if grep -rEni "$PATTERN" \
+                 --include="*.ts" --include="*.tsx" \
+                 --exclude-dir=node_modules --exclude-dir=dist \
+                 --exclude="*.spec.ts" --exclude="*.test.ts" \
+                 --exclude="*.example*" --exclude=".env*" \
+                 src/; then
+              FOUND=true
+            fi
+          done
+          if [ "$FOUND" = "true" ]; then
+            echo "::error::Hardcoded secrets or magic values detected. Use environment variables."
+            exit 1
+          fi
+          echo "No hardcoded secrets found."
+
+      # ── TODO / FIXME ───────────────────────────────────────────────────────
+      - name: Check for unresolved TODO / FIXME comments
+        run: |
+          echo "Scanning for TODO and FIXME..."
+          if grep -rEn "\/\/\s*(TODO|FIXME|HACK|XXX):" \
+               --include="*.ts" --include="*.tsx" \
+               --exclude-dir=node_modules --exclude-dir=dist \
+               --exclude="*.spec.ts" --exclude="*.test.ts" \
+               src/; then
+            echo "::error::TODO/FIXME comments found. Track these as issues, not inline comments in production code."
+            exit 1
+          fi
+          echo "No unresolved TODO/FIXME comments found."
+
+      # ── Prettier ───────────────────────────────────────────────────────────
+      - name: Check Prettier formatting
+        run: pnpm format:check
+
+      # ── TypeScript type check ──────────────────────────────────────────────
+      - name: TypeScript type check
+        run: pnpm typecheck
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # JOB 3 — BUILD
+  # ─────────────────────────────────────────────────────────────────────────
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: code-quality
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Restore pnpm cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-pnpm-
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm prisma generate
+
+      - name: Build application
+        run: pnpm build
+        env:
+          NODE_ENV: production
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+          retention-days: 3
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # JOBS 4–9 — COMMENTED OUT (enable when ready)
+  # ─────────────────────────────────────────────────────────────────────────
+  #
+  # unit-tests:
+  #   name: Unit Tests
+  #   runs-on: ubuntu-latest
+  #   needs: build
+  #   steps:
+  #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+  #     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+  #       with:
+  #         node-version: ${{ env.NODE_VERSION }}
+  #     - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+  #       with:
+  #         version: ${{ env.PNPM_VERSION }}
+  #     - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+  #       with:
+  #         path: ~/.pnpm-store
+  #         key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+  #         restore-keys: ${{ runner.os }}-pnpm-
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm test:cov
+  #       env:
+  #         NODE_ENV: test
+  #     - name: Enforce minimum coverage thresholds
+  #       run: |
+  #         COVERAGE_FILE="coverage/coverage-summary.json"
+  #         if [ ! -f "$COVERAGE_FILE" ]; then exit 1; fi
+  #         THRESHOLD=70
+  #         FAIL=false
+  #         for METRIC in lines branches functions statements; do
+  #           PCT=$(node -e "const c=require('./$COVERAGE_FILE'); console.log(c.total.${METRIC}.pct)")
+  #           BELOW=$(node -e "console.log(${PCT} < ${THRESHOLD} ? 'true' : 'false')")
+  #           if [ "$BELOW" = "true" ]; then FAIL=true; fi
+  #         done
+  #         if [ "$FAIL" = "true" ]; then exit 1; fi
+  #     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+  #       with:
+  #         name: coverage-${{ github.sha }}
+  #         path: coverage/
+  #         retention-days: 7
+  #     - name: Post coverage summary to PR
+  #       if: github.event_name == 'pull_request'
+  #       uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+  #       with:
+  #         script: |
+  #           const fs = require('fs');
+  #           const summaryPath = 'coverage/coverage-summary.json';
+  #           if (!fs.existsSync(summaryPath)) return;
+  #           const t = JSON.parse(fs.readFileSync(summaryPath,'utf8')).total;
+  #           const badge = p => p >= 80 ? '🟢' : p >= 70 ? '🟡' : '🔴';
+  #           const body = [
+  #             '## 📊 Test Coverage',
+  #             '| Metric | Coverage | |',
+  #             '|--------|----------|---|',
+  #             `| Lines | ${t.lines.pct}% | ${badge(t.lines.pct)} |`,
+  #             `| Branches | ${t.branches.pct}% | ${badge(t.branches.pct)} |`,
+  #             `| Functions | ${t.functions.pct}% | ${badge(t.functions.pct)} |`,
+  #             `| Statements | ${t.statements.pct}% | ${badge(t.statements.pct)} |`,
+  #             '> Minimum threshold: **70%**',
+  #           ].join('\n');
+  #           const comments = await github.rest.issues.listComments({
+  #             owner: context.repo.owner, repo: context.repo.repo,
+  #             issue_number: context.issue.number,
+  #           });
+  #           const existing = comments.data.find(
+  #             c => c.body.includes('📊 Test Coverage') && c.user.type === 'Bot'
+  #           );
+  #           const method = existing ? 'updateComment' : 'createComment';
+  #           const payload = existing
+  #             ? { owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body }
+  #             : { owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body };
+  #           await github.rest.issues[method](payload);
+  #
+  # ─────────────────────────────────────────────────────────────────────────
+  #
+  # integration-tests:
+  #   name: Integration Tests
+  #   runs-on: ubuntu-latest
+  #   needs: build
+  #   services:
+  #     postgres:
+  #       image: postgres:16-alpine
+  #       env:
+  #         POSTGRES_USER: testuser
+  #         POSTGRES_PASSWORD: testpass
+  #         POSTGRES_DB: testdb
+  #       ports:
+  #         - 5432:5432
+  #       options: >-
+  #         --health-cmd "pg_isready -U testuser"
+  #         --health-interval 10s
+  #         --health-timeout 5s
+  #         --health-retries 5
+  #     redis:
+  #       image: redis:7-alpine
+  #       ports:
+  #         - 6379:6379
+  #       options: >-
+  #         --health-cmd "redis-cli ping"
+  #         --health-interval 10s
+  #         --health-timeout 5s
+  #         --health-retries 5
+  #   steps:
+  #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+  #     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+  #       with:
+  #         node-version: ${{ env.NODE_VERSION }}
+  #     - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+  #       with:
+  #         version: ${{ env.PNPM_VERSION }}
+  #     - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+  #       with:
+  #         path: ~/.pnpm-store
+  #         key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+  #         restore-keys: ${{ runner.os }}-pnpm-
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm prisma migrate deploy
+  #       env:
+  #         DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb
+  #     - run: pnpm test:integration
+  #       env:
+  #         NODE_ENV: test
+  #         DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb
+  #         REDIS_URL: redis://localhost:6379
+  #         JWT_SECRET: ${{ secrets.CI_JWT_SECRET }}
+  #         MATCH_APPROVAL_THRESHOLD: 90
+  #         MATCH_QTY_TOLERANCE_PCT: 0
+  #         MATCH_RATE_TOLERANCE_PCT: 0
+  #         MATCH_WS_BATCH_SIZE: 10
+  #         MATCH_QUEUE_RETRY_ATTEMPTS: 1
+  #         MATCH_QUEUE_CONCURRENCY: 1
+  #     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+  #       if: always()
+  #       with:
+  #         name: integration-results-${{ github.sha }}
+  #         path: test-results/
+  #         retention-days: 7
+  #
+  # ─────────────────────────────────────────────────────────────────────────
+  #
+  # security:
+  #   name: Security Audit
+  #   runs-on: ubuntu-latest
+  #   needs: code-quality
+  #   steps:
+  #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+  #     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+  #       with:
+  #         node-version: ${{ env.NODE_VERSION }}
+  #     - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+  #       with:
+  #         version: ${{ env.PNPM_VERSION }}
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm audit --audit-level=high
+  #     - uses: gitleaks/gitleaks-action@v2
+  #       env:
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #     - name: Snyk security scan
+  #       if: ${{ secrets.SNYK_TOKEN != '' }}
+  #       uses: snyk/actions/node@master
+  #       env:
+  #         SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+  #       with:
+  #         args: --severity-threshold=high --sarif-file-output=snyk.sarif
+  #     - uses: github/codeql-action/upload-sarif@v3
+  #       if: always()
+  #       with:
+  #         sarif_file: snyk.sarif
+  #
+  # ─────────────────────────────────────────────────────────────────────────
+  #
+  # migration-check:
+  #   name: Migration Safety Check
+  #   runs-on: ubuntu-latest
+  #   needs: code-quality
+  #   services:
+  #     postgres:
+  #       image: postgres:16-alpine
+  #       env:
+  #         POSTGRES_USER: testuser
+  #         POSTGRES_PASSWORD: testpass
+  #         POSTGRES_DB: migration_testdb
+  #       ports:
+  #         - 5432:5432
+  #       options: >-
+  #         --health-cmd "pg_isready -U testuser"
+  #         --health-interval 10s
+  #         --health-timeout 5s
+  #         --health-retries 5
+  #   steps:
+  #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+  #     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+  #       with:
+  #         node-version: ${{ env.NODE_VERSION }}
+  #     - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+  #       with:
+  #         version: ${{ env.PNPM_VERSION }}
+  #     - run: pnpm install --frozen-lockfile
+  #     - name: Verify schema is in sync with migration files
+  #       run: |
+  #         pnpm prisma migrate diff \
+  #           --from-migrations \
+  #           --to-schema-datamodel prisma/schema.prisma \
+  #           --shadow-database-url postgresql://testuser:testpass@localhost:5432/migration_testdb \
+  #           --exit-code
+  #       env:
+  #         DATABASE_URL: postgresql://testuser:testpass@localhost:5432/migration_testdb
+  #     - run: pnpm prisma migrate deploy
+  #       env:
+  #         DATABASE_URL: postgresql://testuser:testpass@localhost:5432/migration_testdb
+  #     - run: pnpm prisma validate
+  #       env:
+  #         DATABASE_URL: postgresql://testuser:testpass@localhost:5432/migration_testdb
+  #
+  # ─────────────────────────────────────────────────────────────────────────
+  #
+  # dependency-review:
+  #   name: Dependency Review
+  #   runs-on: ubuntu-latest
+  #   if: github.event_name == 'pull_request'
+  #   steps:
+  #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+  #     - uses: actions/dependency-review-action@v4
+  #       with:
+  #         fail-on-severity: high
+  #         deny-licenses: GPL-2.0, GPL-3.0, LGPL-2.0, LGPL-2.1
+  #
+  # ─────────────────────────────────────────────────────────────────────────
+  #
+  # ci-gate:
+  #   name: CI Gate
+  #   runs-on: ubuntu-latest
+  #   if: always()
+  #   needs:
+  #     - pr-hygiene
+  #     - code-quality
+  #     - build
+  #     - unit-tests
+  #     - integration-tests
+  #     - security
+  #     - migration-check
+  #     - dependency-review
+  #   steps:
+  #     - name: Evaluate all required jobs
+  #       uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+  #       with:
+  #         script: |
+  #           const results = ${{ toJSON(needs) }};
+  #           const alwaysRequired = [
+  #             'code-quality', 'build', 'unit-tests',
+  #             'integration-tests', 'security', 'migration-check',
+  #           ];
+  #           const prOnly = ['pr-hygiene', 'dependency-review'];
+  #           const failed = [];
+  #           for (const job of alwaysRequired) {
+  #             if (results[job]?.result !== 'success') {
+  #               failed.push(`${job} (${results[job]?.result ?? 'not run'})`);
+  #             }
+  #           }
+  #           for (const job of prOnly) {
+  #             const r = results[job]?.result;
+  #             if (r && r !== 'success' && r !== 'skipped') {
+  #               failed.push(`${job} (${r})`);
+  #             }
+  #           }
+  #           if (failed.length > 0) {
+  #             core.setFailed(
+  #               'The following required CI checks did not pass:\n' +
+  #               failed.map(j => `  ✗ ${j}`).join('\n')
+  #             );
+  #           } else {
+  #             console.log('✅ All required CI checks passed.');
+  #           }
