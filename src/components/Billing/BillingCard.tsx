@@ -1,5 +1,16 @@
 import React, { useState } from "react";
-import { Phone, MoreVertical, Eye, History, IndianRupee, Send, Trash2, MessageCircle } from "lucide-react";
+import { PreviousBillsModal } from "./PreviousBillsModal";
+import {
+  Phone,
+  MoreVertical,
+  ChevronDown,
+  Eye,
+  History,
+  IndianRupee,
+  Send,
+  Trash2,
+  MessageCircle,
+} from "lucide-react";
 import {
   Button,
   StatusBadge,
@@ -84,7 +95,7 @@ export const BillingCard: React.FC<BillingCardProps> = ({
   onDelete,
   onWhatsapp,
 }) => {
-  const [_showPrevious, _setShowPrevious] = useState(false);
+  const [showPrevious, setShowPrevious] = useState(false);
 
   const avatarGrad = (name: string) => {
     const safeName = name || "P";
@@ -93,7 +104,7 @@ export const BillingCard: React.FC<BillingCardProps> = ({
 
   const mainStatus = invoice.status?.toLowerCase() || "draft";
   const mainMeta = STATUS_META[mainStatus] || { label: invoice.status, variant: "gray" };
-  const _hasMultiple = invoice.allInvoices && invoice.allInvoices.length > 1;
+  const hasMultiple = invoice.allInvoices && invoice.allInvoices.length > 1;
 
   const ActionMenu = ({ inv }: { inv: Invoice }) => {
     const statusLower = inv.status?.toLowerCase() || "draft";
@@ -147,9 +158,9 @@ export const BillingCard: React.FC<BillingCardProps> = ({
       <div className="flex flex-nowrap items-start gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div
-            className={`w-10 h-10 rounded-xl bg-linear-to-br ${avatarGrad(
+            className={`w-10 h-10 rounded-xl bg-gradient-to-br ${avatarGrad(
               invoice.patientName
-            )} flex items-center justify-center text-white font-black text-sm shrink-0 shadow-sm`}
+            )} flex items-center justify-center text-white font-black text-sm flex-shrink-0 shadow-sm`}
           >
             {invoice.patientName ? invoice.patientName[0]?.toUpperCase() : "P"}
           </div>
@@ -159,7 +170,7 @@ export const BillingCard: React.FC<BillingCardProps> = ({
             </h3>
             {invoice.phone && (
               <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5 whitespace-nowrap">
-                <Phone className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                <Phone className="w-3.5 h-3.5 opacity-60 flex-shrink-0" />
                 <span>{invoice.phone}</span>
               </p>
             )}

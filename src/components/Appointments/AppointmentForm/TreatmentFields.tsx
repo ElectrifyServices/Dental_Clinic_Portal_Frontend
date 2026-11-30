@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../../types/api";
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import React, { useState, useEffect } from "react";
@@ -37,7 +36,7 @@ interface TreatmentFieldsProps {
   fee: number;
   patientConcern: string;
   notes: string;
-  appointmentTypes: ApiAny[];
+  appointmentTypes: any[];
   onChange: (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -111,7 +110,7 @@ export const TreatmentFields: React.FC<TreatmentFieldsProps> = ({
                     if (onTreatmentTypeChange) {
                       onTreatmentTypeChange(val);
                     } else {
-                      onChange({ target: { name: "treatmentType", value: val } } as ApiAny);
+                      onChange({ target: { name: "treatmentType", value: val } } as any);
                     }
                   }
                 }}
@@ -127,7 +126,7 @@ export const TreatmentFields: React.FC<TreatmentFieldsProps> = ({
                   if (onTreatmentTypeChange) {
                     onTreatmentTypeChange("");
                   } else {
-                    onChange({ target: { name: "treatmentType", value: "" } } as ApiAny);
+                    onChange({ target: { name: "treatmentType", value: "" } } as any);
                   }
                 }}
                 className="h-11 px-3"
@@ -145,7 +144,7 @@ export const TreatmentFields: React.FC<TreatmentFieldsProps> = ({
                 } else {
                   onChange({
                     target: { name: "treatmentType", value: val }
-                  } as ApiAny);
+                  } as any);
                 }
               }}
               options={allOptions.map(opt => ({ label: opt, value: opt }))}

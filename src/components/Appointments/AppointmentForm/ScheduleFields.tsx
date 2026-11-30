@@ -1,7 +1,6 @@
-import type { ApiAny } from "../../../types/api";
 import React, { useMemo, useEffect } from "react";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/Select";
-import { Button } from "@/components/ui";
+import { Button, Pagination } from "@/components/ui";
 import { Calendar, Clock, Loader2, CheckCircle, Stethoscope } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { useAvailableSlotsQuery } from "../../../hooks/appointments/useAvailableSlotsQuery";
@@ -11,7 +10,7 @@ interface ScheduleFieldsProps {
   time: string;
   duration: string;
   doctorId: string;
-  doctors: ApiAny[];
+  doctors: any[];
   doctorSearch: string;
   setDoctorSearch: (s: string) => void;
   onDateChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -24,8 +23,7 @@ function convert12to24(time12: string): string {
   if (!time12) return "";
   const [timePart, modifier] = time12.split(" ");
   if (!modifier) return time12;
-  const [rawHours, minutes] = timePart.split(":");
-  let hours = rawHours;
+  let [hours, minutes] = timePart.split(":");
   if (hours === "12") hours = "00";
   if (modifier?.toUpperCase() === "PM") hours = String(parseInt(hours, 10) + 12);
   return `${hours.padStart(2, "0")}:${minutes}`;
@@ -55,7 +53,7 @@ export const ScheduleFields: React.FC<ScheduleFieldsProps> = ({
     if (!slotsResponse?.data?.slots) return [];
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    return slotsResponse.data.slots.map((slot: ApiAny) => {
+    return slotsResponse.data.slots.map((slot: any) => {
       const time24 = convert12to24(slot.time);
       const [h, m] = time24.split(":");
       const slotTime = new Date(date);
@@ -249,7 +247,7 @@ export const ScheduleFields: React.FC<ScheduleFieldsProps> = ({
               {slots.map((slot) => {
                 const isSelected = time === slot.time24;
                 const isDisabled = slot.disabled;
-                const isBlocked = (slot as ApiAny).isBlocked;
+                const isBlocked = (slot as any).isBlocked;
                 return (
                   <Button
                     key={slot.time24}
@@ -267,7 +265,7 @@ export const ScheduleFields: React.FC<ScheduleFieldsProps> = ({
                      `}
                     title={isBlocked ? "Slot blocked - overlaps existing booking" : slot.isPast ? "Time slot has passed" : `Select ${slot.time12}`}
                   >
-                    {isSelected && <CheckCircle className="w-3 h-3 shrink-0" />}
+                    {isSelected && <CheckCircle className="w-3 h-3 flex-shrink-0" />}
                     {slot.time12} ({slot.appointmentCount})
                   </Button>
                 );

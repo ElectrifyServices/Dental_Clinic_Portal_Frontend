@@ -1,6 +1,5 @@
-import type { ApiAny } from "../../types/api";
 import React, { useState } from 'react';
-import { Plus, CreditCard } from 'lucide-react';
+import { Plus, Zap, CreditCard } from 'lucide-react';
 import { CorporatePlan, PlanCategory } from '../../types';
 import { Button, Loading, SearchInput, FilterTabs, Pagination, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../ui';
 import { useDeleteCorporatePlanMutation } from '../../hooks/corporate/useDeleteCorporatePlanMutation';
@@ -30,14 +29,14 @@ export function CorporatePlanManagement({
   search: propSearch, onSearchChange: propOnSearchChange,
   filter: propFilter, onFilterChange: propOnFilterChange,
   category: propCategory, onCategoryChange: propOnCategoryChange,
-  isLoading, onGoToRegister: _onGoToRegister,
+  isLoading, onGoToRegister,
 }: Props) {
   const { showToast, confirmDelete, showConfirm } = useModal();
   const deletePlanMutation = useDeleteCorporatePlanMutation();
   const updateStatusMutation = useUpdateCorporatePlanStatusMutation();
   const cfg = useFormConfig('corporate');
   const BENEFIT_LABELS: Record<string, string> = Object.fromEntries(
-    ((cfg as ApiAny).benefitTypes ?? []).map((b: ApiAny) => [b.value, b.label])
+    ((cfg as any).benefitTypes ?? []).map((b: any) => [b.value, b.label])
   );
 
   const [showForm, setShowForm] = useState(false);
@@ -81,13 +80,28 @@ export function CorporatePlanManagement({
   };
 
   const handleDelete = (id: string) => {
+    const plan = plans.find((p) => p.id === id);
+
+    if (plan && plan.currentMembers > 0) {
+      showConfirm(
+        'Cannot Delete Plan',
+        `"${plan.name}" has ${plan.currentMembers} member${plan.currentMembers === 1 ? '' : 's'} currently enrolled. Remove or transfer ${plan.currentMembers === 1 ? 'that member' : 'those members'} to another plan before deleting it.`,
+        () => {},
+        'Got it',
+        'primary',
+      );
+      return;
+    }
+
     confirmDelete('Delete Plan', 'This plan will be permanently removed. Members on this plan will be affected.', async () => {
       try {
         await deletePlanMutation.mutateAsync({ id });
         onDelete(id);
         showToast('Plan deleted');
-      } catch (err: ApiAny) {
-        showToast(err?.response?.data?.message || err?.message || 'Failed to delete plan', 'error');
+      } catch (err: any) {
+        // Backend guard (defense in depth): a member may have been enrolled
+        // between the list load and this click.
+        showToast(err?.response?.data?.responseStatusList?.statusList?.[0]?.statusDesc || err?.response?.data?.message || err?.message || 'Failed to delete plan', 'error');
       }
     });
   };
@@ -97,9 +111,13 @@ export function CorporatePlanManagement({
       'Update Status',
       `Are you sure you want to ${plan.isActive ? 'deactivate' : 'activate'} this plan?`,
       async () => {
-        await updateStatusMutation.mutateAsync({ id: plan.id, status: plan.isActive ? 'INACTIVE' : 'ACTIVE' });
-        onToggle(plan.id);
-        showToast(`Plan ${plan.isActive ? 'deactivated' : 'activated'}`);
+        try {
+          await updateStatusMutation.mutateAsync({ id: plan.id, status: plan.isActive ? 'INACTIVE' : 'ACTIVE' });
+          onToggle(plan.id);
+          showToast(`Plan ${plan.isActive ? 'deactivated' : 'activated'}`);
+        } catch (err: any) {
+          throw err;
+        }
       }
     );
   };
@@ -135,20 +153,20 @@ export function CorporatePlanManagement({
         </div>
 
         {/* Filter Tabs / Select Container */}
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden shrink-0">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0">
           {/* Category Filter - Desktop */}
           <div className="hidden sm:block">
             <FilterTabs
               tabs={CATEGORY_TABS}
               active={categoryFilter}
-              onChange={(val) => setCategoryFilter(val as ApiAny)}
+              onChange={(val) => setCategoryFilter(val as any)}
             />
           </div>
           {/* Category Filter - Mobile */}
           <div className="block sm:hidden w-[130px] shrink-0">
             <Select
               value={categoryFilter}
-              onValueChange={(val) => setCategoryFilter(val as ApiAny)}
+              onValueChange={(val) => setCategoryFilter(val as any)}
             >
               <SelectTrigger className="w-full h-10 rounded-xl text-xs bg-white border-border/60 hover:bg-slate-50">
                 <SelectValue placeholder="Category" />
@@ -168,14 +186,14 @@ export function CorporatePlanManagement({
             <FilterTabs
               tabs={STATUS_TABS}
               active={filter}
-              onChange={(val) => setFilter(val as ApiAny)}
+              onChange={(val) => setFilter(val as any)}
             />
           </div>
           {/* Status Filter - Mobile */}
           <div className="block sm:hidden w-[110px] shrink-0">
             <Select
               value={filter}
-              onValueChange={(val) => setFilter(val as ApiAny)}
+              onValueChange={(val) => setFilter(val as any)}
             >
               <SelectTrigger className="w-full h-10 rounded-xl text-xs bg-white border-border/60 hover:bg-slate-50">
                 <SelectValue placeholder="Status" />
@@ -231,7 +249,7 @@ export function CorporatePlanManagement({
           )}
         </div>
       ) : (
-        <div className="columns-1 md:columns-2 xl:columns-3 gap-5 [column-fill:balance]">
+        <div className="columns-1 md:columns-2 xl:columns-3 gap-5 [column-fill:_balance]">
           {paginatedData.map((plan, index) => (
             <div key={`${plan.id}-${index}`} className="break-inside-avoid mb-5">
               <CorporatePlanCard

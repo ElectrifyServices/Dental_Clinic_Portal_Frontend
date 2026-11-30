@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../../types/api";
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
@@ -11,10 +10,10 @@ interface PrescriptionPrintModalProps {
   onClose: () => void;
   printLanguage: "en" | "gu";
   setPrintLanguage: (lang: "en" | "gu") => void;
-  previewData: ApiAny;
-  setPreviewData: (data: ApiAny) => void;
-  customSections: ApiAny[];
-  setCustomSections: (sections: ApiAny[]) => void;
+  previewData: any;
+  setPreviewData: (data: any) => void;
+  customSections: any[];
+  setCustomSections: (sections: any[]) => void;
   onPrint: () => void;
 }
 

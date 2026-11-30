@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * Generic UI primitives — reusable across the entire application.
  * Import from '@/components/ui' in any component.
@@ -88,7 +87,7 @@ export function KpiCard({ label, value, colorClass = "text-foreground", icon, su
           </p>
         )}
       </div>
-      {icon && <div className="text-muted-foreground/30 shrink-0 ml-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary/50">{icon}</div>}
+      {icon && <div className="text-muted-foreground/30 flex-shrink-0 ml-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary/50">{icon}</div>}
     </div>
   );
 }
@@ -152,7 +151,7 @@ export function Modal({ title, subtitle, onClose, children, footer, size = "lg",
         <DialogHeader className="sticky top-0 z-20 bg-card border-b border-border px-6 py-4 flex-row items-center justify-between space-y-0">
           <div className="flex items-center gap-3">
             {icon && (
-              <div className="w-9 h-9 bg-primary/10 rounded-md flex items-center justify-center text-primary shrink-0">
+              <div className="w-9 h-9 bg-primary/10 rounded-md flex items-center justify-center text-primary flex-shrink-0">
                 {icon}
               </div>
             )}
@@ -174,7 +173,7 @@ export function Modal({ title, subtitle, onClose, children, footer, size = "lg",
             {!hideCloseButton && (
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-muted rounded-md text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                className="p-2 hover:bg-muted rounded-md text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -246,7 +245,7 @@ export function ContentCard({ title, subtitle, children, footer, icon, action, c
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b border-border mb-0">
           <div className="flex items-center gap-3">
             {icon && (
-              <div className="w-9 h-9 bg-primary/10 rounded-md flex items-center justify-center text-primary shrink-0">
+              <div className="w-9 h-9 bg-primary/10 rounded-md flex items-center justify-center text-primary flex-shrink-0">
                 {icon}
               </div>
             )}
@@ -338,7 +337,7 @@ export function MetricCard({ label, value, icon, variant = "gray", trend, classN
           </div>
         </div>
         <div className={cn(
-          "w-10 h-10 sm:w-11 sm:h-11 rounded-md flex items-center justify-center shrink-0 transition-colors duration-300",
+          "w-10 h-10 sm:w-11 sm:h-11 rounded-md flex items-center justify-center flex-shrink-0 transition-colors duration-300",
           variants[variant],
           interactive ? hoverVariants[variant] : "",
         )}>
@@ -363,7 +362,7 @@ interface DataTableProps<T> {
   emptyIcon?: React.ReactNode;
   emptyTitle?: string;
   emptySubtitle?: string;
-  rowKey: (row: T) => string;
+  rowKey: (row: T, idx: number) => string;
   footer?: React.ReactNode;
   renderExpandedRow?: (row: T) => React.ReactNode;
   expandedRowIds?: Set<string>;
@@ -404,7 +403,7 @@ export function DataTable<T>({ columns, data, emptyIcon, emptyTitle, emptySubtit
               </tr>
             ) : (
               data.map((row, idx) => {
-                const key = rowKey(row) || `row-${idx}`;
+                const key = rowKey(row, idx) || `row-${idx}`;
                 const rowClasses = cn(
                   onRowClick ? "cursor-pointer hover:bg-muted/30 transition-colors" : "",
                   rowClassName?.(row, idx)
@@ -478,14 +477,14 @@ export function Pagination({ page, totalPages, totalItems, perPage, onPageChange
     (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2,
   );
   return (
-    <div className="flex items-center justify-between px-4 py-3">
-      <div className="flex items-center gap-4">
-        <p className="text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <p className="text-xs text-muted-foreground whitespace-nowrap">
           Showing <span className="font-semibold text-foreground">{start > totalItems ? totalItems : start}–{end}</span> of <span className="font-semibold text-foreground">{totalItems}</span>
         </p>
         {onPerPageChange && (
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-muted-foreground">Rows:</span>
+            <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">Rows:</span>
             <Select value={String(perPage)} onValueChange={(val) => onPerPageChange(Number(val))}>
               <SelectTrigger className="h-7 text-xs px-2 w-[65px]">
                 <SelectValue placeholder={String(perPage)} />
@@ -501,11 +500,11 @@ export function Pagination({ page, totalPages, totalItems, perPage, onPageChange
           </div>
         )}
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-30 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-30 transition-colors shrink-0"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -519,7 +518,7 @@ export function Pagination({ page, totalPages, totalItems, perPage, onPageChange
               <button
                 onClick={() => onPageChange(p)}
                 className={cn(
-                  "w-8 h-8 text-xs rounded-md font-medium transition-colors",
+                  "w-8 h-8 text-xs rounded-md font-medium transition-colors shrink-0",
                   p === page
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -533,7 +532,7 @@ export function Pagination({ page, totalPages, totalItems, perPage, onPageChange
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
-          className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-30 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-30 transition-colors shrink-0"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>

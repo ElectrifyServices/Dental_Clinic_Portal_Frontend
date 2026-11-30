@@ -1,15 +1,14 @@
-import type { ApiAny } from "../../types/api";
 import * as React from "react";
 import { Search, Check, X, Plus, ChevronDown, Trash2, Edit } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "./Popover";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 
-type OptionType = string | { label: string; value: string; is_free?: boolean; isFree?: boolean; from_plan_benefit?: boolean; fromPlanBenefit?: boolean; [key: string]: ApiAny };
+type OptionType = string | { label: string; value: string; is_free?: boolean; isFree?: boolean; from_plan_benefit?: boolean; fromPlanBenefit?: boolean; [key: string]: any };
 
 interface SearchableSelectProps {
   value: string | string[];
-  onChange: (value: ApiAny) => void;
+  onChange: (value: any) => void;
   options: OptionType[];
   placeholder?: string;
   searchPlaceholder?: string;
@@ -25,8 +24,8 @@ interface SearchableSelectProps {
   className?: string;
   onSearchChange?: (query: string) => void;
   displayValue?: React.ReactNode | string;
-  renderOption?: (option: ApiAny) => React.ReactNode;
-  renderValue?: (option: ApiAny) => React.ReactNode;
+  renderOption?: (option: any) => React.ReactNode;
+  renderValue?: (option: any) => React.ReactNode;
   capitalizeWords?: boolean;
   popoverClassName?: string;
   onOpenChange?: (open: boolean) => void;
@@ -68,9 +67,6 @@ export function SearchableSelect({
       onSearchChange?.("");
       setEditingValue(null);
     }
-  // `onSearchChange` is a caller-supplied prop that is usually not memoised;
-  // depending on it would clear the user's search on every parent render
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   React.useEffect(() => {
@@ -100,7 +96,7 @@ export function SearchableSelect({
     if (onEditOption && editInputValue.trim() && editInputValue.trim() !== optValue) {
       try {
         await onEditOption(optValue, editInputValue.trim());
-      } catch (_err) {
+      } catch (err) {
         // Handled
       }
     }
@@ -148,7 +144,7 @@ export function SearchableSelect({
           handleSelect(typeof createdValue === 'string' ? createdValue : query);
           setIsOpen(false);
         }
-      } catch (_error) {
+      } catch (error) {
         // Do not add the option or close the popover if creation fails
       }
     }
@@ -181,7 +177,7 @@ export function SearchableSelect({
                         <span className="flex items-center gap-1.5 truncate">
                           <span>{getOptionLabel(foundOpt)}</span>
                           {isFree && (
-                            <span className="bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-green-200/50 shrink-0">
+                            <span className="bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-green-200/50 flex-shrink-0">
                               Free
                             </span>
                           )}
@@ -197,7 +193,7 @@ export function SearchableSelect({
           <ChevronDown className="h-4 w-4 opacity-50 ml-2" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn("w-(--radix-popover-trigger-width) p-1.5 min-w-[240px]", popoverClassName)}>
+      <PopoverContent align="start" className={cn("w-[var(--radix-popover-trigger-width)] p-1.5 min-w-[240px]", popoverClassName)}>
         <div className="relative flex items-center border-b border-border pb-1.5 mb-1.5">
           <Search className="absolute left-2.5 h-4 w-4 text-muted-foreground" />
           <input
@@ -308,13 +304,13 @@ export function SearchableSelect({
                           <span className="truncate pr-2 flex items-center gap-1.5">
                             <span>{optLabel}</span>
                             {typeof opt === "object" && opt !== null && (opt.isFree || opt.is_free) && (
-                              <span className="bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-green-200/50 shrink-0">
+                              <span className="bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-green-200/50 flex-shrink-0">
                                 Free
                               </span>
                             )}
                           </span>
                         )}
-                        {isSelected && <Check className="h-4 w-4 text-primary shrink-0 ml-2" />}
+                        {isSelected && <Check className="h-4 w-4 text-primary flex-shrink-0 ml-2" />}
                       </button>
                       {onEditOption && optValue !== "none" && optValue !== "" && !(typeof opt === "object" && opt !== null && (opt.fromPlanBenefit || opt.from_plan_benefit || opt.isFree || opt.is_free)) && (
                         <button
@@ -325,7 +321,7 @@ export function SearchableSelect({
                             setEditingValue(optValue);
                             setEditInputValue(optLabel);
                           }}
-                          className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-all duration-150 shrink-0 active:scale-90"
+                          className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-all duration-150 flex-shrink-0 active:scale-90"
                           title="Edit"
                         >
                           <Edit className="h-3.5 w-3.5" />
@@ -340,7 +336,7 @@ export function SearchableSelect({
                             onDeleteOption(optValue);
                           }}
                           disabled={isDeletingValue === optValue}
-                          className="p-1.5 mx-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-all duration-150 shrink-0 active:scale-90"
+                          className="p-1.5 mx-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-all duration-150 flex-shrink-0 active:scale-90"
                           title="Delete"
                         >
                           {isDeletingValue === optValue ? (

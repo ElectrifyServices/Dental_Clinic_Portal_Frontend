@@ -1,11 +1,11 @@
-import type { ApiAny } from "../../../types/api";
 import { Label } from "@/components/ui/Label";
 import React from "react";
-import { ClipboardCheck, PenTool, Image as ImageIcon, AlertTriangle, Camera, Upload } from "lucide-react";
+import { ClipboardCheck, FileText, CheckCircle, ShieldCheck, PenTool, Image as ImageIcon, AlertTriangle, Camera, Upload, X } from "lucide-react";
 import { SignaturePad } from "../../Consent/SignaturePad";
 import { calculateAge } from "./utils";
 import { Input } from "@/components/ui/Input";
 import { Card, CardContent } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
 import { getFileUrl } from "../../../services/apiClient";
 
 const getSignatureSize = (dataUrl: string) => {
@@ -23,8 +23,8 @@ const getSignatureSize = (dataUrl: string) => {
 };
 
 interface Step3Props {
-  formData: ApiAny;
-  setFormData: React.Dispatch<React.SetStateAction<ApiAny>>;
+  formData: any;
+  setFormData: React.Dispatch<React.SetStateAction<any>>;
   handleChange: (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -136,7 +136,7 @@ export const Step3Consent: React.FC<Step3Props> = ({
                 <div className="p-0">
                   <SignaturePad
                     onSave={(dataUrl) =>
-                      setFormData((prev: ApiAny) => ({
+                      setFormData((prev: any) => ({
                         ...prev,
                         patientSignature: dataUrl,
                       }))
@@ -154,7 +154,7 @@ export const Step3Consent: React.FC<Step3Props> = ({
             ) : (
               <div className="space-y-4 animate-in fade-in slide-in-from-top-4">
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+                  <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
                   <div>
                     <p className="text-sm font-bold text-amber-900">
                       Guardian Authorization
@@ -187,7 +187,7 @@ export const Step3Consent: React.FC<Step3Props> = ({
                   <div className="p-0">
                     <SignaturePad
                       onSave={(dataUrl) =>
-                        setFormData((prev: ApiAny) => ({
+                        setFormData((prev: any) => ({
                           ...prev,
                           guardianSignature: dataUrl,
                         }))

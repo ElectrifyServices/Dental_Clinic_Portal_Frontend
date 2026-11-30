@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import { useApiMutation } from "../useApiMutation";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -61,7 +60,7 @@ const ORDERED_DAYS: Array<keyof typeof DAY_KEY_TO_ENUM> = [
  * and slot settings into the POST /doctorSchedule/create/:doctorId payload.
  */
 export function mapScheduleToPayload(
-  workingHours: Record<string, ApiAny>,
+  workingHours: Record<string, any>,
   settings: { duration: number; bufferTime: number }
 ): CreateDoctorSchedulePayload {
   const day_schedules: DaySchedulePayload[] = ORDERED_DAYS.map((dayKey) => {
@@ -98,7 +97,7 @@ export function mapScheduleToPayload(
 export function useCreateDoctorScheduleMutation() {
   const queryClient = useQueryClient();
 
-  return useApiMutation<ApiAny, CreateDoctorScheduleVariables>({
+  return useApiMutation<any, CreateDoctorScheduleVariables>({
     getEndpoint: (variables) =>
       `/doctorSchedule/${variables.doctorId}`,
     method: "post",

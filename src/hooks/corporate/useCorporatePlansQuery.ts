@@ -1,8 +1,7 @@
-import type { ApiAny, ApiRecord } from "../../types/api";
 import { useApiQuery } from "../useApiQuery";
 
 export interface CorporatePlansResponse {
-  data: ApiRecord[];
+  data: any[];
   pagination: {
     page: number;
     limit: number;
@@ -22,7 +21,7 @@ export interface CorporatePlansParams {
 
 export function useCorporatePlansQuery(params: CorporatePlansParams = {}) {
   const enabled = params.enabled ?? false;
-  const body: Record<string, ApiAny> = {
+  const body: Record<string, any> = {
     page: 1,
     limit: 100,
   };

@@ -1,7 +1,22 @@
-/* eslint-disable react-refresh/only-export-components */
-import type { ApiAny } from "../../types/api";
 import React from "react";
-import { Download, FileText, Calendar, Stethoscope, Camera, Pill, Activity, CreditCard, FlaskConical, ScanLine, ClipboardList, Image as ImageIcon, ExternalLink, User } from "lucide-react";
+import ReactDOM from "react-dom";
+import {
+  Download,
+  FileText,
+  Calendar,
+  Stethoscope,
+  Camera,
+  Pill,
+  Activity,
+  CreditCard,
+  FlaskConical,
+  ScanLine,
+  ClipboardList,
+  Image as ImageIcon,
+  ExternalLink,
+  X,
+  User,
+} from "lucide-react";
 import {
   Modal,
   Badge,
@@ -18,7 +33,7 @@ import html2canvas from "html2canvas";
 import logoImg from "../../logo.png";
 
 interface EMRViewerProps {
-  record: ApiAny;
+  record: any;
   onClose: () => void;
 }
 
@@ -31,7 +46,7 @@ const CATEGORY_META: Record<
     border: string;
     iconBg: string;
     icon: React.ReactNode;
-    variant: ApiAny;
+    variant: any;
   }
 > = {
   consultation: {
@@ -133,7 +148,7 @@ const TIMELINE_FILTERS = [
 // ─────────────────────────────────────────────────────────────────────────────
 export async function generateEMRPDF(
   patientName: string,
-  timeline: ApiAny[],
+  timeline: any[],
   recordType?: string,
   logoUrl?: string | null
 ) {
@@ -147,7 +162,7 @@ export async function generateEMRPDF(
   // Build records rows HTML
   const rowsHtml = timeline
     .map(
-      (item: ApiAny, idx: number) => `
+      (item: any, idx: number) => `
     <tr style="background: ${idx % 2 === 0 ? "#ffffff" : "#f8fafc"}; page-break-inside: avoid;">
       <td style="padding: 12px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; width: 25%;">
         <div style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px;">
@@ -205,7 +220,7 @@ export async function generateEMRPDF(
         <div style="flex:1; padding-right:10px; border-right: 1px solid #e2e8f0;">
           <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:2px;">Record Summary</div>
           <div style="font-size:13px; font-weight:800; color:#0f172a;">${timeline.length} Medical Record${timeline.length !== 1 ? "s" : ""}</div>
-          <div style="font-size:11px; font-weight:500; color:#475569; margin-top:2px;">${[...new Set(timeline.map((t: ApiAny) => (t.category || "").replace(/_/g, " ")))].filter(Boolean).join(", ") || "Various Categories"}</div>
+          <div style="font-size:11px; font-weight:500; color:#475569; margin-top:2px;">${[...new Set(timeline.map((t: any) => (t.category || "").replace(/_/g, " ")))].filter(Boolean).join(", ") || "Various Categories"}</div>
         </div>
         <div style="flex:1; padding-left:18px;">
           <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:2px;">Clinic</div>
@@ -393,19 +408,9 @@ function AttachmentPreview({
 // ─────────────────────────────────────────────────────────────────────────────
 // Main EMR Viewer Component
 // ─────────────────────────────────────────────────────────────────────────────
-/**
- * Guards the null case before any hook runs. The hooks below read `record`
- * unconditionally, so they live in their own component that is only mounted
- * once there is a record to show - a bare early return above them would make
- * React see a different number of hooks between renders.
- */
 export function EMRViewer({ record, onClose }: EMRViewerProps) {
-  if (!record) return null;
-  return <EMRViewerContent record={record} onClose={onClose} />;
-}
-
-function EMRViewerContent({ record, onClose }: EMRViewerProps) {
   const { themeData } = useTheme();
+  if (!record) return null;
 
   const [search, setSearch] = React.useState("");
   const [activeTab, setActiveTab] = React.useState("all");
@@ -415,7 +420,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const queryParams: ApiAny = {
+  const queryParams: any = {
     page: 1,
     limit: 1000,
     filters: { patient_id: record.patientId },
@@ -430,22 +435,22 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
   });
 
   const detailedRecord = React.useMemo(() => {
-    let rawList: ApiAny[] = [];
+    let rawList: any[] = [];
     if (apiListData) {
       if (Array.isArray(apiListData)) rawList = apiListData;
-      else if (Array.isArray((apiListData as ApiAny).data?.data)) rawList = (apiListData as ApiAny).data.data;
-      else if (Array.isArray((apiListData as ApiAny).data)) rawList = (apiListData as ApiAny).data;
-      else if (Array.isArray((apiListData as ApiAny).responseObject?.data)) rawList = (apiListData as ApiAny).responseObject.data;
-      else if (Array.isArray((apiListData as ApiAny).responseObject)) rawList = (apiListData as ApiAny).responseObject;
+      else if (Array.isArray((apiListData as any).data?.data)) rawList = (apiListData as any).data.data;
+      else if (Array.isArray((apiListData as any).data)) rawList = (apiListData as any).data;
+      else if (Array.isArray((apiListData as any).responseObject?.data)) rawList = (apiListData as any).responseObject.data;
+      else if (Array.isArray((apiListData as any).responseObject)) rawList = (apiListData as any).responseObject;
     }
 
     const latestItem = rawList[0] || record;
 
     // Extract attachments properly (objects with file_url)
-    const extractAttachments = (item: ApiAny) => {
+    const extractAttachments = (item: any) => {
       const atts = item.attachments;
       if (!Array.isArray(atts)) return [];
-      return atts.map((a: ApiAny) => {
+      return atts.map((a: any) => {
         if (typeof a === "string") return { url: a, name: a.split("/").pop() || "File" };
         return {
           url: a.file_url || a.url || a.file_path || "",
@@ -453,7 +458,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
           type: a.file_type || a.type || "",
           size: a.file_size || a.size,
         };
-      }).filter((a: ApiAny) => a.url);
+      }).filter((a: any) => a.url);
     };
 
     return {
@@ -467,7 +472,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
       attachments: extractAttachments(latestItem).length > 0
         ? extractAttachments(latestItem)
         : extractAttachments(record),
-      timeline: rawList.map((item: ApiAny) => ({
+      timeline: rawList.map((item: any) => ({
         id: item.id,
         title: item.title || "N/A",
         content: item.content || "N/A",
@@ -553,12 +558,12 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
       >
         <div className="space-y-6">
           {/* ── Patient Identity Card ── */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#4e6e65]/15 bg-linear-to-br from-[#4e6e65]/8 via-[#4e6e65]/3 to-transparent shadow-sm">
+          <div className="relative overflow-hidden rounded-2xl border border-[#4e6e65]/15 bg-gradient-to-br from-[#4e6e65]/[0.08] via-[#4e6e65]/[0.03] to-transparent shadow-sm">
             <div className="absolute -top-8 -right-8 w-32 h-32 bg-[#4e6e65]/[0.07] rounded-full" />
-            <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-[#c9a24b]/8 rounded-full" />
+            <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-[#c9a24b]/[0.08] rounded-full" />
             <div className="relative p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1 min-w-0 w-full">
-                <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-[#4e6e65] to-[#33473f] flex items-center justify-center text-white text-xl font-black shadow-lg shadow-[#4e6e65]/25 shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#4e6e65] to-[#33473f] flex items-center justify-center text-white text-xl font-black shadow-lg shadow-[#4e6e65]/25 flex-shrink-0">
                   {initials}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -581,14 +586,14 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
                   </div>
                 </div>
               </div>
-              <div className="flex gap-6 sm:gap-8 shrink-0 w-full sm:w-auto border-t md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-8 border-[#4e6e65]/15">
+              <div className="flex gap-6 sm:gap-8 flex-shrink-0 w-full sm:w-auto border-t md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-8 border-[#4e6e65]/15">
                 <div className="text-center flex-1 sm:flex-initial">
                   <p className="text-2xl font-black text-[#4e6e65]">{filteredTimeline.length}</p>
                   <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-0.5">Records</p>
                 </div>
                 <div className="text-center flex-1 sm:flex-initial">
                   <p className="text-2xl font-black text-[#c9a24b]">
-                    {new Set(filteredTimeline.map((t: ApiAny) => t.category)).size}
+                    {new Set(filteredTimeline.map((t: any) => t.category)).size}
                   </p>
                   <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-0.5">Categories</p>
                 </div>
@@ -633,7 +638,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
           {/* ── Timeline ── */}
           {filteredTimeline.length > 0 ? (
             <div className="relative border-l-2 border-border/80 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-6">
-              {filteredTimeline.map((item: ApiAny, idx: number) => {
+              {filteredTimeline.map((item: any, idx: number) => {
                 const meta = getCategoryMeta(item.category);
                 const formattedDate = item.date
                   ? new Date(item.date).toLocaleDateString("en-IN", {
@@ -646,7 +651,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
                 return (
                   <div key={item.id || idx} className="relative group">
                     {/* Timeline Node (Floating Icon on the left line) */}
-                    <span className="absolute left-[-41px] sm:left-[-49px] top-1 flex h-8 w-8 items-center justify-center rounded-full bg-card border border-border/85 shadow-sm ring-4 ring-card group-hover:scale-110 transition-transform duration-200">
+                    <span className="absolute -left-[41px] sm:-left-[49px] top-1 flex h-8 w-8 items-center justify-center rounded-full bg-card border border-border/85 shadow-sm ring-4 ring-card group-hover:scale-110 transition-transform duration-200">
                       <div className={`flex h-6 w-6 items-center justify-center rounded-full ${meta.iconBg}`}>
                         {meta.icon}
                       </div>
@@ -674,7 +679,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
                         </div>
 
                         {/* Date */}
-                        <div className="shrink-0 flex items-center gap-1.5 sm:flex-col sm:items-end">
+                        <div className="flex-shrink-0 flex items-center gap-1.5 sm:flex-col sm:items-end">
                           <span className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest bg-muted/40 sm:bg-transparent px-2 py-0.5 sm:px-0 rounded-full">
                             {formattedDate}
                           </span>
@@ -695,7 +700,7 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
                             <Camera className="w-3 h-3 text-[#4e6e65]" /> Attachments ({item.attachments.length})
                           </p>
                           <div className="flex flex-wrap gap-2">
-                            {item.attachments.map((att: ApiAny, aIdx: number) => {
+                            {item.attachments.map((att: any, aIdx: number) => {
                               const ext = (att.url?.split(".").pop() || "").toLowerCase();
                               const isImage = ["jpg", "jpeg", "png", "gif", "webp"].includes(ext);
                               return (
@@ -705,16 +710,16 @@ function EMRViewerContent({ record, onClose }: EMRViewerProps) {
                                   className="group/att flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/50 hover:border-[#4e6e65]/40 hover:bg-[#4e6e65]/5 transition-all text-xs font-semibold text-foreground"
                                 >
                                   {isImage ? (
-                                    <div className="w-8 h-8 rounded-md overflow-hidden border border-border/30 shrink-0">
+                                    <div className="w-8 h-8 rounded-md overflow-hidden border border-border/30 flex-shrink-0">
                                       <img src={att.url} alt={att.name} className="w-full h-full object-cover" />
                                     </div>
                                   ) : (
-                                    <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0">
+                                    <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
                                       <FileText className="w-3.5 h-3.5 text-muted-foreground" />
                                     </div>
                                   )}
                                   <span className="max-w-[120px] truncate">{att.name || `File ${aIdx + 1}`}</span>
-                                  <ExternalLink className="w-3 h-3 text-muted-foreground/50 group-hover/att:text-[#4e6e65] shrink-0" />
+                                  <ExternalLink className="w-3 h-3 text-muted-foreground/50 group-hover/att:text-[#4e6e65] flex-shrink-0" />
                                 </button>
                               );
                             })}

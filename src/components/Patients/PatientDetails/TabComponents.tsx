@@ -1,6 +1,29 @@
-import type { ApiAny } from "../../../types/api";
+import { placeholderImage } from "@/components/ui/InitialsAvatar";
 import { useState } from "react";
-import { Activity, AlertTriangle, Calendar, ChevronDown, CheckCircle, CreditCard, Heart, Image as ImageIcon, Pill, Send, Stethoscope, User, X } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  Briefcase,
+  Calendar,
+  ChevronDown,
+  CheckCircle,
+  Cigarette,
+  CreditCard,
+  Droplet,
+  Heart,
+  Image as ImageIcon,
+  Mail,
+  MapPin,
+  Phone,
+  Pill,
+  Printer,
+  Send,
+  Stethoscope,
+  User,
+  UserCheck,
+  Users,
+  X,
+} from "lucide-react";
 import { Card, Button, Badge, Loading } from "@/components/ui";
 import { usePatientDocumentsQuery } from "../../../hooks/patients/usePatientDocumentsQuery";
 
@@ -10,7 +33,7 @@ const EmptyState = ({
   title,
   description,
 }: {
-  icon: ApiAny;
+  icon: any;
   title: string;
   description: string;
 }) => (
@@ -28,7 +51,7 @@ const EmptyState = ({
 );
 
 // --- Medical Info Tab ---
-export const MedicalInfoTab = ({ patient }: { patient: ApiAny }) => (
+export const MedicalInfoTab = ({ patient }: { patient: any }) => (
   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
     {/* Medical History */}
     <Card className="lg:col-span-1 bg-primary/5 rounded-2xl p-6 border border-primary/20 shadow-sm">
@@ -37,7 +60,7 @@ export const MedicalInfoTab = ({ patient }: { patient: ApiAny }) => (
       </h3>
       <div className="space-y-3">
         {(patient?.medicalHistoryNames || patient?.medicalHistory || patient?.medicalHistories || []).length > 0 ? (
-          (patient.medicalHistoryNames || patient.medicalHistory || patient.medicalHistories).map((item: ApiAny, index: number) => {
+          (patient.medicalHistoryNames || patient.medicalHistory || patient.medicalHistories).map((item: any, index: number) => {
             const name = typeof item === "object" ? (item.name || item.history?.name || item.condition || item.history_name) : item;
             return (
               <div
@@ -67,7 +90,7 @@ export const MedicalInfoTab = ({ patient }: { patient: ApiAny }) => (
       </h3>
       <div className="space-y-3">
         {(patient?.allergyNames || patient?.allergies || []).length > 0 ? (
-          (patient.allergyNames || patient.allergies).map((allergy: ApiAny, index: number) => {
+          (patient.allergyNames || patient.allergies).map((allergy: any, index: number) => {
             const name = typeof allergy === "object" ? (allergy.allergy_name || allergy.name) : allergy;
             return (
               <div
@@ -136,7 +159,7 @@ export const AppointmentsTab = ({
   patientAppointments,
   getStatusColor,
 }: {
-  patientAppointments: ApiAny[];
+  patientAppointments: any[];
   getStatusColor: (s: string) => string;
 }) => (
   <div className="space-y-4">
@@ -204,11 +227,67 @@ export const AppointmentsTab = ({
   </div>
 );
 
+// Doctor / discount / payment / next-visit / notes line shown under a
+// treatment card — only renders the pieces that are actually present, since
+// the list endpoint doesn't always return all of them.
+const TreatmentMeta = ({ treatment }: { treatment: any }) => {
+  const hasDiscount = Number(treatment.discount_value) > 0;
+  const hasPendingAmount =
+    treatment.pending_amount !== null && Number(treatment.pending_amount) > 0;
+  const showPaid =
+    treatment.paid_amount > 0 && treatment.paid_amount !== treatment.cost;
+
+  if (
+    !treatment.doctorName &&
+    !hasDiscount &&
+    !showPaid &&
+    !hasPendingAmount &&
+    !treatment.nextAppointment &&
+    !treatment.notes
+  ) {
+    return null;
+  }
+
+  return (
+    <div className="mt-2 pt-2 border-t border-border/50 space-y-1.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {treatment.doctorName && (
+          <span className="font-semibold text-foreground/80">
+            Dr. {treatment.doctorName}
+          </span>
+        )}
+        {hasDiscount && (
+          <span>
+            Discount: {treatment.discount_value}
+            {treatment.discount_type === "PERCENTAGE" ? "%" : ""}
+          </span>
+        )}
+        {showPaid && <span>Paid: ₹{treatment.paid_amount.toLocaleString()}</span>}
+        {hasPendingAmount && (
+          <span className="font-semibold text-destructive">
+            Pending: ₹{treatment.pending_amount.toLocaleString()}
+          </span>
+        )}
+        {treatment.nextAppointment && (
+          <span>
+            Next Visit: {new Date(treatment.nextAppointment).toLocaleDateString()}
+          </span>
+        )}
+      </div>
+      {treatment.notes && (
+        <p className="text-xs text-muted-foreground/80 bg-card/60 p-2 rounded-lg border border-border/50">
+          {treatment.notes}
+        </p>
+      )}
+    </div>
+  );
+};
+
 // --- Treatments Tab ---
 export const TreatmentsTab = ({
   patientTreatments,
 }: {
-  patientTreatments: ApiAny[];
+  patientTreatments: any[];
 }) => {
   const hasInProgress = patientTreatments.some(
     (t) => t.status === "in-progress",
@@ -252,7 +331,7 @@ export const TreatmentsTab = ({
                       </div>
                       <div>
                         <p className="font-bold text-foreground">
-                          {treatment.procedure}
+                          {treatment.procedure || "Treatment Plan"}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           Tooth:{" "}
@@ -272,6 +351,7 @@ export const TreatmentsTab = ({
                       </span>
                     </div>
                   </div>
+                  <TreatmentMeta treatment={treatment} />
                 </Card>
               ))}
           </div>
@@ -297,7 +377,7 @@ export const TreatmentsTab = ({
                       </div>
                       <div>
                         <p className="font-bold text-foreground">
-                          {treatment.procedure}
+                          {treatment.procedure || "Treatment Plan"}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           Tooth:{" "}
@@ -314,6 +394,7 @@ export const TreatmentsTab = ({
                       </span>
                     </div>
                   </div>
+                  <TreatmentMeta treatment={treatment} />
                 </Card>
               ))}
           </div>
@@ -337,7 +418,7 @@ export const TreatmentsTab = ({
                       <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
                       <div>
                         <p className="font-semibold text-muted-foreground">
-                          {treatment.procedure}
+                          {treatment.procedure || "Treatment Plan"}
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
                           Tooth: {String(treatment.tooth) === "-1" || String(treatment.tooth) === "FM" ? "Full Mouth" : `#${treatment.tooth}`}
@@ -353,6 +434,7 @@ export const TreatmentsTab = ({
                       </p>
                     </div>
                   </div>
+                  <TreatmentMeta treatment={treatment} />
                 </Card>
               ))}
           </div>
@@ -369,8 +451,8 @@ export const BillingTab = ({
   getStatusColor,
   handleSendReminder,
 }: {
-  patient: ApiAny;
-  patientInvoices: ApiAny[];
+  patient: any;
+  patientInvoices: any[];
   getStatusColor: (s: string) => string;
   handleSendReminder: () => void;
 }) => (
@@ -397,37 +479,41 @@ export const BillingTab = ({
         </div>
       )}
     </div>
-    {patientInvoices.map((invoice) => (
-      <Card
-        key={invoice.id}
-        className="bg-card rounded-2xl p-6 border border-border shadow-sm"
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <CreditCard className="w-5 h-5 text-muted-foreground/60 mr-3" />
-            <div>
-              <p className="font-semibold text-foreground">{invoice.id}</p>
-              <p className="text-sm text-muted-foreground">
-                Issued: {new Date(invoice.date).toLocaleDateString()}
+    {patientInvoices.map((invoice) => {
+      const issuedDate = invoice.invoice_date || invoice.date;
+      const issuedFormatted = issuedDate && !isNaN(new Date(issuedDate).getTime())
+        ? new Date(issuedDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+        : "—";
+
+      return (
+        <Card
+          key={invoice.id}
+          className="bg-card rounded-2xl p-6 border border-border shadow-sm"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <CreditCard className="w-5 h-5 text-muted-foreground/60 mr-3" />
+              <div>
+                <p className="font-semibold text-foreground">
+                  {invoice.invoice_number || invoice.invoiceNumber || "Invoice"}
+                </p>
+                <p className="text-sm text-muted-foreground">Issued: {issuedFormatted}</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="font-bold text-foreground">
+                ₹{(invoice.grand_total ?? invoice.amount ?? invoice.total ?? 0).toLocaleString()}
               </p>
-              <p className="text-sm text-muted-foreground">
-                Due: {new Date(invoice.dueDate).toLocaleDateString()}
-              </p>
+              <span
+                className={`px-3 py-1 text-xs font-semibold rounded-full ${getStatusColor((invoice.status || "").toLowerCase())}`}
+              >
+                {(invoice.status || "—").toUpperCase()}
+              </span>
             </div>
           </div>
-          <div className="text-right">
-            <p className="font-bold text-foreground">
-              ₹{(invoice.amount || invoice.total || 0).toLocaleString()}
-            </p>
-            <span
-              className={`px-3 py-1 text-xs font-semibold rounded-full ${getStatusColor(invoice.status)}`}
-            >
-              {invoice.status.toUpperCase()}
-            </span>
-          </div>
-        </div>
-      </Card>
-    ))}
+        </Card>
+      );
+    })}
     {patientInvoices.length === 0 && (
       <EmptyState
         icon={CreditCard}
@@ -442,7 +528,7 @@ export const BillingTab = ({
 export const PrescriptionsTab = ({
   patient,
 }: {
-  patient: ApiAny;
+  patient: any;
 }) => {
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
 
@@ -463,8 +549,8 @@ export const PrescriptionsTab = ({
     
     // If the list is flat (items contain medicine_name, medicine_id, or medicine directly), group them:
     if (rawList.length > 0 && (rawList[0].medicine_name || rawList[0].medicine_id || rawList[0].medicine)) {
-      const groups: Record<string, ApiAny> = {};
-      rawList.forEach((item: ApiAny) => {
+      const groups: Record<string, any> = {};
+      rawList.forEach((item: any) => {
         const key = item.source_id || `${item.visit_date || item.created_at || item.createdAt}_${item.procedure || item.treatment || 'Consultation'}`;
         if (!groups[key]) {
           groups[key] = {
@@ -484,7 +570,7 @@ export const PrescriptionsTab = ({
     return rawList;
   })();
 
-  const getRecordDate = (record: ApiAny) => {
+  const getRecordDate = (record: any) => {
     const dateVal = record.date || record.treatment_date || record.created_at || record.createdAt || record.visit_date;
     if (!dateVal) return "—";
     try {
@@ -494,12 +580,12 @@ export const PrescriptionsTab = ({
         month: "short",
         year: "numeric",
       }) : String(dateVal);
-    } catch (_e) {
+    } catch (e) {
       return String(dateVal);
     }
   };
 
-  const getRecordTreatment = (record: ApiAny) => {
+  const getRecordTreatment = (record: any) => {
     return (
       record.treatment ||
       record.procedure ||
@@ -520,7 +606,7 @@ export const PrescriptionsTab = ({
         </span>
       </div>
 
-      {prescriptionHistory.map((record: ApiAny, idx: number) => {
+      {prescriptionHistory.map((record: any, idx: number) => {
         const recordId = record.id || record._id || `record-${idx}`;
         const recordDate = getRecordDate(record);
         const recordTreatment = getRecordTreatment(record);
@@ -594,7 +680,7 @@ export const PrescriptionsTab = ({
             {isExpanded && (
               <div className="p-5 pt-0 border-t border-border/40 bg-card space-y-3">
                 <div className="pt-4 space-y-3 animate-in fade-in duration-200">
-                  {prescriptionsList.map((prescription: ApiAny, index: number) => {
+                  {prescriptionsList.map((prescription: any, index: number) => {
                     const medicineName =
                       prescription.medicine_name ||
                       prescription.medicine ||
@@ -715,7 +801,7 @@ export const PrescriptionsTab = ({
 export const DocumentsTab = ({
   patient,
 }: {
-  patient: ApiAny;
+  patient: any;
   loading: boolean;
 }) => {
   const { data: documentsResponse, isLoading } = usePatientDocumentsQuery(patient?.id);
@@ -746,7 +832,7 @@ export const DocumentsTab = ({
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {documents.map((doc: ApiAny, index: number) => {
+            {documents.map((doc: any, index: number) => {
               const docUrl = doc.url || doc.document_url || doc.file_url;
               const docName = doc.file_name || doc.name || doc.document_name || "Document";
               
@@ -759,11 +845,11 @@ export const DocumentsTab = ({
                   }}
                 >
                   <img
-                    src={docUrl || "https://placehold.co/400x300?text=Document"}
+                    src={docUrl || placeholderImage("Document")}
                     alt={docName}
                     className="w-full h-40 object-cover rounded-lg mb-3 hover:opacity-90 transition-opacity"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = "https://placehold.co/400x300?text=Document";
+                      (e.target as HTMLImageElement).src = placeholderImage("Document");
                     }}
                   />
                   <h4 className="font-semibold text-foreground mb-1 truncate">{docName}</h4>
@@ -797,7 +883,7 @@ export const DocumentsTab = ({
           {/* Full Screen Image Viewer Modal */}
           {selectedImage && (
             <div 
-              className="fixed inset-0 z-100 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
+              className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
               onClick={() => setSelectedImage(null)}
             >
               <Button 
@@ -826,15 +912,24 @@ export const DocumentsTab = ({
 };
 
 // --- Family Tab ---
-export const FamilyTab = ({ familyMembers }: { familyMembers: ApiAny[] }) => {
-  const calculateAge = (dob: string) => {
-    if (!dob) return "N/A";
+export const FamilyTab = ({ familyMembers }: { familyMembers: any[] }) => {
+  const calculateAge = (dob?: string) => {
+    if (!dob) return null;
     const birthDate = new Date(dob);
+    if (isNaN(birthDate.getTime())) return null;
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
     const m = today.getMonth() - birthDate.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
     return age;
+  };
+
+  const formatDate = (val?: string) => {
+    if (!val) return null;
+    const d = new Date(val);
+    return isNaN(d.getTime())
+      ? null
+      : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   };
 
   return (
@@ -852,77 +947,75 @@ export const FamilyTab = ({ familyMembers }: { familyMembers: ApiAny[] }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {familyMembers.map((member) => (
-          <Card
-            key={member.id}
-            className="bg-card rounded-2xl p-5 border border-border hover:shadow-md transition-all group shadow-sm"
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary font-bold text-xl shadow-sm">
-                  {member.name?.[0]?.toUpperCase()}
-                </div>
-                <div>
-                  <p className="font-bold text-foreground text-lg group-hover:text-primary transition-colors">
-                    {member.name}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-black uppercase rounded tracking-wider">
-                      {member.relation || "Relation N/A"}
-                    </span>
-                    <span className="text-xs text-muted-foreground/60 font-medium">
-                      ID: {member.patientCode || member.patient_code || member.id}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div
-                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${member.status === "active" ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"}`}
-              >
-                {member.status || "Active"}
-              </div>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {familyMembers.map((member) => {
+          const age = calculateAge(member.dateOfBirth);
+          const lastVisit = formatDate(member.lastVisit);
 
-            <div className="grid grid-cols-2 gap-3 mt-4 border-t border-border pt-4">
-              <div className="bg-muted rounded-xl p-2.5">
-                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
-                  <User className="w-3 h-3" /> Age
-                </p>
-                <p className="font-bold text-foreground text-sm">
-                  {calculateAge(member.dateOfBirth)} Years
-                </p>
-              </div>
-              <div className="bg-muted rounded-xl p-2.5">
-                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
-                  <Calendar className="w-3 h-3" /> Last Visit
-                </p>
-                <p className="font-bold text-foreground text-sm">
-                  {member.lastVisit || "No visits"}
-                </p>
-              </div>
-              <div className="bg-muted rounded-xl p-2.5 col-span-2">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
-                      <CreditCard className="w-3 h-3" /> Outstanding Balance
-                    </p>
-                    <p
-                      className={`font-bold text-sm ${member.outstandingBalance > 0 ? "text-destructive" : "text-green-600"}`}
-                    >
-                      ₹{(member.outstandingBalance || 0).toLocaleString()}
-                    </p>
+          const details: { icon: any; label: string; value: string }[] = [];
+          if (age !== null) details.push({ icon: User, label: "Age", value: `${age} Years` });
+          if (member.gender) details.push({ icon: Users, label: "Gender", value: member.gender });
+          if (member.bloodGroup)
+            details.push({ icon: Droplet, label: "Blood Group", value: String(member.bloodGroup).replace(/_/g, " ") });
+          details.push({ icon: Calendar, label: "Last Visit", value: lastVisit || "No visits yet" });
+          if (member.totalVisits)
+            details.push({ icon: Activity, label: "Total Visits", value: String(member.totalVisits) });
+          if (member.phone)
+            details.push({ icon: Phone, label: "Phone", value: `${member.countryCode || ""} ${member.phone}`.trim() });
+          if (member.email) details.push({ icon: Mail, label: "Email", value: member.email });
+          if (member.address) details.push({ icon: MapPin, label: "Address", value: member.address });
+          if (member.occupation) details.push({ icon: Briefcase, label: "Occupation", value: member.occupation });
+          if (member.maritalStatus) details.push({ icon: Heart, label: "Marital Status", value: member.maritalStatus });
+          if (member.referredBy) details.push({ icon: UserCheck, label: "Referred By", value: member.referredBy });
+          if (member.habits) details.push({ icon: Cigarette, label: "Habits", value: member.habits });
+
+          return (
+            <Card
+              key={member.id}
+              className="bg-card rounded-2xl p-5 border border-border hover:shadow-md transition-all group shadow-sm"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary font-bold text-xl shadow-sm">
+                    {member.name?.[0]?.toUpperCase()}
                   </div>
-                  {member.outstandingBalance > 0 && (
-                    <span className="text-[10px] font-black text-red-500 bg-destructive/10 px-2 py-1 rounded uppercase animate-pulse">
-                      Payment Due
-                    </span>
-                  )}
+                  <div>
+                    <p className="font-bold text-foreground text-lg group-hover:text-primary transition-colors">
+                      {member.name}
+                    </p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-black uppercase rounded tracking-wider">
+                        {member.relation || "Relation N/A"}
+                      </span>
+                      <span className="text-xs text-muted-foreground/60 font-medium">
+                        ID: {member.patientCode || member.patient_code || member.id}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className={`shrink-0 px-3 py-1 rounded-full text-[10px] font-bold uppercase ${member.status === "active" ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"}`}
+                >
+                  {member.status || "Active"}
                 </div>
               </div>
-            </div>
-          </Card>
-        ))}
+
+              <div className="grid grid-cols-2 gap-3 mt-4 border-t border-border pt-4">
+                {details.map((d, i) => (
+                  <div
+                    key={i}
+                    className={`bg-muted rounded-xl p-2.5 ${d.value.length > 28 ? "col-span-2" : ""}`}
+                  >
+                    <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
+                      <d.icon className="w-3 h-3" /> {d.label}
+                    </p>
+                    <p className="font-bold text-foreground text-sm break-words">{d.value}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       {familyMembers.length === 0 && (

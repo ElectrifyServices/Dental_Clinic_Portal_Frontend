@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import React, { useState, useEffect } from "react";
 import {
   Plus,
@@ -14,7 +13,16 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { createPortal } from "react-dom";
-import { Button, PageHeader, DataTable, SearchInput, StatusBadge, MetricCard, Pagination } from "@/components/ui";
+import {
+  Button,
+  PageHeader,
+  DataTable,
+  SearchInput,
+  FilterTabs,
+  StatusBadge,
+  MetricCard,
+  Pagination,
+} from "@/components/ui";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/Popover";
 import { cn } from "@/lib/utils";
 import { useInventoryListQuery } from "../../hooks/inventory/useInventoryListQuery";
@@ -59,7 +67,7 @@ const CAT_META: Record<
 // Removed hardcoded CATEGORIES
 
 export function InventoryList({
-  inventory: _inventory,
+  inventory,
   onAddItem,
   onEditItem,
   onDeleteItem,
@@ -86,7 +94,7 @@ export function InventoryList({
   }, [search]);
 
   const { data: summary } = useInventorySummaryQuery({ refetchOnMount: "always" });
-  const { data: listData, isLoading: _isLoading } = useInventoryListQuery({
+  const { data: listData, isLoading } = useInventoryListQuery({
     search: debouncedSearch,
     category: cat,
     low_stock: lowStockFilter,
@@ -100,7 +108,7 @@ export function InventoryList({
 
   const { data: categoriesData } = useInventoryCategoriesQuery();
 
-  let dynamicCategories: ApiAny[] = [];
+  let dynamicCategories: any[] = [];
   if (Array.isArray(categoriesData)) dynamicCategories = categoriesData;
   else if (Array.isArray(categoriesData?.data)) dynamicCategories = categoriesData.data;
   else if (Array.isArray(categoriesData?.items)) dynamicCategories = categoriesData.items;
@@ -110,20 +118,20 @@ export function InventoryList({
 
   const filterTabs = [
     { key: "all", label: "All Items" },
-    ...dynamicCategories.map((c: ApiAny) => ({
+    ...dynamicCategories.map((c: any) => ({
       key: c?.id || c?._id || c?.categoryId || c?.category_id || c?.name,
       label: c.name || "Unknown"
     }))
   ];
 
-  let rawList: ApiAny[] = [];
+  let rawList: any[] = [];
   if (Array.isArray(listData)) rawList = listData;
   else if (Array.isArray(listData?.items)) rawList = listData.items;
   else if (Array.isArray(listData?.data)) rawList = listData.data;
   else if (Array.isArray(listData?.data?.items)) rawList = listData.data.items;
   else if (Array.isArray(listData?.responseObject)) rawList = listData.responseObject;
   
-  const filtered = rawList.map((item: ApiAny) => ({
+  const filtered = rawList.map((item: any) => ({
     id: item.id,
     name: item.name,
     category: item.category?.name || item.category_name || item.category,
@@ -138,9 +146,9 @@ export function InventoryList({
     batchNumber: item.batch_number ?? item.batchNumber ?? "",
   }));
 
-  const summaryData = (summary as ApiAny)?.data || summary;
+  const summaryData = (summary as any)?.data || summary;
   const lowCount = summaryData?.low_stock_count || 0;
-  const listWrapper: ApiAny = listData || {};
+  const listWrapper: any = listData || {};
   const pagination = listWrapper?.pagination || listWrapper?.data?.pagination || listWrapper?.responseObject?.pagination || listWrapper?.responseObject?.data?.pagination || {};
   const totalItems = Number(
     pagination.total_items ?? pagination.totalItems ?? listWrapper?.total ?? listWrapper?.data?.total ?? listWrapper?.responseObject?.total ?? listWrapper?.responseObject?.data?.total ?? rawList.length,
@@ -174,7 +182,7 @@ export function InventoryList({
             <div className="font-bold text-foreground flex items-center gap-2">
               {item.name}
               {isLow && (
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
               )}
             </div>
             {item.expiryDate && (
@@ -234,7 +242,7 @@ export function InventoryList({
             </div>
             <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
               <div
-                className={`h-1.5 rounded-full transition-all duration-500 ${pct > 50 ? "bg-emerald-500" : pct > 25 ? "bg-amber-500" : "bg-destructive"}`}
+                className={`h-1.5 rounded-full transition-all duration-500 ${pct > 50 ? "bg-emerald-500" : pct > 25 ? "bg-amber-500" : "bg-destructive/100"}`}
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -279,11 +287,11 @@ export function InventoryList({
               createPortal(
                 <>
                   <div
-                    className="fixed inset-0 z-9998"
+                    className="fixed inset-0 z-[9998]"
                     onClick={() => setOpenMenuId(null)}
                   />
                   <div
-                    className="fixed z-9999 bg-card rounded-2xl border border-border shadow-2xl w-40 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                    className="fixed z-[9999] bg-card rounded-2xl border border-border shadow-2xl w-40 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
                     style={{ top: menuPos.top, left: menuPos.left }}
                   >
                     <div className="p-1.5 space-y-0.5">
@@ -293,7 +301,7 @@ export function InventoryList({
                           onRestock(item);
                           setOpenMenuId(null);
                         }}
-                        className="w-full justify-start! text-left px-3 py-2 text-sm hover:bg-primary/10 rounded-xl flex items-center gap-2.5 text-primary font-medium transition-colors"
+                        className="w-full !justify-start text-left px-3 py-2 text-sm hover:bg-primary/10 rounded-xl flex items-center gap-2.5 text-primary font-medium transition-colors"
                       >
                         <RefreshCw className="w-4 h-4" /> Restock
                       </Button>
@@ -303,7 +311,7 @@ export function InventoryList({
                           onConsume(item);
                           setOpenMenuId(null);
                         }}
-                        className="w-full justify-start! text-left px-3 py-2 text-sm hover:bg-amber-500/10 rounded-xl flex items-center gap-2.5 text-amber-600 font-medium transition-colors"
+                        className="w-full !justify-start text-left px-3 py-2 text-sm hover:bg-amber-500/10 rounded-xl flex items-center gap-2.5 text-amber-600 font-medium transition-colors"
                       >
                         <MinusCircle className="w-4 h-4" /> Consume
                       </Button>
@@ -313,7 +321,7 @@ export function InventoryList({
                           onAdjust(item);
                           setOpenMenuId(null);
                         }}
-                        className="w-full justify-start! text-left px-3 py-2 text-sm hover:bg-blue-500/10 rounded-xl flex items-center gap-2.5 text-blue-600 font-medium transition-colors"
+                        className="w-full !justify-start text-left px-3 py-2 text-sm hover:bg-blue-500/10 rounded-xl flex items-center gap-2.5 text-blue-600 font-medium transition-colors"
                       >
                         <SlidersHorizontal className="w-4 h-4" /> Adjust
                       </Button>
@@ -323,7 +331,7 @@ export function InventoryList({
                           onViewHistory(item);
                           setOpenMenuId(null);
                         }}
-                        className="w-full justify-start! text-left px-3 py-2 text-sm hover:bg-foreground/5 rounded-xl flex items-center gap-2.5 text-foreground font-medium transition-colors"
+                        className="w-full !justify-start text-left px-3 py-2 text-sm hover:bg-foreground/5 rounded-xl flex items-center gap-2.5 text-foreground font-medium transition-colors"
                       >
                         <Clock className="w-4 h-4" /> History
                       </Button>
@@ -334,7 +342,7 @@ export function InventoryList({
                           onEditItem(item.id);
                           setOpenMenuId(null);
                         }}
-                        className="w-full justify-start! text-left px-3 py-2 text-sm hover:bg-primary/10 rounded-xl flex items-center gap-2.5 text-primary font-medium transition-colors"
+                        className="w-full !justify-start text-left px-3 py-2 text-sm hover:bg-primary/10 rounded-xl flex items-center gap-2.5 text-primary font-medium transition-colors"
                       >
                         <Edit className="w-4 h-4" /> Edit Item
                       </Button>
@@ -344,7 +352,7 @@ export function InventoryList({
                           onDeleteItem(item.id);
                           setOpenMenuId(null);
                         }}
-                        className="w-full justify-start! text-left px-3 py-2 text-sm hover:bg-destructive/10 rounded-xl flex items-center gap-2.5 text-destructive font-medium transition-colors"
+                        className="w-full !justify-start text-left px-3 py-2 text-sm hover:bg-destructive/10 rounded-xl flex items-center gap-2.5 text-destructive font-medium transition-colors"
                       >
                         <Trash2 className="w-4 h-4" /> Delete
                       </Button>
@@ -403,7 +411,7 @@ export function InventoryList({
 
       {lowCount > 0 && (
         <div className="flex items-center gap-3 bg-destructive/10 border border-destructive/20 text-destructive rounded-2xl px-5 py-4 text-sm font-bold">
-          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>
             {lowCount} critical item{lowCount > 1 ? "s are" : " is"} below
             minimum stock level. Immediate restocking required.

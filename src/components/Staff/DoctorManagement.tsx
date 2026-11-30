@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import React, { useState, useEffect } from "react";
 import {
   Plus,
@@ -39,7 +38,7 @@ interface DoctorManagementProps {
   onAddDoctor: () => void;
   onEditDoctor: (id: string) => void;
   onDeleteDoctor: (id: string) => void;
-  onUpdateStaff: (staff: ApiAny) => void;
+  onUpdateStaff: (staff: any) => void;
   onManageSchedule: (id: string, name: string) => void;
   onPaySalary?: (id: string, name: string) => void;
   onViewSalaryHistory?: (id: string, name: string) => void;
@@ -172,11 +171,11 @@ export function DoctorManagement({
   const renderStaffMenu = (staff: UserType) => (
     <>
       <div
-        className="fixed inset-0 z-9998"
+        className="fixed inset-0 z-[9998]"
         onClick={() => setOpenMenuId(null)}
       />
       <div
-        className="fixed z-9999 bg-card rounded-2xl border border-border shadow-2xl w-48 overflow-hidden animate-in fade-in zoom-in-95 duration-150 p-1.5"
+        className="fixed z-[9999] bg-card rounded-2xl border border-border shadow-2xl w-48 overflow-hidden animate-in fade-in zoom-in-95 duration-150 p-1.5"
         style={{ top: menuPos.top, left: menuPos.left }}
       >
         <Button
@@ -259,10 +258,10 @@ export function DoctorManagement({
               src={staff.avatar}
               alt={staff.name}
               onError={() => setImgErrors(prev => ({ ...prev, [staff.id]: true }))}
-              className="w-10 h-10 rounded-2xl object-cover shrink-0 border border-border shadow-sm bg-muted/20"
+              className="w-10 h-10 rounded-2xl object-cover flex-shrink-0 border border-border shadow-sm bg-muted/20"
             />
           ) : (
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs shrink-0 border border-primary/5">
+            <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-black text-xs flex-shrink-0 border border-primary/5">
               {getInitials(staff.name)}
             </div>
           )}
@@ -285,7 +284,7 @@ export function DoctorManagement({
       render: (staff: UserType) => {
         const isDoctor = staff.role?.toLowerCase() === "doctor" || staff.originalRoleName?.toLowerCase()?.includes("doctor");
         const rm = isDoctor ? ROLE_META.doctor : (ROLE_META[staff.role] || ROLE_META.assistant);
-        const rawLabel = (staff as ApiAny).originalRoleName || rm.label;
+        const rawLabel = (staff as any).originalRoleName || rm.label;
         const displayLabel = rawLabel.replace(/_/g, ' ');
         return (
           <Badge
@@ -308,7 +307,7 @@ export function DoctorManagement({
           </div>
           {staff.phone && (
             <div className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
-              <Phone className="w-3 h-3" /> {staff.phone.startsWith("+") ? staff.phone : `${(staff as ApiAny).country_code || "+91"} ${staff.phone}`}
+              <Phone className="w-3 h-3" /> {staff.phone.startsWith("+") ? staff.phone : `${(staff as any).country_code || "+91"} ${staff.phone}`}
             </div>
           )}
         </div>
@@ -317,15 +316,15 @@ export function DoctorManagement({
     {
       key: "salary",
       header: "Financials",
-      render: (staff: ApiAny) => (
+      render: (staff: any) => (
         <div className="text-[11px] font-bold">
           <div className="flex justify-between gap-4 mb-0.5">
             <span className="text-muted-foreground/60 font-medium">Monthly:</span>
-            <span className="text-foreground">₹{(staff as ApiAny).monthlySalary?.toLocaleString() || "0"}</span>
+            <span className="text-foreground">₹{(staff as any).monthlySalary?.toLocaleString() || "0"}</span>
           </div>
           <div className="flex justify-between gap-4 mb-0.5">
             <span className="text-muted-foreground/60 font-medium">Paid:</span>
-            <span className="text-emerald-600">₹{(staff as ApiAny).salaryPaid?.toLocaleString() || "0"}</span>
+            <span className="text-emerald-600">₹{(staff as any).salaryPaid?.toLocaleString() || "0"}</span>
           </div>
           {/* <div className="flex justify-between gap-4">
             <span className="text-muted-foreground/60 font-medium">Due:</span>
@@ -497,7 +496,7 @@ export function DoctorManagement({
                   className="group relative overflow-hidden transition-all duration-300 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/10 bg-card/50 backdrop-blur-sm"
                 >
                   {/* Subtle top gradient */}
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-primary/40 via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/40 via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <CardContent className="p-6">
                     <div className="flex justify-between items-start mb-5">
@@ -510,7 +509,7 @@ export function DoctorManagement({
                             className="w-16 h-16 rounded-2xl object-cover border-4 border-card shadow-sm group-hover:scale-105 transition-transform duration-300 bg-muted/20"
                           />
                         ) : (
-                          <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-primary/10 to-primary/5 flex items-center justify-center text-primary font-black text-xl border-4 border-card shadow-sm group-hover:scale-105 transition-transform duration-300">
+                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center text-primary font-black text-xl border-4 border-card shadow-sm group-hover:scale-105 transition-transform duration-300">
                             {getInitials(staff.name)}
                           </div>
                         )}
@@ -554,7 +553,7 @@ export function DoctorManagement({
                           variant={rm.variant}
                           className="text-[10px] font-black uppercase px-2 py-0.5 shadow-sm"
                         >
-                          {((staff as ApiAny).originalRoleName || rm.label).replace(/_/g, ' ')}
+                          {((staff as any).originalRoleName || rm.label).replace(/_/g, ' ')}
                         </Badge>
                         <Badge
                           variant={staff.isActive ? "green" : "gray"}
@@ -572,25 +571,25 @@ export function DoctorManagement({
 
                     <div className="mt-5 space-y-3 border-t border-border/50 pt-5">
                       <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium truncate group-hover:text-foreground/80 transition-colors">
-                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0 transition-colors group-hover:bg-blue-500/20">
+                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 transition-colors group-hover:bg-blue-500/20">
                           <Mail className="w-3.5 h-3.5 text-blue-500" />
                         </div>
                         <span className="truncate">{staff.email}</span>
                       </div>
                       {staff.phone && (
                         <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium group-hover:text-foreground/80 transition-colors">
-                          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 transition-colors group-hover:bg-emerald-500/20">
+                          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0 transition-colors group-hover:bg-emerald-500/20">
                             <Phone className="w-3.5 h-3.5 text-emerald-500" />
                           </div>
-                          <span>{staff.phone.startsWith("+") ? staff.phone : `${(staff as ApiAny).country_code || "+91"} ${staff.phone}`}</span>
+                          <span>{staff.phone.startsWith("+") ? staff.phone : `${(staff as any).country_code || "+91"} ${staff.phone}`}</span>
                         </div>
                       )}
-                      {(staff as ApiAny).experience && (
+                      {(staff as any).experience && (
                         <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium group-hover:text-foreground/80 transition-colors">
-                          <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0 transition-colors group-hover:bg-amber-500/20">
+                          <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0 transition-colors group-hover:bg-amber-500/20">
                             <Stethoscope className="w-3.5 h-3.5 text-amber-500" />
                           </div>
-                          <span>{(staff as ApiAny).experience} Years Exp.</span>
+                          <span>{(staff as any).experience} Years Exp.</span>
                         </div>
                       )}
                     </div>
@@ -600,16 +599,16 @@ export function DoctorManagement({
                         <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider mb-1">
                           Monthly
                         </p>
-                        <p className="text-xs font-black text-foreground truncate" title={(staff as ApiAny).monthlySalary?.toLocaleString()}>
-                          ₹{(staff as ApiAny).monthlySalary?.toLocaleString() || "0"}
+                        <p className="text-xs font-black text-foreground truncate" title={(staff as any).monthlySalary?.toLocaleString()}>
+                          ₹{(staff as any).monthlySalary?.toLocaleString() || "0"}
                         </p>
                       </div>
                       <div className="p-2 bg-emerald-50/30 rounded-xl border border-emerald-100/50 group-hover:bg-emerald-50 transition-colors">
                         <p className="text-[9px] text-emerald-600/70 font-bold uppercase tracking-wider mb-1">
                           Paid
                         </p>
-                        <p className="text-xs font-black text-emerald-600 truncate" title={(staff as ApiAny).salaryPaid?.toLocaleString()}>
-                          ₹{(staff as ApiAny).salaryPaid?.toLocaleString() || "0"}
+                        <p className="text-xs font-black text-emerald-600 truncate" title={(staff as any).salaryPaid?.toLocaleString()}>
+                          ₹{(staff as any).salaryPaid?.toLocaleString() || "0"}
                         </p>
                       </div>
                       {/* <div className="p-2 bg-amber-50/30 rounded-xl border border-amber-100/50 group-hover:bg-amber-50 transition-colors">

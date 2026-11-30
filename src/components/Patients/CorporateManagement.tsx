@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import React, { useState, useRef } from "react";
@@ -66,12 +65,12 @@ interface CorporateManagementProps {
   onSavePlan: (plan: CorporatePlan) => void;
   onDeletePlan: (id: string) => void;
   onBulkAddPatients: (patients: BulkPatient[]) => void;
-  corporateEmployees: ApiAny[];
+  corporateEmployees: any[];
   onDeleteEmployee: (name: string, email: string) => void;
   onUpdateEmployee: (
     oldName: string,
     oldEmail: string,
-    updatedEmp: ApiAny,
+    updatedEmp: any,
   ) => void;
   onClose: () => void;
 }
@@ -102,7 +101,7 @@ export function CorporateManagement({
     name: string;
     email: string;
   } | null>(null);
-  const [tempEmpData, setTempEmpData] = useState<ApiAny>(null);
+  const [tempEmpData, setTempEmpData] = useState<any>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   // Outside click for search suggestions
@@ -240,10 +239,10 @@ export function CorporateManagement({
       const workbook = XLSX.read(data, { type: "array" });
       const firstSheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[firstSheetName];
-      const rows = XLSX.utils.sheet_to_json(worksheet) as ApiAny[];
+      const rows = XLSX.utils.sheet_to_json(worksheet) as any[];
 
       const importedPatients: BulkPatient[] = rows
-        .map((row: ApiAny) => {
+        .map((row: any) => {
           const getVal = (keys: string[]) => {
             const foundKey = Object.keys(row).find(k => keys.some(key => k.toLowerCase().replace(/[^a-z0-9]/g, '') === key.toLowerCase().replace(/[^a-z0-9]/g, '')));
             return foundKey ? String(row[foundKey]).trim() : '';
@@ -374,7 +373,7 @@ export function CorporateManagement({
               className={`w-full bg-transparent outline-none text-sm font-bold border-b border-transparent focus:border-primary/50 pb-1 ${isDup ? "text-destructive" : "text-foreground"}`}
             />
             {isDup && (
-              <div className="absolute -top-8 left-0 bg-destructive text-white text-[10px] px-2 py-1 rounded shadow-lg font-black uppercase tracking-widest animate-bounce z-60">
+              <div className="absolute -top-8 left-0 bg-destructive text-white text-[10px] px-2 py-1 rounded shadow-lg font-black uppercase tracking-widest animate-bounce z-[60]">
                 Already Registered!
               </div>
             )}
@@ -506,7 +505,7 @@ export function CorporateManagement({
     {
       key: "name",
       header: "Name",
-      render: (emp: ApiAny, idx: number) => {
+      render: (emp: any, idx: number) => {
         const isEditing = editingEmployee?.name === emp.name && editingEmployee?.email === emp.email;
         return (
           <div className="flex items-center gap-3">
@@ -541,7 +540,7 @@ export function CorporateManagement({
     {
       key: "phone",
       header: "Phone",
-      render: (emp: ApiAny) => {
+      render: (emp: any) => {
         const isEditing = editingEmployee?.name === emp.name && editingEmployee?.email === emp.email;
         return isEditing ? (
           <Input
@@ -566,7 +565,7 @@ export function CorporateManagement({
     {
       key: "email",
       header: "Email Address",
-      render: (emp: ApiAny) => {
+      render: (emp: any) => {
         const isEditing = editingEmployee?.name === emp.name && editingEmployee?.email === emp.email;
         return isEditing ? (
           <Input
@@ -591,7 +590,7 @@ export function CorporateManagement({
     {
       key: "gender",
       header: "Gender",
-      render: (emp: ApiAny) => {
+      render: (emp: any) => {
         const isEditing = editingEmployee?.name === emp.name && editingEmployee?.email === emp.email;
         return isEditing ? (
           <Select
@@ -618,7 +617,7 @@ export function CorporateManagement({
       key: "action",
       header: "Action",
       align: "right" as const,
-      render: (emp: ApiAny) => {
+      render: (emp: any) => {
         const isEditing = editingEmployee?.name === emp.name && editingEmployee?.email === emp.email;
         return (
           <div className="flex justify-end gap-1">
@@ -691,7 +690,7 @@ export function CorporateManagement({
     >
       <div className="space-y-6">
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as ApiAny)}>
+        <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as any)}>
           <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
             <TabsTrigger value="plans">Corporate Plans</TabsTrigger>
             <TabsTrigger value="bulk">Bulk Employee Registration</TabsTrigger>
@@ -1001,7 +1000,7 @@ export function CorporateManagement({
 
         {/* Employee List View Modal Overlay */}
         {viewingEmployeesPlanId && (
-          <div className="absolute inset-0 bg-card z-60 flex flex-col animate-in slide-in-from-right duration-300">
+          <div className="absolute inset-0 bg-card z-[60] flex flex-col animate-in slide-in-from-right duration-300">
             <div className="p-6 border-b border-border flex items-center justify-between bg-muted/50">
               <div className="flex items-center gap-4">
                 <Button
@@ -1045,7 +1044,7 @@ export function CorporateManagement({
                 </form>
 
                 {showSearchSuggestions && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-card rounded-2xl shadow-2xl border border-border z-70 overflow-hidden animate-in fade-in slide-in-from-top-2">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-card rounded-2xl shadow-2xl border border-border z-[70] overflow-hidden animate-in fade-in slide-in-from-top-2">
                     {recentSearches.length > 0 && (
                       <div className="p-4 border-b border-border">
                         <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest mb-3">

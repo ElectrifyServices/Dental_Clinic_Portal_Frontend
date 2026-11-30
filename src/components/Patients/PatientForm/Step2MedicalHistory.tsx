@@ -1,13 +1,12 @@
-/* eslint-disable react-refresh/only-export-components */
-import type { ApiAny } from "../../../types/api";
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import React from 'react';
+import { CorporatePlanSelector } from '../../CorporatePlans/CorporatePlanSelector';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent } from '@/components/ui/Card';
 import { SearchableSelect, Button } from '@/components/ui';
-import { X, Eye, AlertTriangle, FileText, Upload, Calendar, Heart, ShieldCheck, User, History } from "lucide-react";
+import { X, Eye, AlertTriangle, FileText, Pill, Stethoscope, Scissors, Syringe, Zap, Upload, Calendar, Heart, ShieldCheck, User, History } from "lucide-react";
 import { useStep2MedicalHistory } from './useStep2MedicalHistory';
 
 export const openImageInNewTab = (src: string, title?: string) => {
@@ -38,12 +37,12 @@ export const openImageInNewTab = (src: string, title?: string) => {
 };
 
 interface Step2Props {
-  formData: ApiAny;
-  setFormData: React.Dispatch<React.SetStateAction<ApiAny>>;
+  formData: any;
+  setFormData: React.Dispatch<React.SetStateAction<any>>;
   handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
   validationErrors?: { [key: string]: string };
-  matchedCorporateEmp: ApiAny;
-  corporatePlans: ApiAny[];
+  matchedCorporateEmp: any;
+  corporatePlans: any[];
   medicalSearch: string;
   setMedicalSearch: (val: string) => void;
   selectedMedicalHistory: string[];
@@ -61,7 +60,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
   handleChange,
   validationErrors = {},
   matchedCorporateEmp,
-  corporatePlans: _corporatePlans,
+  corporatePlans,
   selectedMedicalHistory,
   setSelectedMedicalHistory,
   selectedAllergies,
@@ -86,7 +85,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
   return (
     <div className="space-y-3">
       <div className="text-center mb-2">
-        <div className="w-12 h-12 bg-linear-to-r from-red-100 to-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
+        <div className="w-12 h-12 bg-gradient-to-r from-red-100 to-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
           <Heart className="w-6 h-6 text-destructive" />
         </div>
         <h3 className="text-base font-bold text-foreground leading-none">Medical Information</h3>
@@ -119,9 +118,9 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
               popoverClassName="w-[320px] sm:w-[400px] md:w-[480px] max-w-[90vw]"
               onChange={(values: string[]) => {
                 setSelectedMedicalHistory(values);
-                setFormData((prev: ApiAny) => ({ ...prev, medicalHistory: values.join('\n') }));
+                setFormData((prev: any) => ({ ...prev, medicalHistory: values.join('\n') }));
               }}
-              options={medicalHistories.filter((h: ApiAny) => h && h.name).map((h: ApiAny) => {
+              options={medicalHistories.filter((h: any) => h && h.name).map((h: any) => {
                 return { label: h.name, value: h.id || h.name };
               })}
               placeholder="Select medical conditions..."
@@ -133,7 +132,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
             {selectedMedicalHistory.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {selectedMedicalHistory.map((item) => {
-                  const history = medicalHistories.find((h: ApiAny) => (h.id || h.name) === item);
+                  const history = medicalHistories.find((h: any) => (h.id || h.name) === item);
                   const displayName = history ? history.name : item;
                   return (
                     <Badge key={item} variant="secondary" className="pl-3 pr-2 py-1 gap-1 border-primary/20 bg-primary/5 text-primary">
@@ -145,7 +144,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
                         onClick={() => {
                           const updated = selectedMedicalHistory.filter((i) => i !== item);
                           setSelectedMedicalHistory(updated);
-                          setFormData((prev: ApiAny) => ({ ...prev, medicalHistory: updated.join('\n') }));
+                          setFormData((prev: any) => ({ ...prev, medicalHistory: updated.join('\n') }));
                         }}
                         className="ml-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full p-0.5"
                       >
@@ -171,9 +170,9 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
               popoverClassName="w-[320px] sm:w-[400px] md:w-[480px] max-w-[90vw]"
               onChange={(values: string[]) => {
                 setSelectedAllergies(values);
-                setFormData((prev: ApiAny) => ({ ...prev, allergies: values.join('\n') }));
+                setFormData((prev: any) => ({ ...prev, allergies: values.join('\n') }));
               }}
-              options={allergies.filter((a: ApiAny) => a && (a.allergy_name || a.name)).map((a: ApiAny) => {
+              options={allergies.filter((a: any) => a && (a.allergy_name || a.name)).map((a: any) => {
                 const name = a.allergy_name || a.name;
                 return { label: name, value: a.id || name };
               })}
@@ -186,7 +185,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
             {selectedAllergies.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {selectedAllergies.map((item) => {
-                  const allergy = allergies.find((a: ApiAny) => (a.id || a.allergy_name || a.name) === item);
+                  const allergy = allergies.find((a: any) => (a.id || a.allergy_name || a.name) === item);
                   const displayName = allergy ? (allergy.allergy_name || allergy.name) : item;
                   return (
                     <Badge key={item} variant="secondary" className="pl-3 pr-2 py-1 gap-1 border-destructive/20 bg-destructive/5 text-destructive">
@@ -198,7 +197,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
                         onClick={() => {
                           const updated = selectedAllergies.filter((i) => i !== item);
                           setSelectedAllergies(updated);
-                          setFormData((prev: ApiAny) => ({ ...prev, allergies: updated.join('\n') }));
+                          setFormData((prev: any) => ({ ...prev, allergies: updated.join('\n') }));
                         }}
                         className="ml-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full p-0.5"
                       >
@@ -304,7 +303,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
               value={formData.previousDoctorPhone}
               onChange={(e) => {
                 const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
-                setFormData((prev: ApiAny) => ({ ...prev, previousDoctorPhone: digits }));
+                setFormData((prev: any) => ({ ...prev, previousDoctorPhone: digits }));
               }}
               placeholder="10-digit phone number"
             />
@@ -375,7 +374,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
                   const updated = formData.previousTreatments.includes(treatment)
                     ? formData.previousTreatments.filter((t: string) => t !== treatment)
                     : [...formData.previousTreatments, treatment];
-                  setFormData((prev: ApiAny) => ({ ...prev, previousTreatments: updated }));
+                  setFormData((prev: any) => ({ ...prev, previousTreatments: updated }));
                 }}
                 variant={formData.previousTreatments.includes(treatment) ? "default" : "outline"}
                 className="cursor-pointer text-xs"
@@ -418,14 +417,14 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
         </Label>
         {formData.dentalFiles?.length > 0 && (
           <div className="flex flex-wrap gap-4 mt-2">
-            {formData.dentalFiles.map((file: ApiAny, index: number) => {
+            {formData.dentalFiles.map((file: any, index: number) => {
               const fileUrl = file.data || file.url || (file.file ? URL.createObjectURL(file.file) : null);
               const isImage = file.type?.startsWith("image/") || file.name?.match(/\.(jpeg|jpg|png|gif|webp)$/i) || (typeof fileUrl === 'string' && fileUrl.startsWith('data:image/'));
               
               return (
                 <div
                   key={index}
-                  className="relative group w-24 h-24 border rounded-xl overflow-hidden bg-muted/30 shrink-0 flex items-center justify-center cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                  className="relative group w-24 h-24 border rounded-xl overflow-hidden bg-muted/30 flex-shrink-0 flex items-center justify-center cursor-pointer shadow-sm hover:shadow-md transition-shadow"
                   onClick={() => fileUrl && openImageInNewTab(fileUrl, file.name)}
                 >
                   {isImage && fileUrl ? (
@@ -464,10 +463,10 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
                           if (fileToRemove && fileToRemove.id) {
                             removeIds.push(fileToRemove.id);
                           }
-                          setFormData((prev: ApiAny) => ({
+                          setFormData((prev: any) => ({
                             ...prev,
-                            dentalFiles: prev.dentalFiles.filter((_: ApiAny, i: number) => i !== index),
-                            rawDentalFiles: prev.rawDentalFiles ? prev.rawDentalFiles.filter((_: ApiAny, i: number) => i !== index) : [],
+                            dentalFiles: prev.dentalFiles.filter((_: any, i: number) => i !== index),
+                            rawDentalFiles: prev.rawDentalFiles ? prev.rawDentalFiles.filter((_: any, i: number) => i !== index) : [],
                             remove_image_ids: removeIds
                           }));
                         }}
@@ -486,7 +485,7 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
       </div>
 
       <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+        <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
         <div>
           <h4 className="text-sm font-bold text-amber-900 mb-1">Important Medical Notice</h4>
           <p className="text-xs text-amber-800 leading-relaxed">

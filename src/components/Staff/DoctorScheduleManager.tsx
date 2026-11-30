@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useState, useEffect } from "react";
@@ -31,7 +30,7 @@ interface DoctorScheduleManagerProps {
   doctorId: string;
   doctorName: string;
   onClose: () => void;
-  onSave: (data: ApiAny) => void;
+  onSave: (data: any) => void;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -148,7 +147,7 @@ export function DoctorScheduleManager({
   };
 
   // ── Generic day field handler (isWorking, breakStart, breakEnd) ───────────
-  const handleDayChange = (dayKey: string, field: string, value: ApiAny) => {
+  const handleDayChange = (dayKey: string, field: string, value: any) => {
     setSchedule((prev) => ({
       ...prev,
       [dayKey]: { ...prev[dayKey], [field]: value },
@@ -204,7 +203,7 @@ export function DoctorScheduleManager({
       const payload = mapScheduleToPayload(schedule, settings);
       await createSchedule({ doctorId, payload });
       onSave({ doctorId, workingHours: schedule, timeSlots: settings });
-    } catch (err: ApiAny) {
+    } catch (err: any) {
       // Extract detailed validation messages from backend responseObject if available
       const backendErr = err?.response?.data?.responseStatusList?.statusList?.[0]?.statusDesc ||
                         err?.response?.data?.message ||
@@ -226,7 +225,7 @@ export function DoctorScheduleManager({
         <div className="flex flex-col gap-3 w-full">
           {saveError && (
             <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
               <span className="font-medium">{saveError}</span>
             </div>
           )}
@@ -252,7 +251,7 @@ export function DoctorScheduleManager({
 
       {isScheduleError && !isScheduleLoading && (
         <div className="mb-4 flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-sm">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
           <span className="font-medium">Could not load existing schedule. You can create a new one below.</span>
         </div>
       )}

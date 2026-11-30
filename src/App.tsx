@@ -95,7 +95,7 @@ function GuardedRoute({ path, element }: { path: string; element: React.ReactEle
   }
   return element;
 }
- 
+
 function ProtectedRoutes() {
   const { state } = useAuth();
   if (!state.isAuthenticated) return <Navigate to="/login" replace />;
@@ -153,6 +153,7 @@ export default function App() {
                     <Route path="/login" element={<AuthRouter />} />
                     <Route path="/reset-password" element={<AuthRouter />} />
                     <Route path="/auth/reset-password" element={<AuthRouter />} />
+                    <Route path="/activate-account" element={<AuthRouter />} />
                     <Route path="/*" element={<ProtectedRoutes />} />
                   </Routes>
                 </BrowserRouter>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { CreditCard, Users } from "lucide-react";
+import { CreditCard, Zap, Users, Shield } from "lucide-react";
 import { CorporatePlanManagement } from "../components/CorporatePlans/CorporatePlanManagement";
 import { EmployeeManagement } from "../components/CorporatePlans/EmployeeManagement";
+import { QuickRegistrationFlow } from "../components/CorporatePlans/QuickRegistration/QuickRegistrationFlow";
 import { useCorporateData } from "../hooks/useCorporateData";
 import { PageHeader } from "../components/ui";
 import { useSidebar } from "../contexts/SidebarContext";
@@ -69,6 +70,7 @@ export const CorporatePlansPage: React.FC = () => {
     handleBulkSaveEmployees,
     handleChangeEmployeePlan,
     isPlansLoading,
+    refetchCorporate,
   } = useCorporateData({
     search: debouncedSearch,
     status: filter === "all" ? undefined : filter.toUpperCase(),
@@ -81,6 +83,12 @@ export const CorporatePlansPage: React.FC = () => {
   });
 
   const { data: statsData } = useMembershipStatsQuery();
+
+  useEffect(() => {
+    if (activeTab === "plans") {
+      refetchCorporate();
+    }
+  }, [activeTab]);
 
   const stats = [
     {
@@ -153,7 +161,7 @@ export const CorporatePlansPage: React.FC = () => {
                   ${active ? TAB_ACCENT[key] : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-all ${
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 border transition-all ${
                     active
                       ? TAB_ICON_ACTIVE[key]
                       : "bg-muted/50 border-border/50 text-muted-foreground group-hover:bg-muted group-hover:text-foreground"

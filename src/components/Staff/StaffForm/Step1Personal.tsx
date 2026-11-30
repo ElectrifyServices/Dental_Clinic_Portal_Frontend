@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../../types/api";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import React, { useState } from 'react';
@@ -9,12 +8,12 @@ import { usePhoneValidation } from "@/hooks/usePhoneValidation";
 import { getPhonePlaceholder } from "@/utils/phoneUtils";
 
 interface Step1Props {
-  formData: ApiAny;
-  onChange: (e: ApiAny) => void;
+  formData: any;
+  onChange: (e: any) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
-  onImageUpload: (e: ApiAny) => void;
+  onImageUpload: (e: any) => void;
   isEdit?: boolean;
-  errors?: ApiAny;
+  errors?: any;
 }
 
 export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload, isEdit, errors = {} }: Step1Props) {
@@ -125,10 +124,12 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
           </div>
         </LabeledField>
 
-        <LabeledField label="Email Address" error={errors.email?.message}>
+        <LabeledField label="Email Address" required error={errors.email?.message}>
           <div className="relative">
             <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input type="email" name="email" value={formData.email} onChange={onChange}
+              required
+              autoComplete="off"
                className={`w-full pl-10 pr-4 py-2.5 border rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none ${errors.email ? 'border-destructive ring-destructive/20' : ''}`}
               placeholder="sameer@clinic.com" />
           </div>
@@ -174,6 +175,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
                 value={formData.password}
                 onChange={onChange}
                 required
+                autoComplete="new-password"
                 className={`w-full px-4 pr-24 py-2.5 border rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none ${errors.password ? 'border-destructive ring-destructive/20' : ''}`}
                 placeholder="••••••••"
               />
@@ -204,7 +206,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className={`flex items-center gap-1.5 font-medium transition-colors ${criteria.length ? "text-emerald-600 font-semibold" : "text-rose-500 font-semibold"}`}>
                     {criteria.length ? (
-                      <Check className="w-3.5 h-3.5 stroke-3 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full border-2 border-rose-500" />
                     )}
@@ -212,7 +214,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
                   </div>
                   <div className={`flex items-center gap-1.5 font-medium transition-colors ${criteria.uppercase ? "text-emerald-600 font-semibold" : "text-rose-500 font-semibold"}`}>
                     {criteria.uppercase ? (
-                      <Check className="w-3.5 h-3.5 stroke-3 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full border-2 border-rose-500" />
                     )}
@@ -220,7 +222,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
                   </div>
                   <div className={`flex items-center gap-1.5 font-medium transition-colors ${criteria.lowercase ? "text-emerald-600 font-semibold" : "text-rose-500 font-semibold"}`}>
                     {criteria.lowercase ? (
-                      <Check className="w-3.5 h-3.5 stroke-3 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full border-2 border-rose-500" />
                     )}
@@ -228,7 +230,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
                   </div>
                   <div className={`flex items-center gap-1.5 font-medium transition-colors ${criteria.number ? "text-emerald-600 font-semibold" : "text-rose-500 font-semibold"}`}>
                     {criteria.number ? (
-                      <Check className="w-3.5 h-3.5 stroke-3 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 stroke-[3] text-emerald-600" />
                     ) : (
                       <div className="w-3.5 h-3.5 rounded-full border-2 border-rose-500" />
                     )}
@@ -247,6 +249,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
                 value={formData.confirmPassword}
                 onChange={onChange}
                 required
+                autoComplete="new-password"
                 className={`w-full px-4 pr-10 py-2.5 border rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none ${errors.confirmPassword ? 'border-destructive ring-destructive/20' : ''}`}
                 placeholder="••••••••"
               />
@@ -268,7 +271,7 @@ export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload,
             )}
             {formData.confirmPassword && passwordsMatch && (
               <p className="text-xs text-emerald-600 font-medium mt-1 animate-in fade-in slide-in-from-top-1 flex items-center gap-1">
-                <Check className="w-3 h-3 stroke-3 text-emerald-600" /> Passwords match
+                <Check className="w-3 h-3 stroke-[3] text-emerald-600" /> Passwords match
               </p>
             )}
           </LabeledField>

@@ -13,7 +13,8 @@ export interface PlanDependent {
   email?: string;
   isActive?: boolean;
   patientId?: string;         // set when this dependent registers as a patient
-  corporatePlanId?: string;   // copied from primary member at time of creation
+  corporatePlanId?: string;   // this dependent's own active plan — can differ from the head's plan when linked via Link as Family
+  corporatePlanName?: string;
   primaryMemberName?: string; // copied from primary member at time of creation
 }
 
@@ -282,8 +283,7 @@ export interface Report {
   type: 'earnings' | 'patients' | 'appointments' | 'inventory' | 'treatments';
   title: string;
   dateRange: { start: string; end: string; };
-  /** Report payload shape depends on `type`, so it stays untyped here. */
-  data: unknown;
+  data: any;
   generatedAt: string;
   generatedBy: string;
 }

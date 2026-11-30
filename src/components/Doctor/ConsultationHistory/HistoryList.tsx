@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../../types/api";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Loading } from "@/components/ui/Loading";
@@ -14,14 +13,15 @@ import {
   Pill,
   FileText,
   Send,
+  Camera,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/Card";
 import { getConsultationReportAvailability } from "../../../utils/consultationReportUtils";
 
 interface HistoryListProps {
-  data: ApiAny[];
-  pageData: ApiAny[];
-  patients: ApiAny[];
+  data: any[];
+  pageData: any[];
+  patients: any[];
   search: string;
   onSearchChange: (val: string) => void;
   showFilters: boolean;
@@ -35,9 +35,9 @@ interface HistoryListProps {
   activeFilters: number;
   activeMenuId: number | null;
   onSetActiveMenuId: (id: number | null) => void;
-  onSelectRecord: (record: ApiAny) => void;
-  onDownloadPDF: (record: ApiAny, type: ApiAny) => void;
-  onSendPDF: (record: ApiAny, type: ApiAny) => void;
+  onSelectRecord: (record: any) => void;
+  onDownloadPDF: (record: any, type: any) => void;
+  onSendPDF: (record: any, type: any) => void;
   onDeleteClick: (id: number, e: React.MouseEvent) => void;
   safePage: number;
   PAGE_SIZE: number;
@@ -91,7 +91,7 @@ export function HistoryList({
   ];
   const avatarColor = (id: number) => avatarColors[id % avatarColors.length];
 
-  const fmtShort = (d: ApiAny) => {
+  const fmtShort = (d: any) => {
     if (!d) return "—";
     const date = new Date(d);
     if (isNaN(date.getTime())) return "—";
@@ -104,7 +104,7 @@ export function HistoryList({
 
   return (
     <div className="flex flex-col h-full" onClick={() => { setActiveDownloadMenuId(null); setActiveSendMenuId(null); }}>
-      <div className="shrink-0 px-5 py-2.5 border-b border-border bg-muted space-y-2">
+      <div className="flex-shrink-0 px-5 py-2.5 border-b border-border bg-muted space-y-2">
         <div className="flex gap-2">
           <SearchInput
             value={search}
@@ -212,7 +212,7 @@ export function HistoryList({
                 <CardHeader className="p-4 pb-3 border-b">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${avatarColor(item.id)}`}>
+                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${avatarColor(item.id)}`}>
                         {initials(item.patient?.name)}
                       </div>
                       <div className="min-w-0">
@@ -306,6 +306,18 @@ export function HistoryList({
                         >
                           <Pill className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Prescription Only
                         </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={(e) => {
+                            if (!reportAvailability.xray) return;
+                            e.stopPropagation();
+                            onDownloadPDF(item, 'XRAY');
+                            setActiveDownloadMenuId(null);
+                          }}
+                          className={`w-full px-4 py-2 text-left text-xs font-semibold flex items-center justify-start gap-2 h-auto ${reportAvailability.xray ? "text-muted-foreground hover:bg-cyan-50 hover:text-cyan-700 cursor-pointer" : "opacity-50 cursor-not-allowed text-muted-foreground/60 hover:bg-transparent"}`}
+                        >
+                          <Camera className="w-3.5 h-3.5 text-cyan-600 shrink-0" /> X-Ray &amp; Radiology
+                        </Button>
                         <div className="h-px bg-muted my-1" />
                         <Button
                           variant="ghost"
@@ -371,6 +383,18 @@ export function HistoryList({
                           className={`w-full px-4 py-2 text-left text-xs font-semibold flex items-center justify-start gap-2 h-auto ${reportAvailability.prescription ? "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer" : "opacity-50 cursor-not-allowed text-muted-foreground/60 hover:bg-transparent"}`}
                         >
                           <Pill className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Prescription Only
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={(e) => {
+                            if (!reportAvailability.xray) return;
+                            e.stopPropagation();
+                            onSendPDF(item, 'XRAY');
+                            setActiveSendMenuId(null);
+                          }}
+                          className={`w-full px-4 py-2 text-left text-xs font-semibold flex items-center justify-start gap-2 h-auto ${reportAvailability.xray ? "text-muted-foreground hover:bg-cyan-50 hover:text-cyan-700 cursor-pointer" : "opacity-50 cursor-not-allowed text-muted-foreground/60 hover:bg-transparent"}`}
+                        >
+                          <Camera className="w-3.5 h-3.5 text-cyan-600 shrink-0" /> X-Ray &amp; Radiology
                         </Button>
                         <div className="h-px bg-muted my-1" />
                         <Button

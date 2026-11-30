@@ -1,8 +1,17 @@
-import type { ApiAny } from "../../types/api";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
-import { Search, Clock, Stethoscope, CheckCircle, AlertTriangle, History, UserPlus, Users } from "lucide-react";
+import {
+  Search,
+  Clock,
+  Stethoscope,
+  CheckCircle,
+  AlertTriangle,
+  History,
+  UserPlus,
+  Users,
+  MessageCircle,
+} from "lucide-react";
 import { useModal } from "@/contexts/ModalContext";
 import ConsultationHistoryModal from "./ConsultationHistoryModal";
 import { DirectConsultationPopup } from "./DirectConsultationPopup";
@@ -42,11 +51,11 @@ interface PatientQueueProps {
     time?: string,
   ) => void;
   onRegisterNew: (name: string, phone: string) => void;
-  patients: ApiAny[];
-  doctors: ApiAny[];
-  appointments: ApiAny[];
-  doctorAvailability: ApiAny[];
-  onUpdateConsultation?: (consultation: ApiAny) => Promise<void>;
+  patients: any[];
+  doctors: any[];
+  appointments: any[];
+  doctorAvailability: any[];
+  onUpdateConsultation?: (consultation: any) => Promise<void>;
   searchTerm: string;
   onSearchChange: (value: string) => void;
   filterStatus: string;
@@ -60,7 +69,7 @@ interface PatientQueueProps {
 }
 
 export function PatientQueue({
-  doctorName: _doctorName,
+  doctorName,
   queuedPatients,
   onSelectPatient,
   onEditConsultation,
@@ -82,7 +91,7 @@ export function PatientQueue({
   onPerPageChange,
   onPageChange,
 }: PatientQueueProps) {
-  const { setActiveModal: _setActiveModal, setWhatsappPhone: _setWhatsappPhone, setWhatsappPatientName: _setWhatsappPatientName } = useModal();
+  const { setActiveModal, setWhatsappPhone, setWhatsappPatientName } = useModal();
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [localFilterStatus, setLocalFilterStatus] = useState("ALL");
   const [showHistory, setShowHistory] = useState(false);
@@ -119,7 +128,7 @@ export function PatientQueue({
     }
   };
 
-  const safe = (val: ApiAny) => (val || "").toString().toLowerCase();
+  const safe = (val: any) => (val || "").toString().toLowerCase();
 
   const filteredPatients = queuedPatients.filter((patient) => {
     const search = searchTerm.toLowerCase();
@@ -153,7 +162,7 @@ export function PatientQueue({
                 </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                <div className="w-2 h-2 bg-primary/100 rounded-full animate-pulse" />
                 <span className="text-sm font-bold text-primary">
                   {inConsultationCount} Consulting
                 </span>
@@ -236,11 +245,14 @@ export function PatientQueue({
         <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 pr-2 pb-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
             {filteredPatients.map((patient) => {
-              const fullPatient = patients.find(
-                (p) =>
-                  p.phone === patient.patientPhone ||
-                  p.name === patient.patientName,
-              );
+              const fullPatient =
+                (patient.patientId &&
+                  patients.find((p) => p.id === patient.patientId)) ||
+                patients.find(
+                  (p) =>
+                    p.phone === patient.patientPhone ||
+                    p.name === patient.patientName,
+                );
               return (
                 <QueueCard
                   key={patient.id}

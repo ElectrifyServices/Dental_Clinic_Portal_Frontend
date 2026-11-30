@@ -1,7 +1,7 @@
-import type { ApiAny } from "../types/api";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
-import { AlertTriangle, LayoutGrid, ListFilter } from "lucide-react";
+import { AlertTriangle, LayoutGrid, ListFilter, MessageCircle, UserX } from "lucide-react";
 import { useAppointmentData } from "../hooks/useAppointmentData";
 import { usePatientData } from "../hooks/usePatientData";
 import { useModal } from "../contexts/ModalContext";
@@ -50,8 +50,13 @@ export const AppointmentsPage: React.FC = () => {
     showConfirm,
     setPendingCheckInAppt,
     setSelectedPatientId,
+    setSelectedItemId,
+    setSelectedSessionId,
+    setWhatsappPhone,
+    setWhatsappPatientName,
   } = useModal();
 
+  const navigate = useNavigate();
   const [viewMode, setViewMode] = useState("calendar");
   const [checkingInApptId, setCheckingInApptId] = useState<string | null>(null);
   const [specialistSearch, setSpecialistSearch] = useState("");
@@ -68,7 +73,7 @@ export const AppointmentsPage: React.FC = () => {
       setNoShowApptId(id);
       setNoShowReason("");
     } else if (status === 'cancelled') {
-      const apt = appointments.find((a: ApiAny) => a.id === id) || noShowAppointments?.find((a: ApiAny) => a.id === id);
+      const apt = appointments.find((a: any) => a.id === id) || noShowAppointments?.find((a: any) => a.id === id);
       showConfirm(
         "Cancel Appointment",
         `Are you sure you want to cancel the appointment for ${apt?.patientName || "this patient"}? A cancellation WhatsApp notification will be sent to the patient.`,
@@ -97,7 +102,7 @@ export const AppointmentsPage: React.FC = () => {
       setStartDate(selectedDate);
       setEndDate("");
     }
-  }, [selectedDate, viewMode, setStartDate, setEndDate]);
+  }, [selectedDate, viewMode]);
 
 
 
@@ -108,18 +113,20 @@ export const AppointmentsPage: React.FC = () => {
   };
 
   const listCount = appointments.filter(
-    (a: ApiAny) => a.status !== "no-show" && isMatchingDate(a.date),
+    (a: any) => a.status !== "no-show" && isMatchingDate(a.date),
   ).length;
 
-  const noShowCount = (noShowAppointments || []).filter((a: ApiAny) => isMatchingDate(a.date)).length;
+  const noShowCount = (noShowAppointments || []).filter((a: any) => isMatchingDate(a.date)).length;
   
-  const handleNewAppointment = (date?: Date) => {
+  const calendarCount = appointments.filter((a: any) => isMatchingDate(a.date)).length + noShowCount;
+
+  const handleNewAppointment = (date?: any) => {
     setSelectedAppointment(date ? { date } : null);
     setActiveModal("appointmentForm");
   };
 
   const handleDeleteAppt = (id: string) => {
-    const apt = appointments.find((a: ApiAny) => a.id === id) || noShowAppointments?.find((a: ApiAny) => a.id === id);
+    const apt = appointments.find((a: any) => a.id === id) || noShowAppointments?.find((a: any) => a.id === id);
     confirmDelete(
       "Delete Appointment",
       `Delete appointment for ${apt?.patientName || "this patient"}?`,
@@ -128,11 +135,46 @@ export const AppointmentsPage: React.FC = () => {
   };
 
   const { mutateAsync: checkInAppointment } = useCheckInAppointmentMutation();
+  const { mutateAsync: checkInAfterRegistration } = useCheckInAfterRegistrationMutation();
 
-  const handleCheckInPatient = async (appt: ApiAny) => {
+  // Shared by both check-in handlers below: an appointment created for a
+  // treatment plan session isn't a fresh walk-in, so it should never go
+  // through the patient-verification / consultation-queue flow — it just
+  // needs to be marked CHECKED_IN, then hand off straight to that session
+  // in Treatments.
+  const redirectToTreatmentSession = async (
+    appt: any,
+    responseData: any,
+  ): Promise<boolean> => {
+    if (!responseData?.is_treatment_session) return false;
+
+    const patientId = responseData?.patient_id ?? responseData?.patientId;
+    if (patientId) {
+      try {
+        await checkInAfterRegistration({ id: appt.id, patient_id: patientId });
+      } catch {
+        toast.error("Failed to check in treatment session");
+        return true;
+      }
+    }
+
+    // Open the Session Timeline modal directly via the shared modal context
+    // instead of navigating with query params — ModalRegistry is mounted
+    // globally, so this opens the modal immediately without depending on a
+    // route change to carry the plan/session ids across.
+    setSelectedItemId(responseData.treatment_plan_id);
+    setSelectedSessionId(responseData.treatment_session_id ?? null);
+    setActiveModal("sessionManager");
+    navigate("/treatments");
+    return true;
+  };
+
+  const handleCheckInPatient = async (appt: any) => {
     try {
       const response = await checkInAppointment({ id: appt.id });
       const responseData = response?.data ?? response;
+
+      if (await redirectToTreatmentSession(appt, responseData)) return;
 
       setPendingCheckInAppt({
         ...appt,
@@ -140,7 +182,7 @@ export const AppointmentsPage: React.FC = () => {
         patientPhone: responseData?.patient_phone || appt.patientPhone,
         country_code: responseData?.patient_country_code || appt.country_code || "+91",
       });
-      
+
       const requiresRegistration = responseData?.requires_registration ?? responseData?.requiresRegistration ?? true;
       const patientId = responseData?.patient_id ?? responseData?.patientId;
 
@@ -149,32 +191,43 @@ export const AppointmentsPage: React.FC = () => {
         setActiveModal("patientForm");
         toast.success("Please verify patient details before check-in");
       } else {
+        // Server-side lookup across ALL patients (not just whatever page is
+        // currently loaded in `patients`) — see existing_patient_same_phone
+        // in AppointmentService.checkInPatient.
+        const samePhone = responseData?.existing_patient_same_phone;
+        setPendingCheckInAppt((prev) => ({
+          ...prev,
+          existingPatientSamePhone: samePhone
+            ? { id: samePhone.id, name: samePhone.name }
+            : undefined,
+        }));
         setActiveModal("patientNotFound");
       }
-    } catch {
+    } catch (err) {
       toast.error("Failed to update appointment check-in status");
     }
   };
 
-  const { mutateAsync: checkInAfterRegistration } = useCheckInAfterRegistrationMutation();
-
-  const handleDirectCheckInPatient = async (appt: ApiAny) => {
+  const handleDirectCheckInPatient = async (appt: any) => {
     setCheckingInApptId(appt.id);
     try {
       // First update the appointment status
       const response = await checkInAppointment({ id: appt.id });
-      
+
       const rawName = appt.patientName || (typeof appt.patient === 'object' ? appt.patient?.name : appt.patient) || "";
       const sName = String(rawName).toLowerCase().trim();
       const sPhone = (appt.patientPhone || appt.phone || "").trim();
-      
+
       const responseData = response?.data ?? response;
+
+      if (await redirectToTreatmentSession(appt, responseData)) return;
+
       let patientId = responseData?.patient_id ?? responseData?.patientId ?? appt.patientId ?? appt.patient_id;
       const requiresRegistration = responseData?.requires_registration ?? responseData?.requiresRegistration ?? false;
 
       if (!patientId && !requiresRegistration) {
         const existing = patients.find(
-          (p: ApiAny) =>
+          (p: any) =>
             (p.phone || "").trim() === sPhone &&
             (p.name || "").toLowerCase().trim() === sName,
         );
@@ -185,7 +238,7 @@ export const AppointmentsPage: React.FC = () => {
 
       if (patientId && !requiresRegistration) {
         // Add to local queue
-        setQueuedPatients((prev: ApiAny[]) => [
+        setQueuedPatients((prev: any[]) => [
           ...prev,
           {
             id: appt.id,
@@ -196,6 +249,12 @@ export const AppointmentsPage: React.FC = () => {
             status: "waiting",
             treatmentType: appt.treatment || appt.type,
             patientConcern: appt.patientConcern || "",
+            // Was missing — PatientConsultation then had no real doctor to
+            // resolve and fell back to the "1" placeholder, so the
+            // Treatment Planning slots query was checking a doctor that
+            // doesn't exist instead of the one this appointment was with.
+            doctorId: appt.doctorId,
+            doctorName: appt.doctorName,
           },
         ]);
         
@@ -205,16 +264,25 @@ export const AppointmentsPage: React.FC = () => {
             id: appt.id,
             patient_id: patientId
           });
-        } catch {
+        } catch (err) {
           toast.error("Failed to add patient to consultation queue");
         }
         
         toast.success("Patient checked in directly");
       } else {
-        setPendingCheckInAppt(appt);
+        // Server-side lookup across ALL patients (not just whatever page is
+        // currently loaded in `patients`) — see existing_patient_same_phone
+        // in AppointmentService.checkInPatient.
+        const samePhone = responseData?.existing_patient_same_phone;
+        setPendingCheckInAppt({
+          ...appt,
+          existingPatientSamePhone: samePhone
+            ? { id: samePhone.id, name: samePhone.name }
+            : undefined,
+        });
         setActiveModal("patientNotFound");
       }
-    } catch {
+    } catch (err) {
       toast.error("Failed to check in patient directly");
     } finally {
       setCheckingInApptId(null);
@@ -282,7 +350,7 @@ export const AppointmentsPage: React.FC = () => {
               date: Date,
               time: string,
             ) => {
-              const doctor = activeDoctors.find((d: ApiAny) => d.id === doctorId);
+              const doctor = activeDoctors.find((d: any) => d.id === doctorId);
               setSelectedAppointment({
                 doctorId,
                 doctorName: doctor?.name,
@@ -291,7 +359,7 @@ export const AppointmentsPage: React.FC = () => {
               });
               setActiveModal("appointmentForm");
             }}
-            onEditAppointment={(apt: ApiAny) => {
+            onEditAppointment={(apt: any) => {
               setSelectedAppointment(apt);
               setActiveModal("appointmentForm");
             }}
@@ -301,9 +369,10 @@ export const AppointmentsPage: React.FC = () => {
         )}
         {(viewMode === "list" || viewMode === "no-show") && (
           <AppointmentList
-            appointments={viewMode === "list" ? appointments.filter((apt: ApiAny) => apt.status !== "no-show") : noShowAppointments}
+            appointments={viewMode === "list" ? appointments.filter((apt: any) => apt.status !== "no-show") : noShowAppointments}
+            isNoShowView={viewMode === "no-show"}
             onEditAppointment={(id: string) => {
-              const apt = appointments.find((a: ApiAny) => a.id === id) || noShowAppointments?.find((a: ApiAny) => a.id === id);
+              const apt = appointments.find((a: any) => a.id === id) || noShowAppointments?.find((a: any) => a.id === id);
               setSelectedAppointment(apt);
               setActiveModal("appointmentForm");
             }}

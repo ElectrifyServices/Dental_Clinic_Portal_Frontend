@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../../types/api";
 import React, { useState, useRef } from "react";
 import {
   Users,
@@ -17,11 +16,11 @@ import { Input } from "@/components/ui/Input";
 import { CorporateBulkSelectModal } from "./CorporateBulkSelectModal";
 
 interface CorporatePendingEmployeesProps {
-  employees: ApiAny[];
+  employees: any[];
   linkedItemIds: string[];
-  onAdd: (item: ApiAny) => void;
+  onAdd: (item: any) => void;
   onRemove: (id: string) => void;
-  onAddMultiple: (items: ApiAny[]) => void;
+  onAddMultiple: (items: any[]) => void;
   onRemoveMultiple: (ids: string[]) => void;
 }
 
@@ -100,7 +99,7 @@ export const CorporatePendingEmployees: React.FC<
         {/* Top Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-100/80">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0">
+            <div className="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm flex-shrink-0">
               <Users className="w-4 h-4" />
             </div>
             <div>
@@ -309,8 +308,9 @@ export const CorporatePendingEmployees: React.FC<
                             status: emp.status,
                             rawItem: emp,
                           };
-                          if (isSelected) onRemove(emp.enrollment_id);
-                          else onAdd(invoiceItem);
+                          isSelected
+                            ? onRemove(emp.enrollment_id)
+                            : onAdd(invoiceItem);
                         }}
                         className={`w-full text-[10px] h-7 font-black uppercase tracking-wider transition-all ${
                           isSelected ? btnSelected : btnDefault

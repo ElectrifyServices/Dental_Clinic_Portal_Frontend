@@ -1,20 +1,21 @@
-import type { ApiAny } from "../../../types/api";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import React from "react";
 import { Info, AlertCircle, Calendar, Tag, IndianRupee } from "lucide-react";
 import { SearchableSelect } from "@/components/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
+
 interface BasicInfoSectionProps {
-  formData: ApiAny;
-  handleChange: (e: React.ChangeEvent<ApiAny>) => void;
+  formData: any;
+  handleChange: (e: React.ChangeEvent<any>) => void;
   doctorError?: string;
-  allPatients: ApiAny[];
-  doctors: ApiAny[];
-  procedures: ApiAny[];
+  allPatients: any[];
+  doctors: any[];
+  procedures: any[];
   teeth: string[];
-  pendingPlans: ApiAny[];
-  onLoadPlan: (plan: ApiAny) => void;
+  pendingPlans: any[];
+  onLoadPlan: (plan: any) => void;
   isEdit: boolean;
   onPatientSearch?: (query: string) => void;
   onDoctorSearch?: (query: string) => void;
@@ -45,7 +46,7 @@ export function BasicInfoSection({
   onEditProcedure,
 }: BasicInfoSectionProps) {
   const normalizedProcedures = React.useMemo(() => {
-    return (procedures || []).map((proc: ApiAny) => {
+    return (procedures || []).map((proc: any) => {
       if (typeof proc === "string") {
         return { label: proc, value: proc };
       }
@@ -75,9 +76,9 @@ export function BasicInfoSection({
             const selectedPat = allPatients.find(
               (p) => (typeof p === "string" ? p : p.name) === val
             );
-            handleChange({ target: { name: "patientName", value: val } } as ApiAny);
+            handleChange({ target: { name: "patientName", value: val } } as any);
             if (selectedPat) {
-              handleChange({ target: { name: "patientId", value: selectedPat.id } } as ApiAny);
+              handleChange({ target: { name: "patientId", value: selectedPat.id } } as any);
             }
           }}
           options={allPatients.map((p) => {
@@ -94,7 +95,7 @@ export function BasicInfoSection({
             };
           })}
           onSearchChange={onPatientSearch}
-          renderOption={(pat: ApiAny) => (
+          renderOption={(pat: any) => (
             <div className="flex items-center gap-3 py-1">
               {pat.avatar ? (
                 <img
@@ -115,7 +116,7 @@ export function BasicInfoSection({
               </div>
             </div>
           )}
-          renderValue={(option: ApiAny) => (
+          renderValue={(option: any) => (
             <div className="flex items-center gap-2">
               {option.avatar ? (
                 <img
@@ -165,7 +166,7 @@ export function BasicInfoSection({
         </Label>
         <SearchableSelect
           value={formData.procedure}
-          onChange={(val) => handleChange({ target: { name: "procedure", value: val } } as ApiAny)}
+          onChange={(val) => handleChange({ target: { name: "procedure", value: val } } as any)}
           options={normalizedProcedures}
           placeholder="Select Procedure"
           searchPlaceholder="Search procedure..."
@@ -189,7 +190,7 @@ export function BasicInfoSection({
           value={formData.tooth ? formData.tooth.split(', ').filter(Boolean) : []}
           onChange={(val: string[]) => {
             const stringVal = Array.isArray(val) ? val.join(', ') : val;
-            handleChange({ target: { name: "tooth", value: stringVal } } as ApiAny);
+            handleChange({ target: { name: "tooth", value: stringVal } } as any);
           }}
           options={teeth.map((tooth) => ({ label: tooth, value: tooth }))}
           placeholder="Select Tooth/Area"
@@ -286,7 +287,7 @@ export function BasicInfoSection({
         </Label>
         <SearchableSelect
           value={formData.status}
-          onChange={(val) => handleChange({ target: { name: "status", value: val } } as ApiAny)}
+          onChange={(val) => handleChange({ target: { name: "status", value: val } } as any)}
           options={[
             { label: "Planned", value: "planned" },
             { label: "In Progress", value: "in-progress" },
@@ -307,8 +308,8 @@ export function BasicInfoSection({
           displayValue={formData.doctorName}
           onChange={(val) => {
             const selectedDoc = doctors.find((d) => d.id === val);
-            handleChange({ target: { name: "doctorId", value: val } } as ApiAny);
-            handleChange({ target: { name: "doctorName", value: selectedDoc ? selectedDoc.name : "" } } as ApiAny);
+            handleChange({ target: { name: "doctorId", value: val } } as any);
+            handleChange({ target: { name: "doctorName", value: selectedDoc ? selectedDoc.name : "" } } as any);
           }}
           disabled={isEdit}
           options={doctors.map((doc) => ({
@@ -321,7 +322,7 @@ export function BasicInfoSection({
             searchLabel: `${doc.name} ${doc.country_code ? doc.country_code + " " : ""}${doc.phone || ""}`
           }))}
           onSearchChange={onDoctorSearch}
-          renderOption={(doc: ApiAny) => (
+          renderOption={(doc: any) => (
             <div className="flex items-center gap-3 py-1">
               {doc.avatar ? (
                 <img
@@ -342,7 +343,7 @@ export function BasicInfoSection({
               </div>
             </div>
           )}
-          renderValue={(option: ApiAny) => (
+          renderValue={(option: any) => (
             <div className="flex items-center gap-2">
               {option.avatar ? (
                 <img

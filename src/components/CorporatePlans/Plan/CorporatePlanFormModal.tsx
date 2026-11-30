@@ -1,10 +1,10 @@
-import type { ApiAny } from "../../../types/api";
 import { Input } from "@/components/ui/Input";
 import React, { useState, useEffect } from 'react';
-import { Building2, Plus, Trash2, CheckCircle, Users, Banknote, Award, User } from 'lucide-react';
+import { Building2, Plus, Trash2, CheckCircle, Users, Banknote, Award, User, Settings2 } from 'lucide-react';
 import { CorporatePlan, PlanBenefit, CorporatePlanTier } from '../../../types';
 import { TREATMENT_LABELS, PLAN_COLORS } from '../../../utils/corporatePlan';
-import { Modal, Button, LabeledField, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Label, Loading, Textarea } from '../../ui';
+import { Modal, Button, LabeledField, SectionRenderer, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Label, Loading, Textarea } from '../../ui';
+import { CountryCodeSelect } from "@/components/ui/CountryCodeSelect";
 import { mkForm, mkBenefit, autoDesc } from './constants';
 import { useFormConfig } from '../../../hooks/useFormConfig';
 import { useCreateCorporatePlanMutation } from '../../../hooks/corporate/useCreateCorporatePlanMutation';
@@ -44,7 +44,7 @@ function getCoveragePreset(maxDependents: number): CoveragePreset {
   return 'custom';
 }
 
-function parseBackendError(err: ApiAny, fallback = "An error occurred"): string {
+function parseBackendError(err: any, fallback = "An error occurred"): string {
   const data = err?.response?.data;
   if (!data) return err?.message || fallback;
   const desc = data.responseStatusList?.statusList?.[0]?.statusDesc || data.statusDesc;
@@ -80,7 +80,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
   const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   const cfg = useFormConfig('corporate');
-  const cfgAny = cfg as ApiAny;
+  const cfgAny = cfg as any;
   const { showToast } = useModal();
 
   const createPlanMutation = useCreateCorporatePlanMutation();
@@ -101,13 +101,13 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
   };
 
   const BENEFIT_LABELS: Record<string, string> = Object.fromEntries(
-    (cfgAny.benefitTypes ?? []).map((b: ApiAny) => [b.value, b.label])
+    (cfgAny.benefitTypes ?? []).map((b: any) => [b.value, b.label])
   );
   const planColorDots: Record<string, string> = Object.fromEntries(
-    (cfgAny.planColors ?? []).map((c: ApiAny) => [c.value, c.dot])
+    (cfgAny.planColors ?? []).map((c: any) => [c.value, c.dot])
   );
 
-  const _coreIdentitySection = cfg.sections?.find(s => s.id === 'coreIdentity');
+  const coreIdentitySection = cfg.sections?.find(s => s.id === 'coreIdentity');
 
   useEffect(() => {
     if (!showForm) return;
@@ -134,7 +134,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           CUSTOM: "custom",
         }[t] || "custom");
 
-        const benefits = (planData.benefits || []).map((b: ApiAny) => {
+        const benefits = (planData.benefits || []).map((b: any) => {
           let customTreatmentText = "";
           const standardKeys = [
             'consultation', 'follow-up', 'xray-review', 'cleaning', 'emergency',
@@ -142,7 +142,14 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
             'full-mouth-rehab', 'veneers-cosmetic', 'child-dentistry', 'crown',
             'denture', 'toothache', 'swelling-infection', 'broken-tooth', 'trauma-injury'
           ];
-          const treatmentTypes = (b.clinical_procedures || []).map((proc: string) => {
+          const treatmentTypes = (b.clinical_procedures || []).filter((proc: string) => {
+            const lower = proc?.toLowerCase();
+            if (lower === "teeth whitening") return false;
+            // Teeth cleaning is always hardcoded in for this benefit type on
+            // the backend, so don't show it as a separately-selected chip.
+            if (b.type === "COMPLIMENTARY_SESSION" && lower === "teeth cleaning") return false;
+            return true;
+          }).map((proc: string) => {
             const key = mapProcedureLabelToKey(proc);
             if (!standardKeys.includes(key)) {
               customTreatmentText = proc;
@@ -163,7 +170,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           };
         });
 
-        const resolvedCategory = (planData.plan_type?.toLowerCase() === 'company' ? 'corporate' : planData.plan_type?.toLowerCase() === 'individual' ? 'individual' : planData.plan_category?.toLowerCase() || editing.planCategory || 'corporate') as ApiAny;
+        const resolvedCategory = (planData.plan_type?.toLowerCase() === 'company' ? 'corporate' : planData.plan_type?.toLowerCase() === 'individual' ? 'individual' : planData.plan_category?.toLowerCase() || editing.planCategory || 'corporate') as any;
         const resolvedMaxDep = planData.family_coverage_limit ?? planData.max_dependents ?? editing.maxDependents ?? 0;
         setCoveragePreset(getCoveragePreset(resolvedMaxDep));
 
@@ -171,17 +178,17 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           name: planData.plan_name || editing.name,
           companyName: planData.company_name || editing.companyName,
           code: planData.plan_code || editing.code,
-          contactName: planData.contact_name || (editing as ApiAny).contactName || '',
-          contactPhone: planData.contact_phone || (editing as ApiAny).contactPhone || '',
-          contactEmail: planData.contact_email || (editing as ApiAny).contactEmail || '',
-          contactCountryCode: planData.contact_country_code || (editing as ApiAny).contactCountryCode || '+91',
+          contactName: planData.contact_name || (editing as any).contactName || '',
+          contactPhone: planData.contact_phone || (editing as any).contactPhone || '',
+          contactEmail: planData.contact_email || (editing as any).contactEmail || '',
+          contactCountryCode: planData.contact_country_code || (editing as any).contactCountryCode || '+91',
           description: planData.description || editing.description,
           benefits: benefits.length > 0 ? benefits : editing.benefits,
           validFrom: planData.valid_from ? planData.valid_from.split('T')[0] : editing.validFrom,
           validTo: planData.valid_till ? planData.valid_till.split('T')[0] : editing.validTo,
           maxMembers: planData.max_member || planData.enrollment_cap || editing.maxMembers,
           isActive: planData.status === "ACTIVE",
-          color: planData.theme_color ? mapHexToColor(planData.theme_color) as ApiAny : editing.color,
+          color: planData.theme_color ? mapHexToColor(planData.theme_color) as any : editing.color,
           planCategory: resolvedCategory,
           planTier: (planData.plan_tier?.toLowerCase() || editing.planTier) as CorporatePlanTier | undefined,
           annualFee: planData.annual_fee ?? editing.annualFee,
@@ -194,10 +201,10 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           name: editing.name,
           companyName: editing.companyName,
           code: editing.code,
-          contactName: (editing as ApiAny).contactName || '',
-          contactPhone: (editing as ApiAny).contactPhone || '',
-          contactEmail: (editing as ApiAny).contactEmail || '',
-          contactCountryCode: (editing as ApiAny).contactCountryCode || '+91',
+          contactName: (editing as any).contactName || '',
+          contactPhone: (editing as any).contactPhone || '',
+          contactEmail: (editing as any).contactEmail || '',
+          contactCountryCode: (editing as any).contactCountryCode || '+91',
           description: editing.description,
           benefits: editing.benefits,
           validFrom: editing.validFrom,
@@ -218,7 +225,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
     setErrors({});
   }, [showForm, editing, planDetails]);
 
-  const handleFormChange = (name: string, value: ApiAny) => {
+  const handleFormChange = (name: string, value: any) => {
     setForm(prev => {
       if (name === 'code') return { ...prev, code: String(value).toUpperCase() };
       if (name === 'maxMembers') return { ...prev, maxMembers: value ? parseInt(value) : undefined };
@@ -234,10 +241,18 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
     }
   };
 
-  const updateBenefit = (idx: number, field: keyof PlanBenefit, val: ApiAny) => {
+  const updateBenefit = (idx: number, field: keyof PlanBenefit, val: any) => {
     const updated = form.benefits.map((b, i) => {
       if (i !== idx) return b;
       const nb = { ...b, [field]: val } as PlanBenefit;
+      if (field === 'type') {
+        const isFlagOnly = ['priority_scheduling', 'unlimited_consultations', 'fluoride_application'].includes(val);
+        if (isFlagOnly) {
+          nb.value = 0;
+        } else if (val === 'complimentary_session') {
+          nb.value = 1;
+        }
+      }
       if (field !== 'description') nb.description = autoDesc(nb);
       return nb;
     });
@@ -299,6 +314,15 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
       let clinical_procedures: string[] = [];
       if (b.type === "free_consultations" || b.type === "unlimited_consultations") clinical_procedures = ["Consultation"];
       else if (b.type === "fluoride_application") clinical_procedures = ["Fluoride Application"];
+      else if (b.type === "complimentary_session") {
+        const selected = Array.isArray(b.treatmentTypes)
+          ? b.treatmentTypes.map(t => {
+              if (t === 'other' && b.customTreatmentText) return b.customTreatmentText;
+              return TREATMENT_LABELS[t] || t;
+            })
+          : [];
+        clinical_procedures = Array.from(new Set(["Teeth Cleaning", "Teeth Whitening", ...selected]));
+      }
       else if (Array.isArray(b.treatmentTypes)) {
         clinical_procedures = b.treatmentTypes.map(t => {
           if (t === 'other' && b.customTreatmentText) return b.customTreatmentText;
@@ -357,7 +381,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
         onSave(plan);
         showToast('Membership plan created');
         setShowForm(false);
-      } catch (err: ApiAny) {
+      } catch (err: any) {
         const msg = parseBackendError(err, "Failed to create plan").replace(/enrollment_cap/gi, "Max Members");
         setErrors(prev => ({ ...prev, submit: msg }));
       }
@@ -370,7 +394,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
         onSave({ ...editing, ...form });
         showToast('Plan updated');
         setShowForm(false);
-      } catch (err: ApiAny) {
+      } catch (err: any) {
         const msg = parseBackendError(err, "Failed to update plan").replace(/enrollment_cap/gi, "Max Members");
         setErrors(prev => ({ ...prev, submit: msg }));
       }
@@ -476,10 +500,10 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                     key={tier.value}
                     type="button"
                     onClick={() => {
-                      const updates: ApiAny = { planTier: tier.value };
+                      const updates: any = { planTier: tier.value };
                       if (form.planCategory === 'individual') {
-                        updates.maxDependents = (tier as ApiAny).pax;
-                        setCoveragePreset(getCoveragePreset((tier as ApiAny).pax));
+                        updates.maxDependents = (tier as any).pax;
+                        setCoveragePreset(getCoveragePreset((tier as any).pax));
                       }
                       setForm(prev => ({ ...prev, ...updates }));
                     }}
@@ -489,7 +513,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                     {tier.label}
                     {form.planCategory === 'individual' && (
                       <span className="text-[10px] opacity-60">
-                        {(tier as ApiAny).pax === 0 ? 'Self only' : `+${(tier as ApiAny).pax} pax`}
+                        {(tier as any).pax === 0 ? 'Self only' : `+${(tier as any).pax} pax`}
                       </span>
                     )}
                   </button>
@@ -624,7 +648,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                 <button
                   key={c}
                   type="button"
-                  onClick={() => setForm({ ...form, color: c as ApiAny })}
+                  onClick={() => setForm({ ...form, color: c as any })}
                   className={`w-8 h-8 rounded-xl transition-all shadow-sm ${planColorDots[c] ?? 'bg-gray-400'} ${form.color === c ? 'ring-2 ring-offset-3 ring-primary scale-110' : 'opacity-40 hover:opacity-80'
                     }`}
                 />
@@ -733,8 +757,15 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                 {/* Accordion Toggle Header for the whole block when collapsed */}
                 {!isExpanded && (
                   <div className="cursor-pointer select-none text-sm font-semibold text-muted-foreground pt-2" onClick={(e) => toggleBenefit(idx, e)}>
-                    {b.type === 'custom' ? b.customName || 'Custom Benefit' : BENEFIT_LABELS[b.type] || 'Benefit Details'}
-                    {b.value ? ` - ${b.value}` : ''}
+                    {b.type === 'custom'
+                      ? `${b.customName || 'Custom Benefit'}${b.value ? ` (${b.value}%)` : ''}`
+                      : ['flat_discount', 'treatment_discount'].includes(b.type)
+                        ? `${b.value ? `${b.value}% ` : ''}${BENEFIT_LABELS[b.type] || 'Discount'}`
+                        : b.type === 'capped_discount'
+                          ? `${b.value ? `${b.value}% ` : ''}${BENEFIT_LABELS[b.type] || 'Discount'}${b.cap ? ` (Max ₹${b.cap})` : ''}`
+                          : ['free_consultations', 'free_treatments', 'complimentary_session'].includes(b.type)
+                            ? `${BENEFIT_LABELS[b.type] || 'Benefit Details'}${b.value && b.value > 1 ? ` (${b.value} sessions)` : ''}`
+                            : BENEFIT_LABELS[b.type] || 'Benefit Details'}
                   </div>
                 )}
 
@@ -817,7 +848,12 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                       <div className="md:col-span-3">
                         <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">Applicable Treatments</Label>
                         <div className="flex flex-wrap gap-2">
-                          {Object.entries(TREATMENT_LABELS).map(([key, label]) => (
+                          {Object.entries(TREATMENT_LABELS)
+                            // Teeth cleaning is already baked into this benefit
+                            // type on the backend, so it shouldn't appear as a
+                            // separately selectable "extra" treatment here.
+                            .filter(([key]) => !(b.type === 'complimentary_session' && key === 'cleaning'))
+                            .map(([key, label]) => (
                             <label
                               key={key}
                               className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border cursor-pointer transition-all select-none text-xs font-bold ${b.treatmentTypes?.includes(key)
