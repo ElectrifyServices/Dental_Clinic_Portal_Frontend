@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Popover, PopoverTrigger, PopoverContent, Button, Input, Loading, ConfirmModal } from '@/components/ui';
+import { Popover, PopoverTrigger, PopoverContent, Button, Input, Loading, ConfirmModal, toast } from '@/components/ui';
 import { Search, Plus, Edit2, Trash2, Check, X, ChevronDown } from 'lucide-react';
 import { useServiceDescriptionsQuery } from '../../../hooks/billing/useServiceDescriptionsQuery';
 import { useCreateServiceDescriptionMutation } from '../../../hooks/billing/useCreateServiceDescriptionMutation';
@@ -95,7 +95,8 @@ export function ServiceDescriptionSelect({ value, onChange }: ServiceDescription
       await deleteMutation.mutateAsync({ id });
       setDeleteId(null);
       setDeleteName(null);
-    } catch (err) {
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete service description");
       console.error(err);
     }
   };

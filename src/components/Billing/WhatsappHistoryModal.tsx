@@ -27,10 +27,11 @@ import {
   ChevronDown
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { 
-  useNotificationsQuery, 
-  useTotalSuccessNotificationsQuery, 
-  useTotalFailedNotificationsQuery 
+import {
+  useNotificationsQuery,
+  useTotalSuccessNotificationsQuery,
+  useTotalFailedNotificationsQuery,
+  useNotificationTemplatesQuery
 } from "../../hooks/billing/useNotificationsQuery";
 import { useRetryNotificationMutation } from "../../hooks/billing/useRetryNotificationMutation";
 
@@ -82,10 +83,13 @@ export function WhatsappHistoryModal({
     queryParams.search = debouncedSearch;
   }
   if (statusFilter !== "all") {
-    queryParams.filters.status = statusFilter;
+    queryParams.filters.status =
+      statusFilter === "failed"
+        ? ["FAILED"]
+        : ["PENDING", "SENT", "DELIVERED", "READ"];
   }
   if (templateFilter !== "all") {
-    queryParams.filters.template_name = templateFilter;
+    queryParams.filters.template_name = [templateFilter];
   }
 
   // Hook query and mutations
@@ -155,6 +159,7 @@ export function WhatsappHistoryModal({
     enabled: !isLoading
   });
   const retryMutation = useRetryNotificationMutation();
+  const { data: templatesData } = useNotificationTemplatesQuery();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -255,14 +260,12 @@ export function WhatsappHistoryModal({
     }
   };
 
-  // Get unique template names for filters
+  // Tenant-wide distinct template names (independent of current filters/page)
   const uniqueTemplates = useMemo(() => {
-    const set = new Set<string>();
-    notifications.forEach((n: any) => {
-      if (n.template_name) set.add(n.template_name);
-    });
-    return Array.from(set);
-  }, [notifications]);
+    const raw = templatesData?.data ?? templatesData;
+    if (Array.isArray(raw)) return raw as string[];
+    return [];
+  }, [templatesData]);
 
   // Apply filters on the list
   const filteredNotifications = useMemo(() => {

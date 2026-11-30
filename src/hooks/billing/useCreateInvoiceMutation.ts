@@ -16,6 +16,7 @@ export interface CreateInvoiceItemVariables {
 export interface CreateInvoiceVariables {
   patient_id?: string;
   member_id?: string;
+  invoice_date?: string;
   due_date: string;
   payment_method: string;
   complimentary_reason?: string;

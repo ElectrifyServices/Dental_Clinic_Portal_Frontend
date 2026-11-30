@@ -57,6 +57,20 @@ export function useTotalSuccessNotificationsQuery(phone?: string, options?: any)
   });
 }
 
+export function useNotificationTemplatesQuery(options?: any) {
+  return useApiQuery<any>({
+    queryKey: ["notifications", "templates"],
+    endpoint: "/notifications/templates",
+    method: "get",
+    options: {
+      staleTime: 0,
+      gcTime: 0,
+      refetchOnMount: "always",
+      ...options,
+    },
+  });
+}
+
 export function useTotalFailedNotificationsQuery(phone?: string, options?: any) {
   const params: Record<string, any> = {};
   if (phone) {
