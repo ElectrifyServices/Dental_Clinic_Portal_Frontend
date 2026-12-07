@@ -27,7 +27,7 @@ import ConsultationPage from "./pages/ConsultationPage";
 import { BroadcastPage } from "./pages/BroadcastPage";
 import { CalendarIntegrationPage } from "./pages/CalendarIntegrationPage";
 import { CalendarIntegrationCallbackPage } from "./pages/CalendarIntegrationCallbackPage";
-
+ 
 const PERMISSION_MAP: Record<string, string[]> = {
   dashboard: ["DASHBOARD"],
   appointments: ["APPPOINTMENT", "APPOINTMENT", "APPOINTMENTS"],
