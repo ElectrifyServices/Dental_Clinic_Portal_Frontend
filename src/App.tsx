@@ -44,7 +44,6 @@ const PERMISSION_MAP: Record<string, string[]> = {
   membership: ["CORPORATE_PLANS", "MEMBERSHIP"],
   "lab-work": ["LAB_WORK"],
 };
-
 function getDefaultRedirect(userPermissions: string[]): string {
   if (!userPermissions || userPermissions.length === 0) return "/patients";
 
