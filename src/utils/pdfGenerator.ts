@@ -2036,10 +2036,12 @@ export const generateInvoicePDF = async (invoice: any, patient: any) => {
 
   const itemsHtml = items
     .map((item: any, i: number) => {
-      const itemType = item.item_type || "Service";
-      const formattedType =
-        itemType.charAt(0).toUpperCase() +
-        itemType.slice(1).replace("_", " ").toLowerCase();
+      const itemType = item.item_type || "";
+      const isCustomType = !itemType || itemType.toUpperCase() === "CUSTOM";
+      const formattedType = isCustomType
+        ? ""
+        : itemType.charAt(0).toUpperCase() +
+          itemType.slice(1).replace("_", " ").toLowerCase();
 
       const qty = Number(item.quantity ?? 1);
       const billedVal = Number(item.billed_amount || item.amount || 0);
@@ -2051,6 +2053,11 @@ export const generateInvoicePDF = async (invoice: any, patient: any) => {
           item.description.toLowerCase() !== itemType.toLowerCase()
           ? `<div style="font-size:12px; margin-top:2px;">${item.description}</div>`
           : "";
+      const typeHtml = formattedType
+        ? `<div>${formattedType}</div>`
+        : displayDescription
+          ? ""
+          : "<div>Service</div>";
 
       const hsnCode = item.hsn_code || item.hsnCode || DEFAULT_SAC_CODE;
       const discountPct = Number(item.discount_value || item.item_discount || 0);
@@ -2063,8 +2070,7 @@ export const generateInvoicePDF = async (invoice: any, patient: any) => {
           <td style="padding:0; vertical-align:middle; width:12%;">${makeCellContent(`${hsnCode}`, "center", `font-size:12px; font-weight:400;`)}</td>
           <td style="padding:0; vertical-align:middle; width:35%;">
             <div style="padding:12px 10px; font-size:12px; font-weight:400; text-align:left; line-height:1.2;">
-              <div>${formattedType}</div>
-              ${displayDescription}
+              ${typeHtml}${displayDescription}
             </div>
           </td>
           <td style="padding:0; vertical-align:middle; width:10%;">${makeCellContent(`${qty}`, "center", `font-size:12px; font-weight:400;`)}</td>
@@ -2081,8 +2087,7 @@ export const generateInvoicePDF = async (invoice: any, patient: any) => {
         <td style="padding:0; vertical-align:middle; width:12%;">${makeCellContent(`${hsnCode}`, "center", `font-size:12px; font-weight:400;`)}</td>
         <td style="padding:0; vertical-align:middle; width:40%;">
           <div style="padding:12px 10px; font-size:12px; font-weight:400; text-align:left; line-height:1.2;">
-            <div>${formattedType}</div>
-            ${displayDescription}
+            ${typeHtml}${displayDescription}
           </div>
         </td>
         <td style="padding:0; vertical-align:middle; width:12%;">${makeCellContent(`${qty}`, "center", `font-size:12px; font-weight:400;`)}</td>
@@ -2095,8 +2100,10 @@ export const generateInvoicePDF = async (invoice: any, patient: any) => {
 
   const signatureBlock = `
     <div style="text-align:right; font-family:'Inter',sans-serif; margin-right:12px;">
-      <div style="font-size:12px; font-weight:400; margin-bottom:20px">for Opal Smiles Dental Studio</div>
-      <div style="font-size:10px; margin-top:10px;">Authorized Signatory</div>
+      <img src="/image-removebg-preview.png" style="height:70px; width:auto; display:inline-block; margin-bottom:4px;" crossorigin="anonymous" />
+      <!-- Stamp image already prints "for Opal Smiles Dental Studio / Proprietor", so the duplicate text labels below are commented out -->
+      <!-- <div style="font-size:12px; font-weight:400; margin-bottom:20px">for Opal Smiles Dental Studio</div> -->
+      <!-- <div style="font-size:10px; margin-top:10px;">Authorized Signatory</div> -->
     </div>
   `;
 
