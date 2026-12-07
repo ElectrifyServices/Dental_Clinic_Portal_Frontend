@@ -46,7 +46,7 @@ export function LoginView({ setView }: LoginViewProps) {
         <p className="text-slate-500 text-sm mt-1.5 leading-relaxed">
           Sign in to access your{" "}
           <span className="font-bold text-indigo-600">
-            Electrify Services LLP.
+            Opal Smiles
           </span>{" "}
           Portal
         </p>

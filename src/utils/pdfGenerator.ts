@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import logoImg from "../logo.png";
@@ -1552,7 +1553,7 @@ ${signatureContent}
   }
 
   htmlContent += `${getFooter()}</div>`;
-  pdfContainer.innerHTML = htmlContent;
+  pdfContainer.innerHTML = sanitizeHtml(htmlContent);
 
   const outputFileName = isBlankMode
     ? type === "CLINICAL"
@@ -1747,7 +1748,7 @@ export const downloadCompletedTreatmentPDF = async (treatment: any) => {
     getFooter() +
     "</div>";
 
-  pdfContainer.innerHTML = htmlContent;
+  pdfContainer.innerHTML = sanitizeHtml(htmlContent);
 
   const outputFileName = isBlankMode
     ? "Blank_Completed_Treatment.pdf"
@@ -2211,7 +2212,7 @@ export const generateInvoicePDF = async (invoice: any, patient: any) => {
     </div>
   `;
 
-  pdfContainer.innerHTML = htmlContent;
+  pdfContainer.innerHTML = sanitizeHtml(htmlContent);
 
   await renderContainerToPDF(
     pdfContainer,

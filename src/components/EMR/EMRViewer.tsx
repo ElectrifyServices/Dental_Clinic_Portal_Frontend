@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import React from "react";
 import ReactDOM from "react-dom";
 import {
@@ -283,7 +284,7 @@ export async function generateEMRPDF(
     width: 794px; background: white;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   `;
-  pdfContainer.innerHTML = htmlContent;
+  pdfContainer.innerHTML = sanitizeHtml(htmlContent);
   document.body.appendChild(pdfContainer);
 
   // Wait for images to load
