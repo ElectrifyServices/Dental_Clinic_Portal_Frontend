@@ -1,3 +1,4 @@
+import { writeSafe } from "@/utils/sanitizeHtml";
 import { useState } from "react";
 import {
   User,
@@ -288,7 +289,7 @@ export function PatientDetails({
   const handlePrintBarcode = () => {
     const win = window.open("", "_blank");
     if (win) {
-      win.document.write(getBarcodeHTML(patient));
+      writeSafe(win, getBarcodeHTML(patient));
       win.document.close();
       win.print();
     }
@@ -314,7 +315,7 @@ export function PatientDetails({
     const t = translations[printLanguage];
     const win = window.open("", "_blank");
     if (win) {
-      win.document.write(
+      writeSafe(win, 
         getPrescriptionHTML({
           t,
           localizedClinicName: "Opal Smiles Dental Studio",

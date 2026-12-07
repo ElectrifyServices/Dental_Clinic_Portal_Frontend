@@ -1,3 +1,4 @@
+import { writeSafe } from "@/utils/sanitizeHtml";
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import React from 'react';
@@ -14,7 +15,7 @@ export const openImageInNewTab = (src: string, title?: string) => {
   if (src.startsWith("data:")) {
     const win = window.open();
     if (win) {
-      win.document.write(`
+      writeSafe(win, `
         <!DOCTYPE html>
         <html>
           <head>

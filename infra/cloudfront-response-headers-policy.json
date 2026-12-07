@@ -1,0 +1,30 @@
+{
+  "Comment": "Opal Smiles portal - security headers (audit finding 3). CSP is Report-Only first; see infra/README.md.",
+  "Name": "opalsmiles-portal-security-headers",
+  "SecurityHeadersConfig": {
+    "StrictTransportSecurity": {
+      "Override": true,
+      "AccessControlMaxAgeSec": 31536000,
+      "IncludeSubdomains": true,
+      "Preload": true
+    },
+    "FrameOptions": { "Override": true, "FrameOption": "DENY" },
+    "ContentTypeOptions": { "Override": true },
+    "ReferrerPolicy": { "Override": true, "ReferrerPolicy": "strict-origin-when-cross-origin" }
+  },
+  "CustomHeadersConfig": {
+    "Quantity": 2,
+    "Items": [
+      {
+        "Header": "Permissions-Policy",
+        "Value": "camera=(), microphone=(), geolocation=(), payment=()",
+        "Override": true
+      },
+      {
+        "Header": "Content-Security-Policy-Report-Only",
+        "Value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.amazonaws.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.opalsmiles.com wss://api.opalsmiles.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "Override": true
+      }
+    ]
+  }
+}

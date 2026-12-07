@@ -1,3 +1,4 @@
+import { writeSafe } from "@/utils/sanitizeHtml";
 import React from "react";
 import { User, Phone, Heart, ClipboardCheck, CheckCircle, ShieldCheck } from "lucide-react";
 import { calculateAge } from "./utils";
@@ -24,7 +25,7 @@ const DentalFileThumbnail: React.FC<{ file: any; index: number }> = ({ file, ind
     if (typeof src === 'string' && src.startsWith('data:')) {
       const win = window.open();
       if (win) {
-        win.document.write(`
+        writeSafe(win, `
           <!DOCTYPE html>
           <html>
             <head>

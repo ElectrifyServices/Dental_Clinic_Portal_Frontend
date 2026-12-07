@@ -1,3 +1,5 @@
+import { writeSafe } from "@/utils/sanitizeHtml";
+import { code128DataUrl } from "@/utils/barcode";
 import { useState, useMemo } from "react";
 import { User } from "lucide-react";
 import { ConfirmModal } from "@/components/ui";
@@ -128,7 +130,7 @@ export function PatientList({
             <h2 style="color: #1e40af; margin-top: 0; font-size: 20px;">🦷 Opal Smiles Dental Studio</h2>
             <div class="barcode-img-container">
               <div>
-                <img class="barcode-img" src="https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(codeData)}&scale=2.5&rotate=N&includetext=false" alt="Barcode" />
+                <img class="barcode-img" src="${code128DataUrl(codeData)}" alt="Barcode" />
                 <div class="barcode-text">${codeData}</div>
               </div>
             </div>
@@ -143,7 +145,7 @@ export function PatientList({
     `;
     const printWindow = window.open("", "_blank");
     if (printWindow) {
-      printWindow.document.write(printContent);
+      writeSafe(printWindow, printContent);
       printWindow.document.close();
       printWindow.print();
     }

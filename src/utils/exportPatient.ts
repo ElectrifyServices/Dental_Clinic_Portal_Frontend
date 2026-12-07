@@ -1,3 +1,4 @@
+import { writeSafe } from "@/utils/sanitizeHtml";
 import apiClient from "../services/apiClient";
 import { parseApiResponse } from "../services/parseApiResponse";
 import { normalizePatient } from "../hooks/patients/usePatientDetailQuery";
@@ -511,7 +512,7 @@ export const exportPatientReport = async (
 
   const printWindow = window.open("", "_blank");
   if (printWindow) {
-    printWindow.document.write(printContent);
+    writeSafe(printWindow, printContent);
     printWindow.document.close();
     setTimeout(() => {
       printWindow.print();

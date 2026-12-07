@@ -15,6 +15,7 @@ import { queryClient } from "../services/queryClient";
 import { setLoggingOut } from "../services/apiClient";
 import { clearAllSessionStores } from "../hooks/useSessionState";
 import { clearDependents } from "../hooks/corporate/dependentStorage";
+import { useIdleLogout } from "../hooks/useIdleLogout";
 
 interface AuthState {
   user: User | null;
@@ -277,6 +278,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }, 0);
     }
   };
+
+  // Auto sign-out after inactivity (default 60 min, override with VITE_IDLE_TIMEOUT_MINUTES).
+  const idleMinutes = Number(import.meta.env.VITE_IDLE_TIMEOUT_MINUTES) || 60;
+  useIdleLogout(state.isAuthenticated, () => { void logout(); }, idleMinutes);
 
   return (
     <AuthContext.Provider value={{ state, dispatch, login, logout }}>
