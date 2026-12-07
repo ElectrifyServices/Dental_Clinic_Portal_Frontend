@@ -1195,6 +1195,7 @@ export function InvoiceForm({
               onChange={(e) =>
                 setFormData({ ...formData, date: e.target.value })
               }
+              max={new Date().toISOString().split("T")[0]}
               required
               className="block w-full px-4 py-2 border rounded-xl text-sm"
             />
