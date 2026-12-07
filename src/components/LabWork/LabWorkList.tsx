@@ -50,7 +50,6 @@ interface LabWorkListProps {
   setStatus: (val: string) => void;
   groupBy: "patient" | "lab";
   setGroupBy: (val: "patient" | "lab") => void;
-  footer?: React.ReactNode;
 }
 
 const STATUS_META: Record<LabWorkStatus, { label: string; variant: "blue" | "amber" | "green" | "red" }> = {
@@ -89,7 +88,6 @@ export function LabWorkList({
   setStatus,
   groupBy,
   setGroupBy,
-  footer,
 }: LabWorkListProps) {
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
 
@@ -289,20 +287,18 @@ export function LabWorkList({
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
-      <div className="shrink-0">
-        <PageHeader
-          title="Lab Work"
-          subtitle={`${labWorks.length} total entries recorded`}
-          action={
-            <Button onClick={onAdd} className="gap-2">
-              <Plus className="w-4 h-4" /> Add Lab Work
-            </Button>
-          }
-        />
-      </div>
+    <div className="space-y-3">
+      <PageHeader
+        title="Lab Work"
+        subtitle={`${labWorks.length} total entries recorded`}
+        action={
+          <Button onClick={onAdd} className="gap-2">
+            <Plus className="w-4 h-4" /> Add Lab Work
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-card p-3 rounded-2xl border border-border shadow-sm shrink-0">
+      <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center bg-card p-3 rounded-2xl border border-border shadow-sm">
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -351,7 +347,6 @@ export function LabWorkList({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto">
       {isLoading ? (
         <Loading type="spinner" text="Loading lab work..." className="py-20" />
       ) : groups.length === 0 ? (
@@ -413,8 +408,6 @@ export function LabWorkList({
           })}
         </div>
       )}
-      {footer && <div className="mt-4">{footer}</div>}
-      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
-import type { ApiAny } from "../../types/api";
 import React, { useState } from 'react';
-import { Plus, Stethoscope, Pill, Camera, CreditCard, Calendar, Eye, Download as _Download, FileText } from 'lucide-react';
-import { PageHeader, SearchInput, DataTable, Button, Pagination, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
+import { Plus, Stethoscope, Pill, Camera, CreditCard, Calendar, Eye, Download, FileText } from 'lucide-react';
+import { PageHeader, SearchInput, DataTable, StatusBadge, Button, Pagination, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
 
 interface EMRRecord {
   id: string;
@@ -18,7 +17,7 @@ interface EMRRecord {
   attachments?: string[];
   doctorId?: string;
   doctorName: string;
-  timeline?: ApiAny[];
+  timeline?: any[];
 }
 
 interface EMRListProps {
@@ -38,7 +37,7 @@ interface EMRListProps {
   totalItems?: number;
 }
 
-const _TYPE_META: Record<string, { label: string; icon: React.ReactNode; variant: 'blue' | 'green' | 'violet' | 'amber' | 'indigo' | 'gray' }> = {
+const TYPE_META: Record<string, { label: string; icon: React.ReactNode; variant: 'blue' | 'green' | 'violet' | 'amber' | 'indigo' | 'gray' }> = {
   consultation: { label: 'Consultation', icon: <Stethoscope className="w-3.5 h-3.5" />, variant: 'blue' },
   prescription: { label: 'Prescription', icon: <Pill className="w-3.5 h-3.5" />, variant: 'green' },
   'treatment-plan': { label: 'Treatment Plan', icon: <FileText className="w-3.5 h-3.5" />, variant: 'violet' },
@@ -81,7 +80,7 @@ export function EMRList({
   onTypeFilterChange,
   onAddRecord,
   onViewRecord,
-  onExportRecord: _onExportRecord,
+  onExportRecord,
   page,
   onPageChange,
   limit,
@@ -136,56 +135,56 @@ export function EMRList({
           <Button variant="outline" size="icon-sm" onClick={() => onViewRecord(r)} title="View Record">
             <Eye className="w-4 h-4 text-primary" />
           </Button>
-          {/* <Button variant="outline" size="icon-sm" onClick={() => onExportRecord(r)} title="Download Medical History PDF">
+          <Button variant="outline" size="icon-sm" onClick={() => onExportRecord(r)} title="Download Medical History PDF">
             <Download className="w-4 h-4 text-muted-foreground hover:text-primary" />
-          </Button> */}
+          </Button>
         </div>
       )
     }
   ];
 
-  const itemsPerPage = limit ?? 10;
+  const totalRecordsCount = records.reduce((sum, r) => sum + (r.totalRecords || 1), 0);
+
   const [localCurrentPage, setLocalCurrentPage] = useState(1);
+  const itemsPerPage = limit ?? 10;
+  
   const currentPage = page !== undefined ? page : localCurrentPage;
   const setCurrentPage = onPageChange || setLocalCurrentPage;
 
-  const displayTotalItems = totalItems !== undefined ? totalItems : records.length;
   const displayTotalPages = totalPages !== undefined ? totalPages : Math.ceil(records.length / itemsPerPage);
-  const totalRecordsCount = displayTotalItems;
+  const displayTotalItems = totalItems !== undefined ? totalItems : records.length;
 
   const paginatedRecords = (page !== undefined && limit !== undefined)
     ? records
     : records.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <PageHeader
-          title="Medical Records"
-          subtitle={`${totalRecordsCount} records across all patients`}
-          action={
-            <Button onClick={onAddRecord} className="gap-2">
-              <Plus className="w-4 h-4" /> Add Record
-            </Button>
-          }
-        />
-      </div>
+    <div className="space-y-3">
+      <PageHeader
+        title="Medical Records"
+        subtitle={`${totalRecordsCount} records across all patients`}
+        action={
+          <Button onClick={onAddRecord} className="gap-2">
+            <Plus className="w-4 h-4" /> Add Record
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col md:flex-row gap-3 items-center bg-card p-3 sm:p-3.5 rounded-2xl border border-border shadow-xs">
+      <div className="flex flex-col md:flex-row gap-4 items-center bg-card p-4 rounded-2xl border border-border shadow-sm">
         <SearchInput
           value={search}
           onChange={onSearchChange}
           placeholder="Search by patient, title or content…"
           className="w-full md:flex-1"
         />
-        <div className="w-full md:w-[220px] shrink-0">
+        <div className="w-full md:w-[240px] shrink-0">
           <Select value={typeFilter} onValueChange={onTypeFilterChange}>
-            <SelectTrigger className="w-full h-10 bg-card border-border rounded-xl font-medium text-xs">
+            <SelectTrigger className="w-full h-11 bg-card border-border rounded-xl font-medium">
               <SelectValue placeholder="Filter by Type" />
             </SelectTrigger>
             <SelectContent>
               {TYPE_FILTERS.map((f) => (
-                <SelectItem key={f.key} value={f.key} className="font-medium text-xs">
+                <SelectItem key={f.key} value={f.key} className="font-medium">
                   {f.label}
                 </SelectItem>
               ))}
@@ -195,16 +194,15 @@ export function EMRList({
       </div>
 
       <DataTable
-        compact
         columns={columns}
         data={paginatedRecords}
         rowKey={(r) => r.id}
-        emptyIcon={<FileText className="w-10 h-10 text-muted-foreground/40" />}
+        emptyIcon={<FileText className="w-12 h-12 text-muted-foreground/40" />}
         emptyTitle="No records found"
         emptySubtitle="Add a new EMR record to get started."
         footer={
           (displayTotalPages > 1 || onLimitChange !== undefined) ? (
-            <div className="py-3 px-6 border-t border-border/50 bg-muted/20">
+            <div className="py-4 px-6 border-t border-border/50 bg-muted/20">
               <Pagination
                 page={currentPage}
                 totalPages={displayTotalPages}

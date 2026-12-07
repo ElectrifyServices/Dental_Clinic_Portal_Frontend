@@ -1,5 +1,4 @@
-import type { ApiAny } from "../../../types/api";
-import { DatePicker } from "@/components/ui/DatePicker";
+import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Loading } from "@/components/ui/Loading";
 import { SearchInput } from "@/components/ui";
@@ -20,9 +19,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { getConsultationReportAvailability } from "../../../utils/consultationReportUtils";
 
 interface HistoryListProps {
-  data: ApiAny[];
-  pageData: ApiAny[];
-  patients: ApiAny[];
+  data: any[];
+  pageData: any[];
+  patients: any[];
   search: string;
   onSearchChange: (val: string) => void;
   showFilters: boolean;
@@ -36,9 +35,9 @@ interface HistoryListProps {
   activeFilters: number;
   activeMenuId: number | null;
   onSetActiveMenuId: (id: number | null) => void;
-  onSelectRecord: (record: ApiAny) => void;
-  onDownloadPDF: (record: ApiAny, type: ApiAny) => void;
-  onSendPDF: (record: ApiAny, type: ApiAny) => void;
+  onSelectRecord: (record: any) => void;
+  onDownloadPDF: (record: any, type: any) => void;
+  onSendPDF: (record: any, type: any) => void;
   onDeleteClick: (id: number, e: React.MouseEvent) => void;
   safePage: number;
   PAGE_SIZE: number;
@@ -92,7 +91,7 @@ export function HistoryList({
   ];
   const avatarColor = (id: number) => avatarColors[id % avatarColors.length];
 
-  const fmtShort = (d: ApiAny) => {
+  const fmtShort = (d: any) => {
     if (!d) return "—";
     const date = new Date(d);
     if (isNaN(date.getTime())) return "—";
@@ -105,7 +104,7 @@ export function HistoryList({
 
   return (
     <div className="flex flex-col h-full" onClick={() => { setActiveDownloadMenuId(null); setActiveSendMenuId(null); }}>
-      <div className="shrink-0 px-5 py-2.5 border-b border-border bg-muted space-y-2">
+      <div className="flex-shrink-0 px-5 py-2.5 border-b border-border bg-muted space-y-2">
         <div className="flex gap-2">
           <SearchInput
             value={search}
@@ -134,16 +133,18 @@ export function HistoryList({
                 Date Range:
               </span>
               <div className="flex items-center gap-1.5">
-                <DatePicker
+                <Input
+                  type="date"
                   value={startDate}
-                  onChange={(val) => onStartDateChange(val)}
-                  className="h-auto px-2.5 py-1 text-xs rounded-lg shadow-sm"
+                  onChange={(e) => onStartDateChange(e.target.value)}
+                  className="px-2.5 py-1 text-xs rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm"
                 />
                 <span className="text-xs text-muted-foreground/60">to</span>
-                <DatePicker
+                <Input
+                  type="date"
                   value={endDate}
-                  onChange={(val) => onEndDateChange(val)}
-                  className="h-auto px-2.5 py-1 text-xs rounded-lg shadow-sm"
+                  onChange={(e) => onEndDateChange(e.target.value)}
+                  className="px-2.5 py-1 text-xs rounded-lg border border-border bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm"
                 />
                 {(startDate || endDate) && (
                   <Button
@@ -211,7 +212,7 @@ export function HistoryList({
                 <CardHeader className="p-4 pb-3 border-b">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${avatarColor(item.id)}`}>
+                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${avatarColor(item.id)}`}>
                         {initials(item.patient?.name)}
                       </div>
                       <div className="min-w-0">

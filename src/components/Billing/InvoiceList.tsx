@@ -1,8 +1,19 @@
-/* eslint-disable react-refresh/only-export-components */
-import type { ApiAny } from "../../types/api";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { BillingCard } from "./BillingCard";
-import { Plus, Eye, Trash2, MoreVertical, IndianRupee, Send, FileText, History, MessageCircle, X } from "lucide-react";
+import {
+  Plus,
+  Eye,
+  Trash2,
+  MoreVertical,
+  IndianRupee,
+  Send,
+  FileText,
+  ChevronDown,
+  ChevronRight,
+  History,
+  MessageCircle,
+  X,
+} from "lucide-react";
 import { PaymentHistoryModal } from "./PaymentHistoryModal";
 import { InvoicePaymentModal } from "./InvoicePaymentModal";
 import { WhatsappHistoryModal } from "./WhatsappHistoryModal";
@@ -31,7 +42,6 @@ import {
   Loading,
 } from "@/components/ui";
 import { createPortal } from "react-dom";
-import { DatePicker } from "@/components/ui/DatePicker";
 
 interface Invoice {
   id: string;
@@ -171,7 +181,7 @@ export function InvoiceList({
       await sendInvoiceMutation({ id });
       onUpdateStatus?.(id, "sent");
       toast.success("Invoice queued for sending");
-    } catch (err: ApiAny) {
+    } catch (err: any) {
       console.error("Failed to send invoice:", err);
       const serverResponse = err.response?.data;
       let errMsg = "";
@@ -242,9 +252,9 @@ export function InvoiceList({
   const [historyInvoice, setHistoryInvoice] = useState<Invoice | null>(null);
   const [whatsappHistoryPhone, setWhatsappHistoryPhone] = useState<string | null>(null);
   const [whatsappHistoryPatientName, setWhatsappHistoryPatientName] = useState<string | null>(null);
-  const [_expandedRowIds, setExpandedRowIds] = useState<Set<string>>(new Set());
+  const [expandedRowIds, setExpandedRowIds] = useState<Set<string>>(new Set());
 
-  const _toggleRowExpanded = (id: string) => {
+  const toggleRowExpanded = (id: string) => {
     setExpandedRowIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -256,11 +266,13 @@ export function InvoiceList({
     });
   };
 
+  const filtered = invoices || [];
+
   const flatSortedInvoices = useMemo(() => {
-    return [...(invoices || [])].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
     });
-  }, [invoices]);
+  }, [filtered]);
 
   const openMenu = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -282,7 +294,7 @@ export function InvoiceList({
     {
       key: "id",
       header: "Invoice",
-      render: (inv: ApiAny) => (
+      render: (inv: any) => (
         <div className="flex items-center gap-1.5 min-w-[160px] flex-wrap">
           {/* Chevron expand/collapse button removed as per request */}
           {/* +N count badge removed as per request */}
@@ -334,7 +346,7 @@ export function InvoiceList({
       key: "amount",
       header: "Grand Total",
       render: (inv: Invoice) => {
-        const displayAmount = (inv as ApiAny).grand_total || (inv as ApiAny).grandTotal || inv.total || inv.amount || 0;
+        const displayAmount = (inv as any).grand_total || (inv as any).grandTotal || inv.total || inv.amount || 0;
         return (
           <span className="font-bold text-foreground">
             ₹{displayAmount.toLocaleString()}
@@ -345,7 +357,7 @@ export function InvoiceList({
     {
       key: "paymentMethod",
       header: "Payment Method",
-      render: (inv: ApiAny) => {
+      render: (inv: any) => {
         let pm = "N/A";
         if (Array.isArray(inv.payment_methods) && inv.payment_methods.length > 0) {
           pm = inv.payment_methods.join(", ");
@@ -366,7 +378,7 @@ export function InvoiceList({
         const meta = STATUS_META[inv.status?.toLowerCase()] || { variant: "gray", label: inv.status };
         return (
           <StatusBadge
-            variant={meta.variant as ApiAny}
+            variant={meta.variant as any}
             className="text-[10px] uppercase font-bold"
           >
             {inv.status}
@@ -393,11 +405,11 @@ export function InvoiceList({
               createPortal(
                 <>
                   <div
-                    className="fixed inset-0 z-9998"
+                    className="fixed inset-0 z-[9998]"
                     onClick={() => setOpenMenuId(null)}
                   />
                   <div
-                    className="fixed z-9999 bg-card rounded-2xl border border-border shadow-2xl w-44 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                    className="fixed z-[9999] bg-card rounded-2xl border border-border shadow-2xl w-44 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
                     style={{ top: menuPos.top, left: menuPos.left }}
                   >
                     <div className="p-1.5 space-y-0.5">
@@ -459,7 +471,7 @@ export function InvoiceList({
                       <Button
                         variant="ghost"
                         onClick={() => {
-                          onDeleteInvoice?.(inv.id, (inv as ApiAny).invoice_number || inv.id);
+                          onDeleteInvoice?.(inv.id, (inv as any).invoice_number || inv.id);
                           setOpenMenuId(null);
                         }}
                         className="w-full justify-start text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 rounded-xl flex items-center gap-2.5 font-medium transition-colors"
@@ -477,11 +489,11 @@ export function InvoiceList({
     },
   ];
 
-  const _subColumns = [
+  const subColumns = [
     {
       key: "id",
       header: "Invoice Number",
-      render: (inv: ApiAny) => (
+      render: (inv: any) => (
         <span className="font-mono text-xs font-bold text-foreground">
           {inv.invoice_number || inv.id}
         </span>
@@ -490,7 +502,7 @@ export function InvoiceList({
     {
       key: "date",
       header: "Date",
-      render: (inv: ApiAny) => (
+      render: (inv: any) => (
         <span className="text-muted-foreground">
           {inv.date
             ? new Date(inv.date).toLocaleDateString("en-IN", {
@@ -507,7 +519,7 @@ export function InvoiceList({
       key: "amount",
       header: "Amount",
       align: "right" as const,
-      render: (inv: ApiAny) => {
+      render: (inv: any) => {
         const hasPaid = inv.paidAmount > 0 || inv.paid_amount > 0;
         const displayAmount = hasPaid ? (inv.pendingAmount ?? inv.pending_amount ?? 0) : (inv.total || inv.amount || 0);
         return (
@@ -520,7 +532,7 @@ export function InvoiceList({
     {
       key: "paymentMethod",
       header: "Payment Method",
-      render: (inv: ApiAny) => {
+      render: (inv: any) => {
         let pm = "N/A";
         if (Array.isArray(inv.payment_methods) && inv.payment_methods.length > 0) {
           pm = inv.payment_methods.join(", ");
@@ -537,11 +549,11 @@ export function InvoiceList({
     {
       key: "status",
       header: "Status",
-      render: (inv: ApiAny) => {
+      render: (inv: any) => {
         const meta = STATUS_META[inv.status?.toLowerCase()] || { variant: "gray", label: inv.status };
         return (
           <StatusBadge
-            variant={meta.variant as ApiAny}
+            variant={meta.variant as any}
             className="text-[9px] uppercase font-bold px-2 py-0.5"
           >
             {inv.status}
@@ -553,7 +565,7 @@ export function InvoiceList({
       key: "actions",
       header: "Actions",
       align: "center" as const,
-      render: (inv: ApiAny) => (
+      render: (inv: any) => (
         <div className="flex items-center justify-center gap-1">
           <div className="relative">
             <Button
@@ -568,11 +580,11 @@ export function InvoiceList({
               createPortal(
                 <>
                   <div
-                    className="fixed inset-0 z-9998"
+                    className="fixed inset-0 z-[9998]"
                     onClick={() => setOpenMenuId(null)}
                   />
                   <div
-                    className="fixed z-9999 bg-card rounded-2xl border border-border shadow-2xl w-44 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                    className="fixed z-[9999] bg-card rounded-2xl border border-border shadow-2xl w-44 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
                     style={{ top: menuPos.top, left: menuPos.left }}
                   >
                     <div className="p-1.5 space-y-0.5">
@@ -653,31 +665,29 @@ export function InvoiceList({
   const paginatedData = flatSortedInvoices;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col gap-3">
-      <div className="shrink-0">
-        <PageHeader
-          title="Billing & Invoices"
-          subtitle={`${invoices.length} total invoices recorded`}
-          action={
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => exportInvoices()}
-                loading={isExporting}
-                className="gap-2"
-              >
-                {!isExporting && <FileText className="w-4 h-4" />}
-                {isExporting ? "Exporting..." : "Export"}
-              </Button>
-              <Button onClick={onCreateInvoice} className="gap-2">
-                <Plus className="w-4 h-4" /> Create Invoice
-              </Button>
-            </div>
-          }
-        />
-      </div>
+    <div className="space-y-3">
+      <PageHeader
+        title="Billing & Invoices"
+        subtitle={`${invoices.length} total invoices recorded`}
+        action={
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => exportInvoices({ startDate, endDate })}
+              loading={isExporting}
+              className="gap-2"
+            >
+              {!isExporting && <FileText className="w-4 h-4" />}
+              {isExporting ? "Exporting..." : "Export"}
+            </Button>
+            <Button onClick={onCreateInvoice} className="gap-2">
+              <Plus className="w-4 h-4" /> Create Invoice
+            </Button>
+          </div>
+        }
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <MetricCard
           label="Total Billed"
           value={`₹${formatIndianCurrency(totalBilled)}`}
@@ -699,7 +709,7 @@ export function InvoiceList({
         />
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2 items-center bg-card p-3 rounded-2xl border border-border shadow-sm flex-wrap shrink-0">
+      <div className="flex flex-col sm:flex-row gap-2 items-center bg-card p-3 rounded-2xl border border-border shadow-sm flex-wrap">
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -735,19 +745,23 @@ export function InvoiceList({
           )}
           {setStartDate && setEndDate && (
             <div className="flex items-center gap-1">
-              <DatePicker
+              <input
+                type="date"
                 value={startDate || ""}
-                onChange={setStartDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="h-9 px-2 text-xs font-semibold rounded-xl border border-border bg-muted focus:outline-none focus:ring-1 focus:ring-primary w-[115px]"
                 placeholder="Start Date"
-                className="h-9 px-2 text-xs font-semibold rounded-xl border border-border bg-muted w-[115px]"
+                title="Start Date"
               />
               <span className="text-xs text-muted-foreground">-</span>
-              <DatePicker
+              <input
+                type="date"
                 min={startDate || ""}
                 value={endDate || ""}
-                onChange={setEndDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="h-9 px-2 text-xs font-semibold rounded-xl border border-border bg-muted focus:outline-none focus:ring-1 focus:ring-primary w-[115px]"
                 placeholder="End Date"
-                className="h-9 px-2 text-xs font-semibold rounded-xl border border-border bg-muted w-[115px]"
+                title="End Date"
               />
             </div>
           )}
@@ -764,31 +778,49 @@ export function InvoiceList({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col overflow-y-auto">
       {isLoading ? (
         <Loading type="spinner" text="Loading invoices..." className="py-20" />
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0">
+          <div className="hidden lg:block">
             <DataTable
-          className="flex-1 min-h-0"
           columns={columns}
-          data={paginatedData as ApiAny[]}
+          data={paginatedData as any[]}
           rowKey={(inv) => inv.id}
           emptyIcon={<FileText className="w-12 h-12 text-muted-foreground/40" />}
           emptyTitle="No invoices found"
           emptySubtitle="Create your first invoice to get started."
           footer={
-            totalItems > 0 ? (
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                totalItems={totalItems}
-                perPage={limit}
-                onPageChange={onPageChange}
-                onPerPageChange={onLimitChange}
-              />
+            totalPages > 1 ? (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-6 border-t border-border/50 bg-muted/20">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">Rows per page:</span>
+                  <Select
+                    value={String(limit)}
+                    onValueChange={(val) => {
+                      onLimitChange?.(Number(val));
+                    }}
+                  >
+                    <SelectTrigger className="w-20 h-8 text-xs">
+                      <SelectValue placeholder="10" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="5" className="text-xs">5</SelectItem>
+                      <SelectItem value="10" className="text-xs">10</SelectItem>
+                      <SelectItem value="20" className="text-xs">20</SelectItem>
+                      <SelectItem value="50" className="text-xs">50</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  totalItems={totalItems}
+                  perPage={limit}
+                  onPageChange={onPageChange}
+                />
+              </div>
             ) : undefined
           }
         />
@@ -822,16 +854,36 @@ export function InvoiceList({
               ))}
             </div>
 
-            {totalItems > 0 && (
+            {totalPages > 1 && (
               <div className="py-4 px-4 border border-border/50 bg-card rounded-2xl shadow-sm mt-4">
-                <Pagination
-                  page={page}
-                  totalPages={totalPages}
-                  totalItems={totalItems}
-                  perPage={limit}
-                  onPageChange={onPageChange}
-                  onPerPageChange={onLimitChange}
-                />
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">Rows per page:</span>
+                    <Select
+                      value={String(limit)}
+                      onValueChange={(val) => {
+                        onLimitChange?.(Number(val));
+                      }}
+                    >
+                      <SelectTrigger className="w-20 h-8 text-xs">
+                        <SelectValue placeholder="10" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="5" className="text-xs">5</SelectItem>
+                        <SelectItem value="10" className="text-xs">10</SelectItem>
+                        <SelectItem value="20" className="text-xs">20</SelectItem>
+                        <SelectItem value="50" className="text-xs">50</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Pagination
+                    page={page}
+                    totalPages={totalPages}
+                    totalItems={totalItems}
+                    perPage={limit}
+                    onPageChange={onPageChange}
+                  />
+                </div>
               </div>
             )}
           </>
@@ -839,7 +891,6 @@ export function InvoiceList({
       </div>
       </>
       )}
-      </div>
 
       {payInvoice && (
         <InvoicePaymentModal
@@ -856,7 +907,7 @@ export function InvoiceList({
               onUpdateStatus?.(id, "paid");
               setPayInvoice(null);
               toast.success("Payment completed successfully!");
-            } catch (err: ApiAny) {
+            } catch (err: any) {
               console.error("Failed to confirm payment:", err);
 
               const serverResponse = err.response?.data;

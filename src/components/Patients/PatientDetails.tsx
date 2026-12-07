@@ -1,6 +1,16 @@
-import type { ApiAny } from "../../types/api";
-import { useState, useEffect } from "react";
-import { User, Calendar, Stethoscope, Pill, FileText, Heart, CreditCard, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import {
+  User,
+  Calendar,
+  Stethoscope,
+  Download,
+  QrCode,
+  Pill,
+  FileText,
+  Heart,
+  CreditCard,
+  AlertCircle,
+} from "lucide-react";
 import { Modal, Button, Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui";
 import { OverviewTab } from "./PatientDetails/OverviewTab";
 import {
@@ -27,11 +37,11 @@ import { toUiTreatment } from "../../utils/treatmentPlanUtils";
 import { useInvoicesQuery } from "../../hooks/billing/useInvoicesQuery";
 
 interface PatientDetailsProps {
-  patient: ApiAny;
-  familyMembers: ApiAny[];
-  appointments: ApiAny[];
-  treatments: ApiAny[];
-  invoices: ApiAny[];
+  patient: any;
+  familyMembers: any[];
+  appointments: any[];
+  treatments: any[];
+  invoices: any[];
   onClose: () => void;
   onSendReminder: (patientId: string, amount: number) => void;
   onExport?: (patientId: string) => void;
@@ -45,13 +55,13 @@ export function PatientDetails({
   treatments = [],
   invoices = [],
   onSendReminder = () => { },
-  onExport: _onExport = () => { },
+  onExport = () => { },
 }: PatientDetailsProps) {
   const [activeTab, setActiveTab] = useState("overview");
   const [loading, setLoading] = useState(false);
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [printLanguage, setPrintLanguage] = useState<"en" | "gu">("en");
-  const [customSections, setCustomSections] = useState<ApiAny[]>([]);
+  const [customSections, setCustomSections] = useState<any[]>([]);
   const [previewData, setPreviewData] = useState({
     bp: "",
     height: "",
@@ -64,32 +74,20 @@ export function PatientDetails({
     nextVisit: "",
   });
 
-  const { data: historyData, refetch: refetchHistory } = usePatientAppointmentHistoryQuery(patient?.id || "");
-  const { data: familyTreeData, refetch: refetchFamily } = usePatientFamilyTreeQuery(patient?.id || "");
-  const { data: prescriptionsData, isLoading: isPrescriptionsLoading, refetch: refetchPrescriptions } = usePatientPrescriptionsQuery(patient?.id || "");
-  const { data: treatmentsData, refetch: refetchTreatments } = useTreatmentPlansQuery(
+  if (!patient) return null;
+
+  const { data: historyData } = usePatientAppointmentHistoryQuery(patient?.id || "");
+  const { data: familyTreeData } = usePatientFamilyTreeQuery(patient?.id || "");
+  const { data: prescriptionsData, isLoading: isPrescriptionsLoading } = usePatientPrescriptionsQuery(patient?.id || "");
+  const { data: treatmentsData } = useTreatmentPlansQuery(
     { all: true, filters: { patientId: [patient?.id || ""] } },
     { enabled: !!patient?.id, refetchOnMount: 'always' }
   );
 
-  const { data: invoicesData, isLoading: _isInvoicesLoading, refetch: refetchInvoices } = useInvoicesQuery(
+  const { data: invoicesData, isLoading: isInvoicesLoading } = useInvoicesQuery(
     { filters: { patient_id: [patient?.id || ""] } },
     { enabled: !!patient?.id, refetchOnMount: 'always' }
   );
-
-  useEffect(() => {
-    if (patient?.id) {
-      refetchHistory();
-      refetchFamily();
-      refetchPrescriptions();
-      refetchTreatments();
-      refetchInvoices();
-    }
-  }, [patient?.id, refetchHistory, refetchFamily, refetchPrescriptions, refetchTreatments, refetchInvoices]);
-
-  // Every hook above runs on each render; the queries are disabled while
-  // `patient` is null, so bailing out here keeps the hook order stable.
-  if (!patient) return null;
 
   const rawPrescriptions =
     prescriptionsData?.responseObject?.data?.prescriptions ||
@@ -102,7 +100,7 @@ export function PatientDetails({
   // Extract family members from API response
   const apiData = familyTreeData?.responseObject?.data || familyTreeData?.data;
 
-  let allFamilyMembers: ApiAny[] = [];
+  let allFamilyMembers: any[] = [];
   if (apiData) {
     if (apiData.primary) {
       allFamilyMembers.push(apiData.primary);
@@ -113,10 +111,10 @@ export function PatientDetails({
   }
 
   // Filter out the current patient so they don't see themselves in their own family list
-  const otherFamilyMembers = allFamilyMembers.filter((m: ApiAny) => m.id !== patient.id);
+  const otherFamilyMembers = allFamilyMembers.filter((m: any) => m.id !== patient.id);
 
   const resolvedFamilyMembers = (otherFamilyMembers.length > 0 || apiData)
-    ? otherFamilyMembers.map((m: ApiAny) => ({
+    ? otherFamilyMembers.map((m: any) => ({
       id: m.id,
       patientCode: m.patient_code || m.patientCode || m.id,
       name: m.name,
@@ -153,7 +151,7 @@ export function PatientDetails({
           year: "numeric",
         })
         : String(dateVal);
-    } catch (_e) {
+    } catch (e) {
       return String(dateVal);
     }
   };
@@ -165,23 +163,23 @@ export function PatientDetails({
   let patientAppointments = localPatientAppointments;
   if (historyData) {
     // Navigate the exact API structure: responseObject.data.history[]
-    const rawAppointments: ApiAny[] =
+    const rawAppointments: any[] =
       historyData?.responseObject?.data?.history ||
       historyData?.data?.history ||
       historyData?.history ||
       (Array.isArray(historyData) ? historyData : []);
 
     if (rawAppointments.length > 0) {
-      patientAppointments = rawAppointments.map((a: ApiAny) => {
-        const dateVal = a.date_ist || a.date;
-        const formattedDate = formatAppointmentDate(dateVal);
+      patientAppointments = rawAppointments.map((a: any) => {
+        let dateVal = a.date_ist || a.date;
+        let formattedDate = formatAppointmentDate(dateVal);
 
         let timeStr = a.start_time_ist || a.time || a.start_time || "";
         if (timeStr) {
           if (timeStr.includes("T")) {
             try {
               timeStr = new Date(timeStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            } catch (_e) { /* unparseable time - keep the raw string */ }
+            } catch (e) { }
           } else if (timeStr.match(/^\d{2}:\d{2}$/) || timeStr.match(/^\d{2}:\d{2}:\d{2}$/)) {
             try {
               const [h, m] = timeStr.split(":");
@@ -189,7 +187,7 @@ export function PatientDetails({
               const ampm = hr >= 12 ? "PM" : "AM";
               hr = hr % 12 || 12;
               timeStr = `${String(hr).padStart(2, '0')}:${m} ${ampm}`;
-            } catch (_e) { /* unparseable time - keep the raw string */ }
+            } catch (e) { }
           }
         }
 
@@ -226,7 +224,7 @@ export function PatientDetails({
   );
 
   if (treatmentsData?.data) {
-    const rawData = Array.isArray(treatmentsData.data) ? treatmentsData.data : (treatmentsData.data as ApiAny).data || [];
+    const rawData = Array.isArray(treatmentsData.data) ? treatmentsData.data : (treatmentsData.data as any).data || [];
     if (Array.isArray(rawData) && rawData.length > 0) {
       // This endpoint returns one row per patient with the actual treatment
       // plans nested under `treatment_plan` (procedure/tooth/cost/doctor all
@@ -287,7 +285,7 @@ export function PatientDetails({
     setLoading(false);
   };
 
-  const _handlePrintBarcode = () => {
+  const handlePrintBarcode = () => {
     const win = window.open("", "_blank");
     if (win) {
       win.document.write(getBarcodeHTML(patient));
@@ -296,7 +294,7 @@ export function PatientDetails({
     }
   };
 
-  const _handleOpenPrintModal = (record?: ApiAny) => {
+  const handleOpenPrintModal = (record?: any) => {
     const latest = record || rawPrescriptions?.[0];
     if (latest) {
       setPreviewData({
@@ -394,7 +392,7 @@ export function PatientDetails({
       }
     >
       {isIncompletePatient && (
-        <div className="bg-orange-500/10 border-2 border-orange-500/20 text-orange-600 rounded-xl p-3 mb-4 flex items-start gap-3 animate-pulse">
+        <div className="bg-orange-500/10 border-2 border-orange-500/20 text-orange-600 rounded-xl p-3 mb-6 flex items-start gap-3 animate-pulse">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-bold uppercase tracking-wide">Incomplete Patient Profile</p>
@@ -402,8 +400,8 @@ export function PatientDetails({
           </div>
         </div>
       )}
-      <div className="space-y-4">
-        <Tabs value={activeTab} onValueChange={(val: ApiAny) => setActiveTab(val)}>
+      <div className="space-y-8">
+        <Tabs value={activeTab} onValueChange={(val: any) => setActiveTab(val)}>
           <TabsList className="w-full justify-start overflow-x-auto flex-nowrap scrollbar-hide">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -420,7 +418,7 @@ export function PatientDetails({
             })}
           </TabsList>
 
-          <div className="min-h-[60vh] mt-4">
+          <div className="min-h-[60vh] mt-6">
             <TabsContent value="overview" className="m-0 focus-visible:outline-none">
               <OverviewTab
                 patient={patient}

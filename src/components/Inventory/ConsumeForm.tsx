@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import { Package, MinusCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,14 +18,14 @@ import {
 } from "@/lib/schemas/inventory.schema";
 
 interface ConsumeFormProps {
-  item: ApiAny;
+  item: any;
   onClose: () => void;
-  onSave: (data: ApiAny) => void;
+  onSave: (data: any) => void;
 }
 
 export function ConsumeForm({ item, onClose, onSave }: ConsumeFormProps) {
   const form = useForm<ConsumeFormData>({
-    resolver: zodResolver(consumeSchema) as ApiAny,
+    resolver: zodResolver(consumeSchema) as any,
     defaultValues: {
       quantity: 1,
       reason: "Used in treatment session",

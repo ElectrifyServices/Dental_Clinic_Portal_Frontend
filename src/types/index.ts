@@ -283,8 +283,7 @@ export interface Report {
   type: 'earnings' | 'patients' | 'appointments' | 'inventory' | 'treatments';
   title: string;
   dateRange: { start: string; end: string; };
-  /** Report payload shape depends on `type`, so it stays untyped here. */
-  data: unknown;
+  data: any;
   generatedAt: string;
   generatedBy: string;
 }

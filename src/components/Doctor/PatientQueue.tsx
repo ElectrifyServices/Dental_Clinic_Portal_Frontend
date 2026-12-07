@@ -1,8 +1,17 @@
-import type { ApiAny } from "../../types/api";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
-import { Search, Clock, Stethoscope, CheckCircle, AlertTriangle, History, UserPlus, Users } from "lucide-react";
+import {
+  Search,
+  Clock,
+  Stethoscope,
+  CheckCircle,
+  AlertTriangle,
+  History,
+  UserPlus,
+  Users,
+  MessageCircle,
+} from "lucide-react";
 import { useModal } from "@/contexts/ModalContext";
 import ConsultationHistoryModal from "./ConsultationHistoryModal";
 import { DirectConsultationPopup } from "./DirectConsultationPopup";
@@ -42,11 +51,11 @@ interface PatientQueueProps {
     time?: string,
   ) => void;
   onRegisterNew: (name: string, phone: string) => void;
-  patients: ApiAny[];
-  doctors: ApiAny[];
-  appointments: ApiAny[];
-  doctorAvailability: ApiAny[];
-  onUpdateConsultation?: (consultation: ApiAny) => Promise<void>;
+  patients: any[];
+  doctors: any[];
+  appointments: any[];
+  doctorAvailability: any[];
+  onUpdateConsultation?: (consultation: any) => Promise<void>;
   searchTerm: string;
   onSearchChange: (value: string) => void;
   filterStatus: string;
@@ -60,7 +69,7 @@ interface PatientQueueProps {
 }
 
 export function PatientQueue({
-  doctorName: _doctorName,
+  doctorName,
   queuedPatients,
   onSelectPatient,
   onEditConsultation,
@@ -82,7 +91,7 @@ export function PatientQueue({
   onPerPageChange,
   onPageChange,
 }: PatientQueueProps) {
-  const { setActiveModal: _setActiveModal, setWhatsappPhone: _setWhatsappPhone, setWhatsappPatientName: _setWhatsappPatientName } = useModal();
+  const { setActiveModal, setWhatsappPhone, setWhatsappPatientName } = useModal();
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [localFilterStatus, setLocalFilterStatus] = useState("ALL");
   const [showHistory, setShowHistory] = useState(false);
@@ -119,7 +128,7 @@ export function PatientQueue({
     }
   };
 
-  const safe = (val: ApiAny) => (val || "").toString().toLowerCase();
+  const safe = (val: any) => (val || "").toString().toLowerCase();
 
   const filteredPatients = queuedPatients.filter((patient) => {
     const search = searchTerm.toLowerCase();
@@ -139,7 +148,7 @@ export function PatientQueue({
   ).length;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="h-full flex flex-col gap-6 min-h-0">
       {/* Header */}
       <PageHeader
         title="Consultation Queue"
@@ -153,7 +162,7 @@ export function PatientQueue({
                 </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                <div className="w-2 h-2 bg-primary/100 rounded-full animate-pulse" />
                 <span className="text-sm font-bold text-primary">
                   {inConsultationCount} Consulting
                 </span>
@@ -164,7 +173,7 @@ export function PatientQueue({
       />
 
       {/* Filters */}
-      <div className="flex flex-col xl:flex-row xl:items-center gap-3 bg-card p-3 rounded-2xl border border-border shadow-sm shrink-0">
+      <div className="flex flex-col xl:flex-row xl:items-center gap-4 bg-card p-4 rounded-2xl border border-border shadow-sm">
         <div className="relative flex-1 group w-full">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 transform -translate-y-1/2 text-muted-foreground/60 group-focus-within:text-primary transition-colors" />
           <Input
@@ -233,8 +242,8 @@ export function PatientQueue({
       </div>
 
       {filteredPatients.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 pr-2 pb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
             {filteredPatients.map((patient) => {
               const fullPatient =
                 (patient.patientId &&
@@ -259,8 +268,8 @@ export function PatientQueue({
             })}
           </div>
 
-          {onPageChange && (
-            <div className="flex justify-end pt-4 border-t border-border">
+          { onPageChange && (
+            <div className="mt-4 flex justify-end shrink-0 pt-4 border-t border-border">
               <Pagination
                 page={currentPage}
                 totalPages={totalPages}
@@ -271,9 +280,9 @@ export function PatientQueue({
               />
             </div>
           )}
-        </>
+        </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-12 bg-card rounded-2xl border border-border shadow-sm min-h-[300px]">
+        <div className="flex-1 flex flex-col items-center justify-center py-12 bg-card rounded-2xl border border-border shadow-sm min-h-[300px]">
           <div className="w-20 h-20 bg-muted/50 rounded-full flex items-center justify-center mb-4">
             <Search className="w-10 h-10 text-muted-foreground/50" />
           </div>

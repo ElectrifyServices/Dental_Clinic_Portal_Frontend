@@ -933,6 +933,7 @@ function ModalRegistryContent() {
           onSave={async (inv: any) => {
             try {
               const payload: CreateInvoiceVariables = {
+                invoice_date: inv.date || undefined,
                 due_date: inv.dueDate,
                 payment_method: inv.payment_method ? inv.payment_method.toUpperCase() : undefined,
                 complimentary_reason: inv.complimentaryNote || undefined,

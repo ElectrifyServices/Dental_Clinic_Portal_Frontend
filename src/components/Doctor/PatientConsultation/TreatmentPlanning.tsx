@@ -1,10 +1,9 @@
-import type { ApiAny } from "../../../types/api";
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import React from "react";
 import { Stethoscope } from "lucide-react";
-import { SearchableSelect, DataTable } from "@/components/ui";
+import { SearchableSelect, DataTable, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui";
 import { useProcedureQuery } from "@/hooks/procedures/useProcedureQuery";
 import { useCreateProcedureMutation } from "@/hooks/procedures/useCreateProcedureMutation";
 import { useUpdateProcedureMutation } from "@/hooks/procedures/useUpdateProcedureMutation";
@@ -47,7 +46,7 @@ interface TreatmentPlanningProps {
   treatmentPlanText: string;
   treatmentCost: number | string;
   onRequiresTreatmentChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onUpdatePlan: (index: number, field: keyof TreatmentPlan, value: ApiAny) => void;
+  onUpdatePlan: (index: number, field: keyof TreatmentPlan, value: any) => void;
   onTreatmentPlanTextChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onTreatmentCostChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onTreatmentCostFocus: () => void;
@@ -77,7 +76,7 @@ const defaultProcedures = [
   { label: "No Treatment Required", value: "No Treatment Required" }
 ];
 
-const getRawProceduresList = (rawProceduresData: ApiAny): ApiAny[] => {
+const getRawProceduresList = (rawProceduresData: any): any[] => {
   if (!rawProceduresData) return [];
   const target = rawProceduresData.responseObject !== undefined ? rawProceduresData.responseObject : rawProceduresData;
   if (Array.isArray(target)) {
@@ -102,13 +101,13 @@ export function TreatmentPlanning({
   requiresTreatment,
   treatmentPlans,
   treatmentPlanText,
-  treatmentCost: _treatmentCost,
+  treatmentCost,
   onRequiresTreatmentChange,
   onUpdatePlan,
   onTreatmentPlanTextChange,
-  onTreatmentCostChange: _onTreatmentCostChange,
-  onTreatmentCostFocus: _onTreatmentCostFocus,
-  onTreatmentCostBlur: _onTreatmentCostBlur,
+  onTreatmentCostChange,
+  onTreatmentCostFocus,
+  onTreatmentCostBlur,
   followUpRequired,
   onFollowUpRequiredChange,
   onAddPlan,
@@ -173,7 +172,7 @@ export function TreatmentPlanning({
     try {
       const created = await createProcedureMutation.mutateAsync({ name: newProcedureName });
       return created?.name || newProcedureName;
-    } catch (_error) {
+    } catch (error) {
       // handled in hook
     }
   };
@@ -181,11 +180,11 @@ export function TreatmentPlanning({
   const handleUpdateProcedure = async (oldName: string, newName: string) => {
     try {
       const rawList = getRawProceduresList(rawProceduresData);
-      const matched = rawList.find((p: ApiAny) => p.name === oldName);
+      const matched = rawList.find((p: any) => p.name === oldName);
       if (matched?.id) {
         await updateProcedureMutation.mutateAsync({ id: matched.id, name: newName });
       }
-    } catch (_error) {
+    } catch (error) {
       // handled in hook
     }
   };
@@ -197,11 +196,11 @@ export function TreatmentPlanning({
       async () => {
         try {
           const rawList = getRawProceduresList(rawProceduresData);
-          const matched = rawList.find((p: ApiAny) => p.name === name);
+          const matched = rawList.find((p: any) => p.name === name);
           if (matched?.id) {
             await deleteProcedureMutation.mutateAsync({ id: matched.id });
           }
-        } catch (_error) {
+        } catch (error) {
           // handled in hook
         }
       }
@@ -217,12 +216,12 @@ export function TreatmentPlanning({
     }
 
     const rawList = getRawProceduresList(rawProceduresData);
-    const filtered = rawList.filter((p: ApiAny) => p.status === "ACTIVE" && !p.deleted_at);
+    const filtered = rawList.filter((p: any) => p.status === "ACTIVE" && !p.deleted_at);
     if (filtered.length === 0) {
       return [{ label: "No procedures found", value: "", disabled: true }];
     }
 
-    return filtered.map((p: ApiAny) => ({
+    return filtered.map((p: any) => ({
       label: p.name,
       value: p.name,
       is_free: p.is_free || p.isFree || false,
@@ -388,7 +387,7 @@ export function TreatmentPlanning({
               }}
               onInput={(e: React.FormEvent<HTMLInputElement>) => {
                 const target = e.currentTarget;
-                const val = parseInt(target.value) || 0;
+                let val = parseInt(target.value) || 0;
                 if (val > 100) {
                   target.value = "100";
                 } else if (val < 0) {
@@ -420,7 +419,7 @@ export function TreatmentPlanning({
             (min: {uniqueMins.join(', ')})
           </span>
         </span>
-      ) : "Sessions") as ApiAny,
+      ) : "Sessions") as any,
       className: "py-3 px-4 text-xs font-bold text-purple-900 uppercase tracking-wider",
       render: (plan: TreatmentPlan, index: number) => {
         const originalMin = isEditMode && originalSessionsMap && plan.id ? (originalSessionsMap[plan.id] || 1) : 1;
@@ -508,7 +507,7 @@ export function TreatmentPlanning({
       key: "actions",
       header: "",
       className: "py-3 px-4 text-xs font-bold text-purple-900 uppercase tracking-wider w-10",
-      render: (_: ApiAny, index: number) => (
+      render: (_: any, index: number) => (
         <button
           type="button"
           onClick={() => onRemovePlan?.(index)}

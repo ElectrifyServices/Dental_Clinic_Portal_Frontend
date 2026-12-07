@@ -1,8 +1,7 @@
-import type { ApiAny } from "../../types/api";
 import React from 'react';
-import { TrendingUp, Clock, UserRound } from 'lucide-react';
+import { User, TrendingUp, Clock, UserRound } from 'lucide-react';
 import { DonutChart } from './Charts';
-import { SearchInput, Card, Pagination } from '@/components/ui';
+import { StatusBadge, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SearchInput, Card, Pagination } from '@/components/ui';
 import { useAppointmentStatusBreakdown, useDoctorPerformance } from '../../hooks/dashboard/useDashboardAnalytics';
 
 function CircleProgress({ value, color = '#3b82f6', size = 48 }: { value: number; color?: string; size?: number }) {
@@ -36,7 +35,7 @@ export function AppointmentStatusWidget({ period = 'today', customStart, customE
     'No Show': { bg: 'bg-gray-500', color: '#6b7280' },
   };
 
-  let mappedStatuses = breakdown.map((s: ApiAny) => ({
+  let mappedStatuses = breakdown.map((s: any) => ({
     label: s.status,
     value: s.count || 0,
     ...(statusStyles[s.status] || { bg: 'bg-purple-500', color: '#a855f7' })
@@ -51,8 +50,8 @@ export function AppointmentStatusWidget({ period = 'today', customStart, customE
   const periodLabel = period === 'today' ? "Today's Status" : period === 'week' ? "This Week's Status" : period === 'month' ? "This Month's Status" : period === 'year' ? "This Year's Status" : "Custom Period Status";
 
   return (
-    <Card className="p-4 shadow-card h-full">
-      <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-3">
+    <Card className="p-5 shadow-card h-full">
+      <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-4">
         {periodLabel}
       </p>
       <div className="flex items-center gap-4">
@@ -104,11 +103,11 @@ export function DoctorPerformanceWidget({ period = 'today', customStart, customE
       pageNumbers.push('...');
     }
   }
-  const _displayPages = pageNumbers.filter((val, index, arr) => val !== '...' || arr[index - 1] !== '...');
+  const displayPages = pageNumbers.filter((val, index, arr) => val !== '...' || arr[index - 1] !== '...');
 
   return (
     <Card className="flex flex-col shadow-card h-full overflow-hidden">
-      <div className="p-4 border-b border-border/50">
+      <div className="p-5 border-b border-border/50">
         <p className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-primary" /> Doctor Performance · {periodLabel}
         </p>
@@ -121,13 +120,13 @@ export function DoctorPerformanceWidget({ period = 'today', customStart, customE
           className="w-full max-w-none"
         />
       </div>
-      <div className="flex-1 p-4 space-y-4">
+      <div className="flex-1 p-5 space-y-4">
         {doctors && doctors.length > 0 ? (
-          doctors.map((doc: ApiAny, index: number) => {
+          doctors.map((doc: any, index: number) => {
             const colorClass = DOCTOR_COLORS[index % DOCTOR_COLORS.length];
             return (
               <div key={doc.id || index} className="flex items-center gap-3">
-                <div className={`w-9 h-9 rounded-xl ${colorClass} flex items-center justify-center text-white font-black text-sm shrink-0`}>
+                <div className={`w-9 h-9 rounded-xl ${colorClass} flex items-center justify-center text-white font-black text-sm flex-shrink-0`}>
                   {doc.profilePictureUrl ? (
                     <img src={doc.profilePictureUrl} alt={doc.name} className="w-full h-full object-cover rounded-xl" />
                   ) : (
@@ -146,7 +145,7 @@ export function DoctorPerformanceWidget({ period = 'today', customStart, customE
                         style={{ width: `${doc.utilizationRate || 0}%` }}
                       />
                     </div>
-                    <span className="text-[9px] font-bold text-muted-foreground shrink-0">
+                    <span className="text-[9px] font-bold text-muted-foreground flex-shrink-0">
                       {doc.utilizationRate || 0}% util
                     </span>
                   </div>

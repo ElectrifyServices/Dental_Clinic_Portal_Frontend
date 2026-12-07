@@ -5,6 +5,14 @@ import { formatPhoneWithCountryCode } from "./phoneUtils";
 
 export type PDFReportType = "FULL" | "CLINICAL" | "TREATMENT" | "PRESCRIPTION" | "XRAY";
 
+// A deleted/orphaned medicine resolves to no name anywhere, but its raw
+// medicine_id can still be threaded through as a fallback "medicine" string
+// by some callers. Never print that id as if it were the medicine's name.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isLikelyId(value: string): boolean {
+  return UUID_PATTERN.test(value.trim());
+}
+
 // ---------------------------------------------------------------------------
 // Brand tokens — read dynamically from login API (stored in localStorage).
 // All defaults below are the original hardcoded fallbacks so the PDF looks
@@ -100,103 +108,16 @@ const DEFAULT_SAC_CODE = "999312";
 const PAGE_WIDTH_PX = 794;
 const PAGE_HEIGHT_PX = 1123;
 
-/**
- * Backend PDF payloads arrive in several competing shapes (snake_case,
- * camelCase, and nested `responseObject.data` wrappers) and this file resolves
- * them through long `||` fallback chains. Pinning an exact interface would mean
- * rewriting those chains, so the raw payload roots stay deliberately loose.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type DynamicPayload = any;
-
-/** Patient summary passed in by the caller. Backend naming varies, so the
- *  alternate spellings are declared optional rather than cast away. */
-interface PDFPatient {
-  id: string;
-  patientName: string;
-  phone?: string;
-  doctorName?: string;
-  treatmentType?: string;
-  patient_code?: string;
-  patientCode?: string;
-  country_code?: string;
-  countryCode?: string;
-  gender?: string;
-  date_of_birth?: string;
-  dob?: string;
-  bloodGroup?: string;
-}
-
-/** One entry of the tooth-chart findings list. */
-interface ToothFinding {
-  tooth_number?: number;
-  condition?: string | number;
-  other_condition?: string;
-}
-
-/** One planned/estimated treatment row. */
-interface TreatmentRow {
-  tooth_number?: string | number;
-  tooth?: string | number;
-  procedure?: string;
-  treatment_type?: string;
-  sessions?: unknown[] | number;
-  est_cost?: string | number;
-  cost?: string | number;
-}
-
-/** One prescription row. */
-interface PrescriptionRow {
-  medicine_id?: string;
-  medicine_name?: string;
-  medicineName?: string;
-  /** Either the medicine name itself or a nested medicine object. */
-  medicine?: DynamicPayload;
-  dosage?: string;
-  timing?: string;
-  frequency?: string;
-  duration?: string | number;
-  durationUnit?: string;
-  duration_type?: string;
-  qty?: string | number;
-}
-
-/** One treatment-session (visit) row. */
-interface SessionRow {
-  visit_number?: string | number;
-  visit_date?: string;
-  session_findings?: string;
-  findings?: string;
-  work_done?: string;
-}
-
-/** One invoice line item. */
-interface InvoiceItem {
-  item_type?: string;
-  description?: string;
-  hsn_code?: string;
-  hsnCode?: string;
-  total_amount?: string | number;
-  amount?: string | number;
-  billed_amount?: string | number;
-  discount_value?: string | number;
-  item_discount?: string | number;
-}
-
-/** A family/corporate member attached to a patient or invoice. */
-interface InvoiceMember {
-  id?: string;
-  member_id?: string;
-  memberId?: string;
-  patient_id?: string;
-  relationship_type?: string;
-  relationshipType?: string;
-}
-
 interface PDFGeneratorParams {
   type: PDFReportType;
-  patient: PDFPatient;
-  consultationData: DynamicPayload;
+  patient: {
+    id: string;
+    patientName: string;
+    phone?: string;
+    doctorName?: string;
+    treatmentType?: string;
+  };
+  consultationData: any;
   toothChartState?: Record<number, string>;
 }
 
@@ -217,9 +138,9 @@ async function waitForAssets(node: HTMLElement) {
       });
     }),
   );
-  if (document.fonts?.ready) {
+  if ((document as any).fonts?.ready) {
     try {
-      await document.fonts.ready;
+      await (document as any).fonts.ready;
     } catch {
       /* no-op */
     }
@@ -478,6 +399,16 @@ function makeOffscreenContainer(): HTMLDivElement {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   `;
   return el;
+}
+
+/** Computes a whole-number age from a DOB string, if one is available. */
+function ageFromDOB(dob?: string): string | null {
+  if (!dob) return null;
+  const d = new Date(dob);
+  if (isNaN(d.getTime())) return null;
+  const diff = Date.now() - d.getTime();
+  const age = Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
+  return age >= 0 ? String(age) : null;
 }
 
 /** New premium header: large curved brand-color panel top-left (pure CSS,
@@ -1097,11 +1028,23 @@ export const downloadConsultationPDF = async ({
   // Resolve branding tokens from API (falls back to hardcoded defaults)
   const T = getBrandingTokens();
 
+  // Safely extract doctor details from API payload structure (e.g. responseObject.data or directly)
+  let doctorObj: any = {};
+  if (consultationData.responseObject?.data?.doctor) {
+    doctorObj = consultationData.responseObject.data.doctor;
+  } else if (consultationData.data?.doctor) {
+    doctorObj = consultationData.data.doctor;
+  } else if (consultationData.doctor) {
+    doctorObj = consultationData.doctor;
+  } else if (consultationData.responseObject?.doctor) {
+    doctorObj = consultationData.responseObject.doctor;
+  }
+
   const displayDoctorName = (T.DOCTOR_NAME || "Dr. Rajal Shah").toUpperCase();
   const specialization = T.DOCTOR_TITLE || "MDS PROSTHODONTIST & IMPLANTOLOGIST";
 
   // Safely extract patient details from API payload structure
-  let patientObj: DynamicPayload = {};
+  let patientObj: any = {};
   if (consultationData.responseObject?.data?.patient) {
     patientObj = consultationData.responseObject.data.patient;
   } else if (consultationData.data?.patient) {
@@ -1118,20 +1061,20 @@ export const downloadConsultationPDF = async ({
   const patientCode =
     patientObj?.patient_code ||
     patientObj?.patientCode ||
-    patient.patient_code ||
-    patient.patientCode;
+    (patient as any).patient_code ||
+    (patient as any).patientCode;
   const displayPatientId = isBlankMode
     ? ""
     : (patientCode || (patientId === "-" ? "-" : patientId.split("-")[0]));
   const rawPatientPhone = isBlankMode ? "" : (patientObj?.phone || patient.phone || "");
-  const patientCountryCode = isBlankMode ? "" : (patientObj?.country_code || patientObj?.countryCode || patient.country_code || patient.countryCode || "+91");
+  const patientCountryCode = isBlankMode ? "" : (patientObj?.country_code || patientObj?.countryCode || (patient as any).country_code || (patient as any).countryCode || "+91");
   const patientPhone = isBlankMode ? "" : (rawPatientPhone ? formatPhoneWithCountryCode(rawPatientPhone, patientCountryCode) : "-");
-  const patientGender = isBlankMode ? "" : (patientObj?.gender || patient.gender || "-");
-  const patientDobRaw =
+  const patientGender = isBlankMode ? "" : (patientObj?.gender || (patient as any).gender || "-");
+  let patientDobRaw =
     patientObj?.date_of_birth ||
     patientObj?.dob ||
-    patient.date_of_birth ||
-    patient.dob;
+    (patient as any).date_of_birth ||
+    (patient as any).dob;
   let patientDob = isBlankMode ? "" : "-";
   if (!isBlankMode && patientDobRaw) {
     try {
@@ -1145,13 +1088,13 @@ export const downloadConsultationPDF = async ({
       } else {
         patientDob = patientDobRaw;
       }
-    } catch {
+    } catch (e) {
       patientDob = patientDobRaw;
     }
   }
   const patientBloodGroup = isBlankMode ? "" : (
     patientObj?.blood_group ||
-    patient.bloodGroup ||
+    (patient as any).bloodGroup ||
     "-"
   ).replace("_", " ");
 
@@ -1227,14 +1170,12 @@ export const downloadConsultationPDF = async ({
     consultationData.data?.data?.tooth_findings ||
     [];
   if (Array.isArray(toothFindingsArray)) {
-    toothFindingsArray.forEach((finding: ToothFinding) => {
-      const toothNumber = finding.tooth_number;
-      const condition = finding.condition;
-      if (toothNumber && condition) {
-        if (condition === 'OTHER' && finding.other_condition) {
-          finalToothChart[toothNumber] = finding.other_condition;
+    toothFindingsArray.forEach((finding: any) => {
+      if (finding.tooth_number && finding.condition) {
+        if (finding.condition === 'OTHER' && finding.other_condition) {
+          finalToothChart[finding.tooth_number] = finding.other_condition;
         } else {
-          finalToothChart[toothNumber] = typeof condition === 'string' ? condition.replace('_', ' ') : String(condition);
+          finalToothChart[finding.tooth_number] = typeof finding.condition === 'string' ? finding.condition.replace('_', ' ') : finding.condition;
         }
       }
     });
@@ -1259,7 +1200,7 @@ export const downloadConsultationPDF = async ({
     consultationData.responseObject?.data?.prescriptions ||
     [];
   const filledPrescriptions = rawPrescriptions.filter(
-    (p: PrescriptionRow) =>
+    (p: any) =>
       p.medicine_id ||
       p.medicine_name ||
       p.medicineName ||
@@ -1274,7 +1215,7 @@ export const downloadConsultationPDF = async ({
   );
   const hasTreatmentData = Boolean(
     consultationData.requiresTreatment || consultationData.requires_treatment,
-  ) || treatmentsArray.some((t: TreatmentRow) =>
+  ) || treatmentsArray.some((t: any) =>
       t && (
         t.procedure ||
         t.treatment_type ||
@@ -1436,7 +1377,7 @@ export const downloadConsultationPDF = async ({
 <tbody>
             ${treatmentsArray
           .map(
-            (t: TreatmentRow, i: number) => `
+            (t: any, i: number) => `
 <tr style="border-bottom:1px solid #eef0f1; ${i % 2 === 0 ? "" : `background:#fafafa;`}" data-avoid-break="true">
 <td style="padding:0; vertical-align:middle;">${makeCellContent(`${(t.tooth_number || t.tooth) === "FM" ? "Full Mouth" : `#${t.tooth_number || t.tooth || "General"}`}`, "left", `font-size:12px; font-weight:400; color:${T.INK};`)}</td>
 <td style="padding:0; vertical-align:middle;">${makeCellContent(`${t.procedure || t.treatment_type || "-"}`, "left", `font-size:12px; font-weight:400; color:${T.INK};`)}</td>
@@ -1516,10 +1457,10 @@ ${isBlankMode
 <tbody>
           ${filledPrescriptions
           .map(
-            (p: PrescriptionRow, i: number) => `
+            (p: any, i: number) => `
 <tr style="border-bottom:1px solid #eef0f1; ${i % 2 === 0 ? "" : `background:#fafafa;`}" data-avoid-break="true">
 <td style="padding:0; vertical-align:middle;">${makeCellContent(`${i + 1}`, "left", `font-size:12px; color:#93999e;`)}</td>
-<td style="padding:0; vertical-align:middle;">${makeCellContent(`${p.medicine?.name || p.medicine?.medicine_name || p.medicine_name || p.medicineName || (typeof p.medicine === "string" ? p.medicine : "") || "N/A"}`, "left", `font-size:12px; font-weight:400; color:${T.INK};`)}</td>
+<td style="padding:0; vertical-align:middle;">${makeCellContent(`${p.medicine?.name || p.medicine?.medicine_name || p.medicine_name || p.medicineName || (typeof p.medicine === "string" && !isLikelyId(p.medicine) ? p.medicine : "") || "N/A"}`, "left", `font-size:12px; font-weight:400; color:${T.INK};`)}</td>
 <td style="padding:0; vertical-align:middle;">${makeCellContent(`${p.dosage || "N/A"} (${p.timing || "N/A"})`, "left", `font-size:12px; color:${T.INK};`)}</td>
 <td style="padding:0; vertical-align:middle;">${makeCellContent(`${p.frequency || "N/A"}`, "left", `font-size:12px; color:${T.INK};`)}</td>
 <td style="padding:0; vertical-align:middle;">${makeCellContent(`${p.duration ? `${p.duration} ${p.durationUnit || p.duration_type || "Days"}` : "N/A"}`, "left", `font-size:12px; color:${T.INK};`)}</td>
@@ -1628,7 +1569,7 @@ ${signatureContent}
   await renderContainerToPDF(pdfContainer, outputFileName);
 };
 
-export const downloadCompletedTreatmentPDF = async (treatment: DynamicPayload) => {
+export const downloadCompletedTreatmentPDF = async (treatment: any) => {
   const pdfContainer = makeOffscreenContainer();
   // Resolve branding tokens from API (falls back to hardcoded defaults)
   const T = getBrandingTokens();
@@ -1705,7 +1646,7 @@ export const downloadCompletedTreatmentPDF = async (treatment: DynamicPayload) =
     <tbody>
       ${sessions
           .map(
-            (s: SessionRow, idx: number) => `
+            (s: any, idx: number) => `
         <tr style="border-bottom:1px solid ${T.LINE}; ${idx % 2 === 0 ? "" : `background:#fafafa;`}" data-avoid-break="true">
           <td style="padding:0; vertical-align:middle;">${makeCellContent(`Visit #${s.visit_number || idx + 1}`, "left", `font-size:12px; font-weight:400; color:${T.INK};`)}</td>
           <td style="padding:0; vertical-align:middle;">${makeCellContent(`${s.visit_date ? new Date(s.visit_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-"}`, "left", `font-size:12px; color:${T.INK_MUTED};`)}</td>
@@ -1748,7 +1689,7 @@ export const downloadCompletedTreatmentPDF = async (treatment: DynamicPayload) =
     </thead>
     <tbody>
       ${prescriptions
-          .map((p: PrescriptionRow, idx: number) => `
+          .map((p: any, idx: number) => `
           <tr style="border-bottom:1px solid ${T.LINE}; ${idx % 2 === 0 ? "" : `background:#fafafa;`}" data-avoid-break="true">
             <td style="padding:0; vertical-align:middle;">${makeCellContent(`${idx + 1}`, "left", `font-size:12px; color:#93999e;`)}</td>
             <td style="padding:0; vertical-align:middle;">${makeCellContent(`${p.medicine?.name || p.medicine_name || p.medicineName || "N/A"}`, "left", `font-size:12px; font-weight:400; color:${T.INK};`)}</td>
@@ -1816,329 +1757,78 @@ export const downloadCompletedTreatmentPDF = async (treatment: DynamicPayload) =
 };
 
 // ---------------------------------------------------------------------------
-// Medical Record / EMR History PDF
-// ---------------------------------------------------------------------------
-
-export interface MedicalRecordPDFItem {
-  id?: string;
-  title?: string;
-  content?: string;
-  date?: string;
-  category?: string;
-  doctorName?: string;
-  attachments?: DynamicPayload[];
-}
-
-export interface MedicalRecordPDFParams {
-  patientName: string;
-  patient?: {
-    id?: string;
-    patientName?: string;
-    name?: string;
-    phone?: string;
-    gender?: string;
-    date_of_birth?: string;
-    dob?: string;
-    patient_code?: string;
-    patientCode?: string;
-    country_code?: string;
-    countryCode?: string;
-    blood_group?: string;
-    bloodGroup?: string;
-    doctorName?: string;
-  };
-  recordType?: string;
-  timeline: MedicalRecordPDFItem[];
-  logoUrl?: string | null;
-}
-
-export const downloadMedicalRecordPDF = async ({
-  patientName,
-  patient = {},
-  recordType,
-  timeline = [],
-  logoUrl,
-}: MedicalRecordPDFParams) => {
-  const pdfContainer = makeOffscreenContainer();
-  const T = getBrandingTokens();
-  if (logoUrl) {
-    T.LOGO_URL = logoUrl;
-  }
-
-  const displayDoctorName = (T.DOCTOR_NAME || "Dr. Rajal Shah").toUpperCase();
-  const specialization = T.DOCTOR_TITLE || "MDS Prosthodontist & Implantologist";
-
-  const resolvedPatientName = patientName || patient?.name || patient?.patientName || "Patient";
-  const patientId = patient?.id || "—";
-  const patientCode = patient?.patient_code || patient?.patientCode || patient?.code;
-  const displayPatientCode = patientCode || (patientId === "—" ? "—" : patientId.split("-")[0]);
-
-  const rawPhone =
-    patient?.phone ||
-    patient?.mobile ||
-    patient?.patientPhone ||
-    patient?.patient_phone ||
-    "";
-  const countryCode = patient?.country_code || patient?.countryCode || "+91";
-  const displayPhone =
-    rawPhone && rawPhone !== "—" && rawPhone !== "-"
-      ? formatPhoneWithCountryCode(rawPhone, countryCode)
-      : "—";
-
-  const rawGender = patient?.gender || "";
-  let displayGender = "—";
-  if (rawGender && rawGender !== "—" && rawGender !== "-") {
-    displayGender = rawGender.charAt(0).toUpperCase() + rawGender.slice(1).toLowerCase();
-  }
-
-  const rawDob = patient?.date_of_birth || patient?.dateOfBirth || patient?.dob;
-  let displayDob = "—";
-  if (rawDob && rawDob !== "—" && rawDob !== "-") {
-    try {
-      const d = new Date(rawDob);
-      if (!isNaN(d.getTime())) {
-        displayDob = d.toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-      } else {
-        displayDob = String(rawDob);
-      }
-    } catch {
-      displayDob = String(rawDob);
-    }
-  }
-
-  let dobGenderCombined = "—";
-  if (displayDob !== "—" && displayGender !== "—") {
-    dobGenderCombined = `${displayDob} / ${displayGender}`;
-  } else if (displayDob !== "—") {
-    dobGenderCombined = displayDob;
-  } else if (displayGender !== "—") {
-    dobGenderCombined = displayGender;
-  }
-
-  const now = new Date();
-  const generatedDateStr = now.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
-  const formattedRecordType = recordType
-    ? recordType.replace(/[-_]/g, " ").toUpperCase()
-    : "COMPLETE MEDICAL HISTORY";
-
-  const categories = [...new Set(timeline.map((t) => (t.category || "record").replace(/[-_]/g, " ").trim()))].filter(Boolean);
-  const categoriesCount = categories.length;
-
-  const formatDoctorName = (rawDoc?: string | null) => {
-    if (!rawDoc) return "—";
-    const trimmed = rawDoc.trim();
-    if (
-      !trimmed ||
-      trimmed === "-" ||
-      trimmed === "—" ||
-      trimmed === "N/A" ||
-      trimmed === "null" ||
-      trimmed === "undefined" ||
-      /^dr\.?\s*[-—]?$/i.test(trimmed)
-    ) {
-      return "—";
-    }
-    if (/^dr\.?\s+/i.test(trimmed)) {
-      return trimmed.replace(/^dr\.?\s+/i, "Dr. ");
-    }
-    return `Dr. ${trimmed}`;
-  };
-
-  const getHeader = () =>
-    getLetterhead(
-      `
-<div style="font-size: 12px; font-weight: 500; color: ${T.INK}; text-transform: uppercase; letter-spacing: 0.5px;">${resolvedPatientName}</div>
-<div style="font-size: 11px; font-weight: 400; color: ${T.INK_MUTED}; margin-top: 4px;">Patient Code: ${displayPatientCode}</div>
-<div style="font-size: 11px; font-weight: 400; color: ${T.INK_MUTED}; margin-top: 2px;">Phone: ${displayPhone}</div>
-${dobGenderCombined !== "—" ? `<div style="font-size: 11px; font-weight: 400; color: ${T.INK_MUTED}; margin-top: 2px;">DOB / Gender: ${dobGenderCombined}</div>` : ""}
-      `,
-      T,
-    );
-
-  const getPatientSummary = () => `
-<div style="padding: 10px 40px 14px 40px; background:${T.PANEL}; border-bottom: 1px solid ${T.LINE}; display:flex; justify-content:space-between; align-items:center;">
-  <div style="font-size:12px; font-weight:700; color:${T.BRAND}; text-transform:uppercase; letter-spacing:1px; font-family:'Inter', sans-serif;">
-    COMPLETE ELECTRONIC MEDICAL RECORD (EMR)
-  </div>
-  <div style="text-align:right; font-size:11px; color:${T.INK_MUTED}; font-weight:500;">
-    <span>Generated: ${generatedDateStr}</span>
-  </div>
-</div>
-<div style="padding: 0 40px;">
-  ${detailsGrid(
-    [
-      ["Patient Name", resolvedPatientName, "Patient Code", displayPatientCode],
-      ["Contact Phone", displayPhone, "DOB / Gender", dobGenderCombined],
-      ["Total Records", `${timeline.length} Entry(s)`, "Report Scope", formattedRecordType],
-    ],
-    T,
-  )}
-</div>
-  `;
-
-  const rowsHtml =
-    timeline.length > 0
-      ? timeline
-          .map((item, idx) => {
-            let itemDate = "—";
-            let itemTime = "";
-            if (item.date) {
-              try {
-                const d = new Date(item.date);
-                if (!isNaN(d.getTime())) {
-                  itemDate = d.toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  });
-                  itemTime = d.toLocaleTimeString("en-IN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
-                }
-              } catch {
-                itemDate = item.date;
-              }
-            }
-
-            const rawCat = (item.category || "record").replace(/[-_]/g, " ").trim();
-            const categoryLabel = rawCat.replace(/\b\w/g, (c) => c.toUpperCase());
-            const rawTitle = (item.title || "").trim();
-
-            const normTitle = rawTitle.toLowerCase().replace(/[-_\s]+/g, "");
-            const normCat = rawCat.toLowerCase().replace(/[-_\s]+/g, "");
-            const isRedundantTitle =
-              !rawTitle ||
-              rawTitle === "—" ||
-              rawTitle === "-" ||
-              normTitle === normCat ||
-              normTitle === "recordentry" ||
-              normTitle === "appointmentvisit";
-
-            let cleanTitle = rawTitle;
-            if (!isRedundantTitle) {
-              cleanTitle = cleanTitle
-                .replace(new RegExp(`^${categoryLabel}\\s*[-–:]?\\s*`, "i"), "")
-                .replace(new RegExp(`^${rawCat.split(" ")[0]}\\s*[-–:]?\\s*`, "i"), "")
-                .trim();
-              if (!cleanTitle) cleanTitle = rawTitle;
-            }
-
-            const doctorName = formatDoctorName(item.doctorName);
-
-            const rawContent = (item.content || "").trim();
-            const hasContent =
-              rawContent &&
-              rawContent !== "—" &&
-              rawContent !== "-" &&
-              rawContent !== "N/A" &&
-              rawContent !== "null";
-            const contentText = hasContent
-              ? rawContent
-              : '<span style="color:#94a3b8; font-style:italic; font-size:10.5px;">No clinical notes recorded</span>';
-
-            const attachmentsCount = Array.isArray(item.attachments) ? item.attachments.length : 0;
-
-            return `
-<tr style="border-bottom:1px solid #eef0f1; ${idx % 2 === 0 ? "background:#ffffff;" : `background:${T.PANEL};`}" data-avoid-break="true">
-  <td style="padding:10px 12px; vertical-align:top; width:16%;">
-    <div style="font-size:11px; font-weight:700; color:${T.INK}; white-space:nowrap;">${itemDate}</div>
-    ${itemTime ? `<div style="font-size:10px; color:${T.INK_MUTED}; margin-top:2px; font-weight:500;">${itemTime}</div>` : ""}
-  </td>
-  <td style="padding:10px 12px; vertical-align:top; width:26%;">
-    <span style="display:inline-flex; align-items:center; justify-content:center; font-size:8.5px; font-weight:700; line-height:1; color:${T.BRAND}; text-transform:uppercase; letter-spacing:0.4px; background:${T.PANEL}; border:1px solid ${T.LINE}; border-radius:4px; padding:3.5px 7px; margin-bottom:${isRedundantTitle ? "0" : "4px"}; vertical-align:middle; box-sizing:border-box;">
-      ${categoryLabel}
-    </span>
-    ${!isRedundantTitle ? `<div style="font-size:11px; font-weight:600; color:${T.INK}; line-height:1.35;">${cleanTitle}</div>` : ""}
-  </td>
-  <td style="padding:10px 12px; vertical-align:top; width:20%;">
-    <div style="font-size:11px; font-weight:500; color:${T.INK_MUTED};">${doctorName}</div>
-  </td>
-  <td style="padding:10px 12px; vertical-align:top; width:38%;">
-    <div style="font-size:11px; line-height:1.55; color:${T.INK}; word-break:break-word; white-space:pre-wrap;">${contentText}</div>
-    ${
-      attachmentsCount > 0
-        ? `<div style="margin-top:4px; font-size:10px; font-weight:600; color:${T.BRAND};">📎 ${attachmentsCount} Attachment(s)</div>`
-        : ""
-    }
-  </td>
-</tr>
-            `;
-          })
-          .join("")
-      : `
-<tr>
-  <td colspan="4" style="padding:24px; text-align:center; color:#94a3b8; font-style:italic;">
-    No medical history records found for this patient.
-  </td>
-</tr>
-      `;
-
-  const getTimelineSection = () => `
-<div style="padding: 16px 40px 12px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px solid ${T.LINE}; padding-bottom:6px;">
-    <div style="font-size:11px; font-weight:700; color:${T.BRAND}; text-transform:uppercase; letter-spacing:0.8px;">
-      Medical History Timeline (${timeline.length} Record${timeline.length !== 1 ? "s" : ""})
-    </div>
-    <div style="font-size:10px; font-weight:600; color:${T.INK_MUTED};">
-      ${categoriesCount} Categories
-    </div>
-  </div>
-  <table style="width:100%; border-collapse:collapse; overflow:hidden; border-radius:8px; border:1px solid ${T.LINE};">
-    <thead>
-      <tr style="background:${T.PANEL}; border-bottom:2px solid ${T.LINE};">
-        <th style="padding:8px 12px; text-align:left; font-size:10px; font-weight:700; color:${T.INK}; text-transform:uppercase; letter-spacing:0.4px; width:16%;">Date</th>
-        <th style="padding:8px 12px; text-align:left; font-size:10px; font-weight:700; color:${T.INK}; text-transform:uppercase; letter-spacing:0.4px; width:26%;">Category &amp; Title</th>
-        <th style="padding:8px 12px; text-align:left; font-size:10px; font-weight:700; color:${T.INK}; text-transform:uppercase; letter-spacing:0.4px; width:20%;">Attending Doctor</th>
-        <th style="padding:8px 12px; text-align:left; font-size:10px; font-weight:700; color:${T.INK}; text-transform:uppercase; letter-spacing:0.4px; width:38%;">Clinical Notes / Details</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rowsHtml}
-    </tbody>
-  </table>
-</div>
-  `;
-
-  const getFooter = () =>
-    getBrandFooter(
-      `
-<div style="text-align:center;">
-  <div style="width:200px; border-bottom:1px solid ${T.LINE}; margin-bottom:8px;"></div>
-  <div style="font-size:12px; font-weight:600; color:${T.INK};">${displayDoctorName}</div>
-  <div style="font-size:11px; color:${T.INK_MUTED}; font-weight:400;">${specialization}</div>
-  <div style="font-size:10px; color:#93999e; margin-top:2px;">Authorized Signatory / Clinic Seal</div>
-</div>
-      `,
-      false,
-      T,
-    );
-
-  let htmlContent = `<div style="width:794px; background:#fff; margin:0; padding:0; font-family: 'Inter', sans-serif; color:${T.INK}; display:flex; flex-direction:column; min-height:auto; box-sizing:border-box;"><div data-header="true"><div style="height:20px; background:${T.BRAND}; width:100%;"></div>${getHeader()}</div>`;
-  htmlContent += getPatientSummary() + getTimelineSection() + getFooter() + "</div>";
-
-  pdfContainer.innerHTML = htmlContent;
-
-  const safePatient = resolvedPatientName.replace(/[^a-z0-9]/gi, "_").toLowerCase();
-  const outputFileName = `Medical_Record_${safePatient}_${now.toISOString().split("T")[0]}.pdf`;
-
-  await renderContainerToPDF(pdfContainer, outputFileName);
-};
-
-// ---------------------------------------------------------------------------
 // Invoice / consolidated statement
 // ---------------------------------------------------------------------------
 
-export const generateInvoicePDF = async (invoice: DynamicPayload, patient: DynamicPayload) => {
+const INK_BORDER = "#2d2d2d";
+const CELL_LINE = "#c8ccd0";
+const PANEL_BG = "#f2f2f2";
+
+function numberToWords(n: number): string {
+  const ONES = [
+    "",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
+  ];
+  const TENS = [
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
+  ];
+  if (n === 0) return "Zero";
+  if (n < 20) return ONES[n];
+  if (n < 100)
+    return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
+  if (n < 1000)
+    return (
+      ONES[Math.floor(n / 100)] +
+      " Hundred" +
+      (n % 100 ? " " + numberToWords(n % 100) : "")
+    );
+  if (n < 100000)
+    return (
+      numberToWords(Math.floor(n / 1000)) +
+      " Thousand" +
+      (n % 1000 ? " " + numberToWords(n % 1000) : "")
+    );
+  if (n < 10000000)
+    return (
+      numberToWords(Math.floor(n / 100000)) +
+      " Lakh" +
+      (n % 100000 ? " " + numberToWords(n % 100000) : "")
+    );
+  return (
+    numberToWords(Math.floor(n / 10000000)) +
+    " Crore" +
+    (n % 10000000 ? " " + numberToWords(n % 10000000) : "")
+  );
+}
+
+export const generateInvoicePDF = async (invoice: any, patient: any) => {
   // The history API returns one invoice inside responseObject.data.invoices.
   invoice = invoice?.responseObject?.data?.invoices?.[0] || invoice;
   const pdfContainer = makeOffscreenContainer();
@@ -2150,7 +1840,7 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
 
   const targetMemberId = invoice.member_id || invoice.memberId || invoice.member?.id;
   const matchedMember = (Array.isArray(patient?.members) && targetMemberId)
-    ? patient.members.find((m: InvoiceMember) => m.id === targetMemberId || m.member_id === targetMemberId || m.patient_id === targetMemberId)
+    ? patient.members.find((m: any) => m.id === targetMemberId || m.member_id === targetMemberId || m.patient_id === targetMemberId)
     : null;
 
   const findPatientName = () => {
@@ -2175,6 +1865,7 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
     patient?.patientCode;
   const displayPatientId = String(patientCode || patientIdValue || "").trim() || "N/A";
 
+  const invoiceNumber = invoice.invoice_number || invoice.id || "—";
   const invoiceDateValue = invoice.date || invoice.invoice_date;
   const invoiceDate = invoiceDateValue
     ? new Date(invoiceDateValue).toLocaleDateString("en-IN", {
@@ -2188,10 +1879,48 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
       year: "numeric",
     });
 
+  const rawPayments = invoice.invoice_payments || [];
+  const calculatedPaidAmount = rawPayments.reduce(
+    (sum: number, p: any) => sum + (Number(p.amount) || 0),
+    0,
+  );
+  const paidAmount =
+    invoice.paidAmount !== undefined
+      ? Number(invoice.paidAmount)
+      : calculatedPaidAmount;
   const discountAmount = Number(invoice.discountAmount || 0);
   const discountPct = Number(invoice.discount || 0);
+  const taxAmount = Number(invoice.taxAmount || 0);
+  const taxPct = Number(invoice.tax || 0);
   const grandTotal = Number(invoice.grand_total || 0);
 
+  const isMemberCheck =
+    invoice.isMemberInvoice ||
+    !!(
+      invoice.member_id ||
+      invoice.memberId ||
+      patient?.memberId ||
+      patient?.member_id
+    );
+
+  const gender =
+    matchedMember?.gender ||
+    patient?.gender ||
+    invoice.member?.gender ||
+    invoice.patient?.gender ||
+    "—";
+
+  const dobValue =
+    matchedMember?.dob ||
+    matchedMember?.date_of_birth ||
+    matchedMember?.dateOfBirth ||
+    patient?.dob ||
+    patient?.dateOfBirth ||
+    invoice.member?.dob ||
+    invoice.patient?.dob;
+
+  const age = patient?.age || ageFromDOB(dobValue) || "—";
+  const ageGender = age !== "—" || gender !== "—" ? `${age} / ${gender}` : "—";
 
   const phone =
     invoice.phone ||
@@ -2200,7 +1929,28 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
     invoice.patient?.phone ||
     "—";
 
+  const displayDoctorName = (T.DOCTOR_NAME || "Dr. Rajal Shah").toUpperCase();
+
   const statementDateFormatted = invoiceDate;
+
+  let dueDateFormatted = "";
+  if (invoice.dueDate) {
+    dueDateFormatted = new Date(invoice.dueDate).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  } else {
+    const baseDate = invoice.date ? new Date(invoice.date) : new Date();
+    const fallbackDueDate = new Date(
+      baseDate.getTime() + 6 * 24 * 60 * 60 * 1000,
+    );
+    dueDateFormatted = fallbackDueDate.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  }
 
   const formatCurrency = (val: number) => {
     if (val % 1 === 0) {
@@ -2222,7 +1972,7 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
     </div>
   `, T);
 
-  const items: InvoiceItem[] = invoice.items || [];
+  const items: any[] = invoice.items || [];
 
   // Extract values for the right column from the single invoice response.
   const firstInvoiceNumber = invoice.invoice_number || "—";
@@ -2238,12 +1988,12 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
 
     if (Array.isArray(patient?.members) && patient.members.length > 0) {
       if (targetMemberId) {
-        const found = patient.members.find((m: InvoiceMember) => m.id === targetMemberId || m.member_id === targetMemberId || m.patient_id === targetMemberId);
+        const found = patient.members.find((m: any) => m.id === targetMemberId || m.member_id === targetMemberId || m.patient_id === targetMemberId);
         if (found?.member_id) return found.member_id;
         if (found?.memberId) return found.memberId;
       }
       
-      const selfMember = patient.members.find((m: InvoiceMember) => m?.relationship_type === "SELF" || m?.relationshipType === "SELF");
+      const selfMember = patient.members.find((m: any) => m?.relationship_type === "SELF" || m?.relationshipType === "SELF");
       if (selfMember?.member_id) return selfMember.member_id;
       if (selfMember?.memberId) return selfMember.memberId;
       if (selfMember?.id) return selfMember.id;
@@ -2272,19 +2022,26 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
 
   const memberId = String(findMemberId()).trim() || "N/A";
 
+  const rows: Array<[string, string, string, string]> = [
+    ["Name", patientName, "Date", firstItemDate],
+    ["Patient ID", displayPatientId, "Invoice No.", firstInvoiceNumber],
+    ["Member ID", memberId, "Phone", phone],
+  ];
+
   const hasDiscount =
     discountAmount > 0 ||
-    discountPct > 0 ||
     items.some(
-      (it: InvoiceItem) => Number(it.discount_value || it.item_discount || 0) > 0,
+      (it: any) => Number(it.discount_value || it.item_discount || 0) > 0,
     );
 
   const itemsHtml = items
-    .map((item: InvoiceItem, i: number) => {
-      const itemType = item.item_type || "Service";
-      const formattedType =
-        itemType.charAt(0).toUpperCase() +
-        itemType.slice(1).replace("_", " ").toLowerCase();
+    .map((item: any, i: number) => {
+      const itemType = item.item_type || "";
+      const isCustomType = !itemType || itemType.toUpperCase() === "CUSTOM";
+      const formattedType = isCustomType
+        ? ""
+        : itemType.charAt(0).toUpperCase() +
+          itemType.slice(1).replace("_", " ").toLowerCase();
 
       const qty = Number(item.quantity ?? 1);
       const billedVal = Number(item.billed_amount || item.amount || 0);
@@ -2296,6 +2053,11 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
           item.description.toLowerCase() !== itemType.toLowerCase()
           ? `<div style="font-size:12px; margin-top:2px;">${item.description}</div>`
           : "";
+      const typeHtml = formattedType
+        ? `<div>${formattedType}</div>`
+        : displayDescription
+          ? ""
+          : "<div>Service</div>";
 
       const hsnCode = item.hsn_code || item.hsnCode || DEFAULT_SAC_CODE;
       const discountPct = Number(item.discount_value || item.item_discount || 0);
@@ -2308,8 +2070,7 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
           <td style="padding:0; vertical-align:middle; width:12%;">${makeCellContent(`${hsnCode}`, "center", `font-size:12px; font-weight:400;`)}</td>
           <td style="padding:0; vertical-align:middle; width:35%;">
             <div style="padding:12px 10px; font-size:12px; font-weight:400; text-align:left; line-height:1.2;">
-              <div>${formattedType}</div>
-              ${displayDescription}
+              ${typeHtml}${displayDescription}
             </div>
           </td>
           <td style="padding:0; vertical-align:middle; width:10%;">${makeCellContent(`${qty}`, "center", `font-size:12px; font-weight:400;`)}</td>
@@ -2326,8 +2087,7 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
         <td style="padding:0; vertical-align:middle; width:12%;">${makeCellContent(`${hsnCode}`, "center", `font-size:12px; font-weight:400;`)}</td>
         <td style="padding:0; vertical-align:middle; width:40%;">
           <div style="padding:12px 10px; font-size:12px; font-weight:400; text-align:left; line-height:1.2;">
-            <div>${formattedType}</div>
-            ${displayDescription}
+            ${typeHtml}${displayDescription}
           </div>
         </td>
         <td style="padding:0; vertical-align:middle; width:12%;">${makeCellContent(`${qty}`, "center", `font-size:12px; font-weight:400;`)}</td>
@@ -2340,8 +2100,10 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
 
   const signatureBlock = `
     <div style="text-align:right; font-family:'Inter',sans-serif; margin-right:12px;">
-      <div style="font-size:12px; font-weight:400; margin-bottom:20px">for Opal Smiles Dental Studio</div>
-      <div style="font-size:10px; margin-top:10px;">Authorized Signatory</div>
+      <img src="/image-removebg-preview.png" style="height:70px; width:auto; display:inline-block; margin-bottom:4px;" crossorigin="anonymous" />
+      <!-- Stamp image already prints "for Opal Smiles Dental Studio / Proprietor", so the duplicate text labels below are commented out -->
+      <!-- <div style="font-size:12px; font-weight:400; margin-bottom:20px">for Opal Smiles Dental Studio</div> -->
+      <!-- <div style="font-size:10px; margin-top:10px;">Authorized Signatory</div> -->
     </div>
   `;
 
@@ -2422,7 +2184,7 @@ export const generateInvoicePDF = async (invoice: DynamicPayload, patient: Dynam
               <tbody>
                 <tr>
                   <td style="padding:5px 0; font-size:12px; font-weight:400; vertical-align:middle;">Total Amount</td>
-                  <td style="padding:5px 0; text-align:right; font-size:12px; font-weight:400; padding-right:10px; vertical-align:middle;">${formatCurrency(items.reduce((s: number, it: InvoiceItem) => s + Number(it.total_amount || it.amount || 0), 0))}</td>
+                  <td style="padding:5px 0; text-align:right; font-size:12px; font-weight:400; padding-right:10px; vertical-align:middle;">${formatCurrency(items.reduce((s: number, it: any) => s + Number(it.total_amount || it.amount || 0), 0))}</td>
                 </tr>
                 ${discountAmount > 0
       ? `

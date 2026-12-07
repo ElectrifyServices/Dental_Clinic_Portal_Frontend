@@ -1,4 +1,3 @@
-import type { ApiRecord } from "../../types/api";
 import { useApiMutation } from "../useApiMutation";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -17,6 +16,7 @@ export interface CreateInvoiceItemVariables {
 export interface CreateInvoiceVariables {
   patient_id?: string;
   member_id?: string;
+  invoice_date?: string;
   due_date: string;
   payment_method: string;
   complimentary_reason?: string;
@@ -29,7 +29,7 @@ export interface CreateInvoiceVariables {
 export function useCreateInvoiceMutation() {
   const queryClient = useQueryClient();
 
-  return useApiMutation<ApiRecord, CreateInvoiceVariables>({
+  return useApiMutation<any, CreateInvoiceVariables>({
     endpoint: "/invoice",
     method: "post",
     options: {

@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import { useApiMutation } from "../useApiMutation";
 import { AuthStorage } from "../../auth/authStorage";
 
@@ -8,7 +7,7 @@ export interface SendConsultationVariables {
 }
 
 export function useSendConsultationMutation() {
-  return useApiMutation<ApiAny, SendConsultationVariables>({
+  return useApiMutation<any, SendConsultationVariables>({
     getEndpoint: (variables) => {
       if (variables.type === "CLINICAL") {
         return `/consultations/${variables.id}/Observations`;

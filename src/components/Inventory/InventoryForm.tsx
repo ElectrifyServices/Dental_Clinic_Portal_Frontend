@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import React, { useEffect } from "react";
 import { Save, Package, AlertTriangle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -32,13 +31,12 @@ import { useInventoryCategoriesQuery } from "../../hooks/inventory/useInventoryC
 import { useCreateInventoryCategoryMutation } from "../../hooks/inventory/useCreateInventoryCategoryMutation";
 import { useDeleteInventoryCategoryMutation } from "../../hooks/inventory/useDeleteInventoryCategoryMutation";
 import { SearchableSelect } from "../ui/SearchableSelect";
-import { DatePicker } from "../ui/DatePicker";
 import { useState } from "react";
 
 interface InventoryFormProps {
   onClose: () => void;
-  onSave: (item: ApiAny) => void;
-  item?: ApiAny;
+  onSave: (item: any) => void;
+  item?: any;
   isLoading?: boolean;
 }
 
@@ -71,7 +69,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteName, setDeleteName] = useState<string | null>(null);
 
-  let dynamicCategories: ApiAny[] = [];
+  let dynamicCategories: any[] = [];
   if (Array.isArray(categoriesData)) dynamicCategories = categoriesData;
   else if (Array.isArray(categoriesData?.data)) dynamicCategories = categoriesData.data;
   else if (Array.isArray(categoriesData?.items)) dynamicCategories = categoriesData.items;
@@ -79,14 +77,14 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
   else if (Array.isArray(categoriesData?.responseObject?.data)) dynamicCategories = categoriesData.responseObject.data;
   else if (categoriesData?.responseObject && Array.isArray(categoriesData?.responseObject?.categories)) dynamicCategories = categoriesData.responseObject.categories;
 
-  const categoryOptions = dynamicCategories.map((c: ApiAny) => ({
+  const categoryOptions = dynamicCategories.map((c: any) => ({
     label: c?.name || c?.value || c?.label || "Unknown",
     value: c?.id || c?._id || c?.categoryId || c?.category_id || "Unknown",
     id: c?.id || c?._id || c?.categoryId || c?.category_id || Math.random().toString()
-  })).filter((c: ApiAny) => c.value !== "Unknown");
+  })).filter((c: any) => c.value !== "Unknown");
 
   const form = useForm<InventoryFormData>({
-    resolver: zodResolver(inventorySchema) as ApiAny,
+    resolver: zodResolver(inventorySchema) as any,
     defaultValues: {
       name: item?.name ?? "",
       category: item?.category ?? "",
@@ -130,7 +128,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
     let categoryId = data.category;
     if (categoryId) {
       const matchedOpt = categoryOptions.find(
-        (opt: ApiAny) =>
+        (opt: any) =>
           opt.value === categoryId ||
           opt.label.toLowerCase() === categoryId.toLowerCase() ||
           opt.value.toLowerCase() === categoryId.toLowerCase()
@@ -149,7 +147,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
     });
   };
 
-  const _selectCls =
+  const selectCls =
     "form-input w-full h-9 rounded-lg border border-input bg-background px-3 py-1 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-primary transition-all";
 
   return (
@@ -177,7 +175,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
           {/* ── Basic Info ─────────────────────────────────────────── */}
           <Card>
             <CardContent className="pt-6">
-              <p className="text-[11px] font-semibold tracking-widest uppercase text-muted-foreground mb-3 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border">Basic Information</p>
+              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-muted-foreground mb-3 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border">Basic Information</p>
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -241,7 +239,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
                           isCreating={createCategoryMutation.isPending}
                           createLabel="Add new category"
                           onDeleteOption={(val) => {
-                            const cat = categoryOptions.find((c: ApiAny) => c.value === val);
+                            const cat = categoryOptions.find((c: any) => c.value === val);
                             if (cat) {
                               setDeleteId(cat.value);
                               setDeleteName(cat.label);
@@ -274,7 +272,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
           {/* ── Stock Info ──────────────────────────────────────────── */}
           <Card>
             <CardContent className="pt-6">
-              <p className="text-[11px] font-semibold tracking-widest uppercase text-muted-foreground mb-3 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border">Stock Information</p>
+              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-muted-foreground mb-3 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border">Stock Information</p>
               <div className="grid grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
@@ -388,7 +386,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
                     <FormItem>
                       <FormLabel>Expiry Date</FormLabel>
                       <FormControl>
-                        <DatePicker value={field.value} onChange={field.onChange} />
+                        <Input {...field} type="date" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -400,7 +398,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
               {Number(currentStock) <= Number(minStock) &&
                 Number(currentStock) > 0 && (
                   <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex items-center gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+                    <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
                     <p className="text-xs font-bold text-amber-800 uppercase tracking-tight">
                       Warning: Item will reach critical level soon
                     </p>
@@ -412,7 +410,7 @@ export function InventoryForm({ onClose, onSave, item, isLoading }: InventoryFor
           {/* ── Purchase Info ───────────────────────────────────────── */}
           <Card>
             <CardContent className="pt-6">
-              <p className="text-[11px] font-semibold tracking-widest uppercase text-muted-foreground mb-3 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border">Purchase Information</p>
+              <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-muted-foreground mb-3 flex items-center gap-2 after:content-[''] after:flex-1 after:h-px after:bg-border">Purchase Information</p>
               <div className="grid grid-cols-3 gap-4">
                 <FormField
                   control={form.control}

@@ -1,8 +1,8 @@
-import type { ApiAny } from "../../types/api";
+import React, { useState } from "react";
 import { Plus, Eye, Edit, Trash2, Shield, CheckCircle, Clock, MoreVertical } from "lucide-react";
 
 interface ConsentFormListProps {
-  forms: ApiAny[];
+  forms: any[];
   search: string;
   onSearchChange: (val: string) => void;
   onAddForm: () => void;
@@ -67,7 +67,7 @@ export function ConsentFormList({
     {
       key: "patient",
       header: "Patient",
-      render: (form: ApiAny) => (
+      render: (form: any) => (
         <>
           <div className="font-bold text-foreground text-sm">
             {form.patientName}
@@ -88,7 +88,7 @@ export function ConsentFormList({
     {
       key: "consentType",
       header: "Consent Type",
-      render: (form: ApiAny) => {
+      render: (form: any) => {
         const treatments = form.treatmentType?.split(", ").filter(Boolean) || [];
         return (
           <div className="flex flex-wrap gap-1.5 max-w-[280px]">
@@ -108,7 +108,7 @@ export function ConsentFormList({
     {
       key: "doctor",
       header: "Doctor",
-      render: (form: ApiAny) => (
+      render: (form: any) => (
         <div className="font-semibold text-muted-foreground text-sm">
           {form.doctorName}
         </div>
@@ -118,7 +118,7 @@ export function ConsentFormList({
     {
       key: "created",
       header: "Created",
-      render: (form: ApiAny) => (
+      render: (form: any) => (
         <div className="text-sm font-medium text-muted-foreground">
           {form.createdDate
             ? new Date(form.createdDate).toLocaleDateString("en-IN", {
@@ -134,7 +134,7 @@ export function ConsentFormList({
     {
       key: "signed",
       header: "Signed",
-      render: (form: ApiAny) => {
+      render: (form: any) => {
         const statusUpper = form.status?.toUpperCase() || "";
         const isSigned = statusUpper === "SIGNED" || statusUpper === "COMPLETED";
         return (
@@ -156,7 +156,7 @@ export function ConsentFormList({
     {
       key: "status",
       header: "Status",
-      render: (form: ApiAny) => {
+      render: (form: any) => {
         const statusUpper = form.status?.toUpperCase() || "";
         const isSigned = statusUpper === "SIGNED" || statusUpper === "COMPLETED";
         const isDraft = statusUpper === "DRAFT";
@@ -180,7 +180,7 @@ export function ConsentFormList({
       key: "actions",
       header: "Actions",
       align: "right" as const,
-      render: (form: ApiAny) => (
+      render: (form: any) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-8 w-8 p-0 inline-flex items-center justify-center rounded-lg hover:bg-muted transition-colors outline-none">
@@ -205,20 +205,18 @@ export function ConsentFormList({
   ];
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
-      <div className="shrink-0">
-        <PageHeader
-          title="Consent Forms"
-          subtitle={`${forms.length} authorized consent documents on record`}
-          action={
-            <Button onClick={onAddForm} className="gap-2">
-              <Plus className="w-4 h-4" /> New Consent Form
-            </Button>
-          }
-        />
-      </div>
+    <div className="space-y-3">
+      <PageHeader
+        title="Consent Forms"
+        subtitle={`${forms.length} authorized consent documents on record`}
+        action={
+          <Button onClick={onAddForm} className="gap-2">
+            <Plus className="w-4 h-4" /> New Consent Form
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col md:flex-row gap-4 shrink-0">
+      <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1">
           <SearchInput
             placeholder="Search by patient or treatment type…"
@@ -299,56 +297,53 @@ export function ConsentFormList({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col overflow-y-auto">
-        {isLoading && forms.length === 0 ? (
-          <div className="py-20 bg-card rounded-[2.5rem] border border-border flex flex-col items-center justify-center text-center">
-            <Loading type="spinner" text="Fetching consent documents..." />
-          </div>
-        ) : forms.length === 0 ? (
-          <div className="py-20 bg-card rounded-[2.5rem] border-2 border-dashed border-border flex flex-col items-center justify-center text-center">
-            <Shield className="w-16 h-16 text-muted-foreground/10 mb-6" />
-            <h3 className="text-sm font-black text-foreground uppercase tracking-[0.2em]">
-              No consent forms found
-            </h3>
-            <p className="text-xs text-muted-foreground mt-2 font-medium">
-              Authorized forms will appear here once created.
-            </p>
-          </div>
-        ) : (
-          <div className="relative flex-1 min-h-0 flex flex-col">
-            {isLoading && (
-              <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-3xl">
-                <Loading type="spinner" text="Updating list..." />
-              </div>
-            )}
-            <ContentCard
-              bodyClassName="flex-1 p-0 overflow-auto"
-              className="rounded-3xl border-border/50 flex-1 min-h-0"
-            >
-              <DataTable
-                className="flex-1 min-h-0"
-                columns={columns}
-                data={forms}
-                rowKey={(row) => row.id}
-                footer={
-                  totalItems > 0 ? (
-                    <div className="py-4 px-6 border-t border-border/50 bg-muted/20">
-                      <Pagination
-                        page={page}
-                        totalPages={totalPages}
-                        totalItems={totalItems}
-                        perPage={limit}
-                        onPageChange={onPageChange}
-                        onPerPageChange={onPerPageChange}
-                      />
-                    </div>
-                  ) : undefined
-                }
-              />
-            </ContentCard>
-          </div>
-        )}
-      </div>
+      {isLoading && forms.length === 0 ? (
+        <div className="py-20 bg-card rounded-[2.5rem] border border-border flex flex-col items-center justify-center text-center">
+          <Loading type="spinner" text="Fetching consent documents..." />
+        </div>
+      ) : forms.length === 0 ? (
+        <div className="py-20 bg-card rounded-[2.5rem] border-2 border-dashed border-border flex flex-col items-center justify-center text-center">
+          <Shield className="w-16 h-16 text-muted-foreground/10 mb-6" />
+          <h3 className="text-sm font-black text-foreground uppercase tracking-[0.2em]">
+            No consent forms found
+          </h3>
+          <p className="text-xs text-muted-foreground mt-2 font-medium">
+            Authorized forms will appear here once created.
+          </p>
+        </div>
+      ) : (
+        <div className="relative">
+          {isLoading && (
+            <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-3xl">
+              <Loading type="spinner" text="Updating list..." />
+            </div>
+          )}
+          <ContentCard
+            bodyClassName="p-0 overflow-hidden"
+            className="rounded-3xl border-border/50"
+          >
+            <DataTable
+              columns={columns}
+              data={forms}
+              rowKey={(row) => row.id}
+              footer={
+                totalItems > 0 ? (
+                  <div className="py-4 px-6 border-t border-border/50 bg-muted/20">
+                    <Pagination
+                      page={page}
+                      totalPages={totalPages}
+                      totalItems={totalItems}
+                      perPage={limit}
+                      onPageChange={onPageChange}
+                      onPerPageChange={onPerPageChange}
+                    />
+                  </div>
+                ) : undefined
+              }
+            />
+          </ContentCard>
+        </div>
+      )}
     </div>
   );
 }

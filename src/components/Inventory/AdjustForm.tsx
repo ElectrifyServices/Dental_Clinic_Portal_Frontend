@@ -1,4 +1,3 @@
-import type { ApiAny } from "../../types/api";
 import { Package, SlidersHorizontal } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,14 +18,14 @@ import {
 } from "@/lib/schemas/inventory.schema";
 
 interface AdjustFormProps {
-  item: ApiAny;
+  item: any;
   onClose: () => void;
-  onSave: (data: ApiAny) => void;
+  onSave: (data: any) => void;
 }
 
 export function AdjustForm({ item, onClose, onSave }: AdjustFormProps) {
   const form = useForm<AdjustFormData>({
-    resolver: zodResolver(adjustSchema) as ApiAny,
+    resolver: zodResolver(adjustSchema) as any,
     defaultValues: {
       quantity: 0,
       reference_id: "",
