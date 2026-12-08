@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Input } from "@/components/ui/Input";
 import React from 'react';
 import { FileText, Upload, Shield, CheckCircle2, Trash2, Eye } from 'lucide-react';
@@ -35,6 +36,7 @@ const DOC_REQUIREMENTS: Record<string, string[]> = {
   ]
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const REQUIRED_DOCS: Record<string, string[]> = {
   doctor: [],
   receptionist: [],

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CreateTreatmentPlanVariables, TreatmentPlanResponse } from "../hooks/treatment/useCreateTreatmentPlanMutation";
 import { UpdateTreatmentPlanVariables } from "../hooks/treatment/useUpdateTreatmentPlanMutation";
 
@@ -245,6 +246,7 @@ function normalizeNextAppointment(plan: any) {
   ) as string;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function extractToothNumber(toothValue?: string) {
   if (!toothValue) return undefined;
 

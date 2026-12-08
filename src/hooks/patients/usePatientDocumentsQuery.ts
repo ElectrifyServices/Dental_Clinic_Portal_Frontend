@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 
 export function usePatientDocumentsQuery(patientId: string) {

@@ -15,6 +15,7 @@ export function useResetPasswordMutation() {
     getEndpoint: (variables) => `/auth/reset-password?token=${encodeURIComponent(variables.token)}`,
     method: "patch",
     transformRequest: (variables) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { token, ...body } = variables;
       return body;
     },

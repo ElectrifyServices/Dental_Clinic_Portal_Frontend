@@ -9,6 +9,7 @@ export interface UpdateConsentFormVariables {
 export function useUpdateConsentFormMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, UpdateConsentFormVariables>({
     getEndpoint: (variables) => `/consent/${variables.id}`,
     method: "put",

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLabWorksQuery } from './labWork/useLabWorksQuery';
@@ -211,7 +212,7 @@ export function useLabWorkData(
     }
 
     // Flat map entries if backend returned grouped data structure
-    let flatEntries: any[] = [];
+    const flatEntries: any[] = [];
     rawList.forEach((item: any) => {
       if (item && Array.isArray(item.entries)) {
         flatEntries.push(...item.entries);

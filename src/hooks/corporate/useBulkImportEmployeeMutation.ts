@@ -23,7 +23,7 @@ export interface BulkImportEmployeeVariables {
 export interface BulkImportEmployeeResponse {
   message: string;
   count: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function useBulkImportEmployeeMutation() {

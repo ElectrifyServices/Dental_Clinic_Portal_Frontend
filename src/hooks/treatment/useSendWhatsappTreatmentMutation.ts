@@ -6,6 +6,7 @@ export interface SendWhatsappTreatmentVariables {
 }
 
 export function useSendWhatsappTreatmentMutation() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, SendWhatsappTreatmentVariables>({
     getEndpoint: (variables) => `/treatment/${variables.id}/send-whatsapp`,
     method: "post",

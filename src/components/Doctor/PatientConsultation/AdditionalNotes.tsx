@@ -26,8 +26,8 @@ export function AdditionalNotes({ consultationNotes, onChange }: AdditionalNotes
     if (type === "numbered") {
       let counter = 1;
       newText = newText.split('\n').map(line => {
-        if (/^[•\-]\s/.test(line)) {
-          return line.replace(/^[•\-]\s/, `${counter++}. `);
+        if (/^[•-]\s/.test(line)) {
+          return line.replace(/^[•-]\s/, `${counter++}. `);
         }
         return line;
       }).join('\n');
@@ -76,7 +76,7 @@ export function AdditionalNotes({ consultationNotes, onChange }: AdditionalNotes
           prefix = '\n';
         }
       } else {
-        const match = lastLine.match(/^([•\-])\s/);
+        const match = lastLine.match(/^([•-])\s/);
         if (match) {
           const bullet = match[1];
           if (lastLine === `${bullet} `) {
@@ -145,6 +145,7 @@ export function AdditionalNotes({ consultationNotes, onChange }: AdditionalNotes
       <Textarea
         name="consultationNotes"
         value={consultationNotes}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onChange={onChange as any}
         onKeyDown={handleKeyDown}
         onFocus={handleFocus}

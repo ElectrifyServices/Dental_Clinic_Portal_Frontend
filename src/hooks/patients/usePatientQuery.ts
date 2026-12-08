@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 
 export interface PatientListParams {
@@ -20,7 +21,7 @@ export interface Patient {
   [key: string]: any;
 }
 
-export function usePatientQuery(params: PatientListParams = {}, options?: any) {
+export function usePatientQuery(params: PatientListParams = {}, options?: Record<string, any>) {
   // Build body — only include fields that are explicitly provided
   const body: Record<string, any> = {
     page: params.page ?? 1,

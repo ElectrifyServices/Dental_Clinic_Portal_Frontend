@@ -1,8 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 import { getFileUrl } from "../../services/apiClient";
 import { useMemo } from "react";
 
-export function useDoctorsListQuery(search?: string, pageOrOptions?: number | any, limit?: number, options?: any) {
+export function useDoctorsListQuery(search?: string, pageOrOptions?: number | any, limit?: number, options?: unknown) {
   let page: number | undefined;
   let queryOptions: any = options;
 

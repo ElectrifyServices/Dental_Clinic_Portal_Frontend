@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserPlus, Calendar } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useAppointmentData } from '../hooks/useAppointmentData';
 import { useModal } from '../contexts/ModalContext';
@@ -51,13 +51,14 @@ export const DashboardPage: React.FC = () => {
         startD = new Date();
         endD = new Date();
         break;
-      case 'week':
-        const day = now.getDay();
-        const diff = now.getDate() - day + (day === 0 ? -6 : 1); 
+      case 'week': {
+          const day = now.getDay();
+          const diff = now.getDate() - day + (day === 0 ? -6 : 1); 
         startD = new Date(now.setDate(diff));
         endD = new Date(startD);
         endD.setDate(startD.getDate() + 6);
         break;
+      }
       case 'month':
         startD = new Date(now.getFullYear(), now.getMonth(), 1);
         endD = new Date(now.getFullYear(), now.getMonth() + 1, 0);

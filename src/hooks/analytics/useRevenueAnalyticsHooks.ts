@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 import apiClient from "../../services/apiClient";
 
@@ -90,6 +91,7 @@ export function useDailyRevenueQuery(filter: RevenueAnalyticsFilter = {}) {
     }
   });
 }
+ 
 
 export const exportRevenueAnalytics = async (filter: any) => {
   return apiClient.post("/revenueAnalytics/export", { ...filter, format: "xlsx" }, { responseType: "blob" });

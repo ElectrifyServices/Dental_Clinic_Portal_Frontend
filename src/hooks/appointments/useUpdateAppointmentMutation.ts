@@ -23,6 +23,7 @@ export interface UpdateAppointmentVariables {
 export function useUpdateAppointmentMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, UpdateAppointmentVariables>({
     getEndpoint: (variables) => `/appointment/${variables.id}`,
     method: "put",

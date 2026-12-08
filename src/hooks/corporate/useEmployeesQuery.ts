@@ -18,7 +18,7 @@ export interface EmployeeListVariables {
 }
 
 export interface EmployeeListResponse {
-  data: any[];
+  data: unknown[];
   pagination: {
     page: number;
     limit: number;

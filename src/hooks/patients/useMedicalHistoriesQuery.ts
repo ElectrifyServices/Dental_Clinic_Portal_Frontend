@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQueryClient } from "@tanstack/react-query";
 import { useApiQuery } from "../useApiQuery";
 import { useApiMutation } from "../useApiMutation";
 
 // Query for fetching Medical Histories
-export const useMedicalHistoriesQuery = (options?: any) => {
+export const useMedicalHistoriesQuery = (options?: Record<string, any>) => {
   return useApiQuery<any>({
     queryKey: ["medical-histories"],
     endpoint: "/patientMedical/medical-histories",

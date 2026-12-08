@@ -21,6 +21,7 @@ export function useUpdateEmployeeMutation() {
   return useApiMutation<CreateEmployeeResponse, UpdateEmployeeVariables>({
     getEndpoint: (variables) => `/member/${variables.id}`,
     method: "put",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ id: _id, ...rest }) => rest,
     options: {
       onSuccess: () => {

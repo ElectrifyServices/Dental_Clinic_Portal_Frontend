@@ -43,7 +43,7 @@ export function useTreatmentPlanStatsQuery(
 ) {
   // Build query parameters
   const buildQueryParams = () => {
-    const params: any = {};
+    const params: Record<string, unknown> = {};
     
     if (!filters) return params;
     

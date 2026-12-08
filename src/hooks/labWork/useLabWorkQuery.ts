@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 import { LabWork } from "../../types";
+ 
 
 export function normalizeLabWork(payload: any): LabWork | null {
   if (!payload) return null;
@@ -33,6 +35,7 @@ export function normalizeLabWork(payload: any): LabWork | null {
   // Warranty mapping (DB enum: 'NO_WARRANTY', 'WARRANTY_WITH_CARD', 'WARRANTY_WITHOUT_CARD')
   const hasWarranty = lw.warranty !== "NO_WARRANTY" && (lw.warranty !== undefined ? true : !!(lw.has_warranty ?? lw.hasWarranty));
 
+   
   // Attachments mapping
   const attachments = (lw.documents ?? lw.attachments ?? []).map((doc: any) => ({
     id: doc.id,
@@ -74,7 +77,9 @@ export function normalizeLabWork(payload: any): LabWork | null {
     })(),
   };
 }
+ 
 
+ 
 export function useLabWorkQuery(id: string, options?: any) {
   return useApiQuery<any>({
     queryKey: ["labWork", id],

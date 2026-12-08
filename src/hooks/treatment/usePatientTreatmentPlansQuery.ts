@@ -24,7 +24,7 @@ function getPagination(page: PatientTreatmentPlansResponse | null | undefined) {
 
 export function usePatientTreatmentPlansQuery(
   patientId?: string,
-  options?: { enabled?: boolean; limit?: number; filters?: any },
+  options?: { enabled?: boolean; limit?: number; filters?: unknown },
 ) {
   const enabled = (options?.enabled ?? true) && !!patientId;
   const limit = options?.limit ?? 10;

@@ -10,7 +10,9 @@ export interface EMRListParams {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useEMRListQuery(params: EMRListParams = {}, options?: any) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const body: Record<string, any> = {
     page: params.page ?? 1,
     limit: params.limit ?? 100,
@@ -32,6 +34,7 @@ export function useEMRListQuery(params: EMRListParams = {}, options?: any) {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["medicalRecords", body],
     endpoint: "/medicalRecord/list",

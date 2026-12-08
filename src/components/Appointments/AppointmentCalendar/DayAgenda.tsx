@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { Calendar as CalendarIcon, Clock, Stethoscope, UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";

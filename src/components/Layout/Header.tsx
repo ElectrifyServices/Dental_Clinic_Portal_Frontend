@@ -9,8 +9,6 @@ import {
   UserCheck,
   Coins,
   CalendarDays,
-  CheckCheck,
-  Trash2,
   Zap,
   MoreVertical,
   FileText,
@@ -26,11 +24,11 @@ import { useTenant } from "../../contexts/TenantContext";
 import { useModal } from "../../contexts/ModalContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { Popover, PopoverTrigger, PopoverContent, toast } from "@/components/ui";
-import { GlobalSearch } from "./GlobalSearch";
 import { useNavigate } from "react-router-dom";
 import { downloadBlankPDF, BlankPDFType } from "../../utils/pdfGenerator";
 import { useState } from "react";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const getNotificationIcon = (type: string) => {
   switch (type) {
     case "inventory": return Package;
@@ -42,6 +40,7 @@ const getNotificationIcon = (type: string) => {
   }
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const getNotificationColorCls = (type: string) => {
   switch (type) {
     case "inventory": return "bg-red-50 text-red-600";
@@ -73,7 +72,7 @@ export function Header() {
     try {
       setDownloadingBlank(type);
       await downloadBlankPDF(type);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err?.message || "Failed to download blank PDF. Please try again.");
     } finally {
       setDownloadingBlank(null);

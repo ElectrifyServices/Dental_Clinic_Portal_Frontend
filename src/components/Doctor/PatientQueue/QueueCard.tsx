@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {
   User,
   Clock,
-  Phone,
   Stethoscope,
   MessageSquare,
   AlertTriangle,
@@ -13,25 +12,14 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Card, CardContent, Button } from "@/components/ui";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/Tooltip";
+
 import { toTitleCase } from "@/utils/stringUtils";
 import { getFileUrl } from "@/services/apiClient";
 import { useModal } from "@/contexts/ModalContext";
 import { BenefitUsageModal } from "@/components/CorporatePlans/Employee/BenefitUsageModal";
 
-// Calculate age from DOB
-const calcAge = (dob: string) => {
-  if (!dob) return null;
-  const today = new Date();
-  const birth = new Date(dob);
-  let age = today.getFullYear() - birth.getFullYear();
-  if (
-    today.getMonth() < birth.getMonth() ||
-    (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())
-  )
-    age--;
-  return age;
-};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
 
 // Live waiting time
 function useWaitingTime(checkInTime: string) {
@@ -61,13 +49,13 @@ function useWaitingTime(checkInTime: string) {
 }
 
 interface QueueCardProps {
-  patient: any;
-  fullPatient: any;
+  patient: Any;
+  fullPatient: Any;
   getStatusColor: (s: string) => string;
   getStatusIcon: (s: string) => JSX.Element;
   onUpdatePatientStatus: (id: string, s: string) => void;
-  onSelectPatient: (p: any) => void;
-  onEditConsultation?: (p: any) => void;
+  onSelectPatient: (p: Any) => void;
+  onEditConsultation?: (p: Any) => void;
 }
 
 export function QueueCard({
@@ -79,16 +67,15 @@ export function QueueCard({
   onSelectPatient,
   onEditConsultation,
 }: QueueCardProps) {
-  const waitingTime = useWaitingTime(patient.checkInTime);
+  useWaitingTime(patient.checkInTime);
   const { setActiveModal, setWhatsappPhone, setWhatsappPatientName } = useModal();
-  const age = fullPatient ? calcAge(fullPatient.dateOfBirth) : null;
   const gender = fullPatient?.gender || "";
   
   const [showAllAllergies, setShowAllAllergies] = useState(false);
   const [showBenefitUsage, setShowBenefitUsage] = useState(false);
   const isMembershipPatient = fullPatient?.category === "membership";
   
-  const extractNames = (list: any, keyName: string) => {
+  const extractNames = (list: Any, keyName: string) => {
     if (!list) return [];
     if (typeof list === 'string') return list.split('\n').filter(Boolean);
     if (Array.isArray(list)) {

@@ -8,6 +8,7 @@ export interface CreateStaffVariables {
 export function useCreateStaffMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, CreateStaffVariables>({
     endpoint: "/staff",
     method: "post",

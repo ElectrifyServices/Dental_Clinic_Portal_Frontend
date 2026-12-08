@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from 'react';
 import { Users, UserPlus, Activity, Clock, TrendingUp } from 'lucide-react';
 import { MetricCard, ContentCard, Badge, DataTable, Pagination } from '@/components/ui';

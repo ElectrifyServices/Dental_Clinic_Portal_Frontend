@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -225,6 +226,7 @@ export const usePatientForm = (patient: any, type?: "normal" | "person") => {
       if (Object.keys(extraUpdates).length)
         setExtraData((prev) => ({ ...prev, ...extraUpdates }));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [patient]);
 
   useEffect(() => {
@@ -232,6 +234,7 @@ export const usePatientForm = (patient: any, type?: "normal" | "person") => {
     if (!form.getValues("barcode") && patientId) {
       form.setValue("barcode", generateBarcode(patientId));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.watch("patientId")]);
 
   const rawSearchPhone = form.watch("phone")?.trim() || "";
@@ -248,7 +251,7 @@ export const usePatientForm = (patient: any, type?: "normal" | "person") => {
   // Corporate Lookup logic using API
   useEffect(() => {
     // We get response wrapped in responseObject.data
-    const data = checkEmployeeResponse?.responseObject?.data || checkEmployeeResponse?.data || checkEmployeeResponse;
+    const data = (checkEmployeeResponse as any)?.responseObject?.data || (checkEmployeeResponse as any)?.data || checkEmployeeResponse;
     const emp = data?.employee || data?.member || (data?.is_member === undefined && data?.is_employee === undefined && Object.keys(data || {}).length > 0 ? data : null);
     const isEmployee = data?.is_employee ?? data?.is_member ?? !!emp;
 

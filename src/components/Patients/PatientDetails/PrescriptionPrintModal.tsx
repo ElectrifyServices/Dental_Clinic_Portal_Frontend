@@ -10,10 +10,10 @@ interface PrescriptionPrintModalProps {
   onClose: () => void;
   printLanguage: "en" | "gu";
   setPrintLanguage: (lang: "en" | "gu") => void;
-  previewData: any;
-  setPreviewData: (data: any) => void;
-  customSections: any[];
-  setCustomSections: (sections: any[]) => void;
+  previewData: unknown;
+  setPreviewData: (data: unknown) => void;
+  customSections: unknown[];
+  setCustomSections: (sections: unknown[]) => void;
   onPrint: () => void;
 }
 

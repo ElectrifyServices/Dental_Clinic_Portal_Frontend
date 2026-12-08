@@ -20,6 +20,7 @@ export interface UpdateLabWorkVariables {
 export function useUpdateLabWorkMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, UpdateLabWorkVariables>({
     getEndpoint: (variables) => `/labWork/${variables.id}`,
     method: "put",
@@ -40,7 +41,7 @@ export function useUpdateLabWorkMutation() {
 
       Object.keys(variables).forEach((key) => {
         if (key === "documents" || key === "removedFileIds" || key === "id") return;
-        const val = (variables as any)[key];
+        const val = (variables as unknown as Record<string, unknown>)[key];
         if (val === undefined || val === null) return;
         if (key === "work_tooth_no" && Array.isArray(val)) {
           val.forEach((item) => {

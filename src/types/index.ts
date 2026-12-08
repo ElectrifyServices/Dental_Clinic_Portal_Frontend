@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // ─── Corporate Plan Types ────────────────────────────────────────────────────
 export type PlanCategory = 'corporate' | 'individual';
 export type CoverageType = 'self' | 'family';

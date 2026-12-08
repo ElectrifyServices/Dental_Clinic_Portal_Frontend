@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Phone validation utilities using libphonenumber-js
  *
@@ -8,7 +9,6 @@
  */
 import {
   isValidPhoneNumber,
-  parsePhoneNumber,
   getExampleNumber,
   AsYouType,
   type CountryCode,

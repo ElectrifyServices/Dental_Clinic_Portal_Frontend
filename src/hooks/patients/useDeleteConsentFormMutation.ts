@@ -8,6 +8,7 @@ export interface DeleteConsentFormVariables {
 export function useDeleteConsentFormMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteConsentFormVariables>({
     getEndpoint: (variables) => `/consent/${variables.id}`,
     method: "delete",

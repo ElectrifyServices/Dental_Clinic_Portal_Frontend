@@ -4,8 +4,10 @@ import { ClipboardList, Check, Plus } from 'lucide-react';
 import { Card, CardContent } from "@/components/ui";
 
 interface PendingItemsProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   pendingItems: any[];
   linkedItemIds: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onAdd: (item: any) => void;
   onRemove: (id: string) => void;
 }

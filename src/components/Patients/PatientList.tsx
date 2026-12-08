@@ -2,7 +2,6 @@ import { writeSafe } from "@/utils/sanitizeHtml";
 import { code128DataUrl } from "@/utils/barcode";
 import { useState, useMemo } from "react";
 import { User } from "lucide-react";
-import { ConfirmModal } from "@/components/ui";
 import { useSidebar } from "../../contexts/SidebarContext";
 import { PatientStats } from "./PatientList/PatientStats";
 import { PatientFilters } from "./PatientList/PatientFilters";

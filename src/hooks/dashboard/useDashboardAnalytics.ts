@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 import { getLocalDateString } from "../../utils/dateUtils";
 
@@ -18,7 +19,7 @@ export function getDashboardDateRange(
       startDate = new Date(now.setHours(0, 0, 0, 0));
       endDate = new Date(now.setHours(23, 59, 59, 999));
       break;
-    case "week":
+    case "week": {
       // Assuming Monday start
       const day = now.getDay();
       const diff = now.getDate() - day + (day === 0 ? -6 : 1);
@@ -28,6 +29,7 @@ export function getDashboardDateRange(
       endDate.setDate(startDate.getDate() + 6);
       endDate.setHours(23, 59, 59, 999);
       break;
+    }
     case "month":
       startDate = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
       endDate = new Date(

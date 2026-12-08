@@ -43,7 +43,7 @@ const ALERT_ICONS: Record<string, React.ReactNode> = {
   membership: <CheckCircle className="w-4 h-4" />,
 };
 
-export function SmartAlerts({ period = 'today', customStart, customEnd }: { period?: string, customStart?: string, customEnd?: string }) {
+export function SmartAlerts({ period = 'today' }: { period?: string, customStart?: string, customEnd?: string }) {
   const [dismissed, setDismissed] = React.useState<Set<string>>(new Set());
 
   const { data: invoicesOverdue } = useInvoicesOverdue();
@@ -52,6 +52,7 @@ export function SmartAlerts({ period = 'today', customStart, customEnd }: { peri
   const { data: membershipsExpiring } = useMembershipsExpiring();
 
   const generatedAlerts = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const alerts: any[] = [];
 
     if (invoicesOverdue?.count > 0) {
@@ -66,6 +67,7 @@ export function SmartAlerts({ period = 'today', customStart, customEnd }: { peri
     }
 
     if (criticallyLowStock?.items?.length > 0) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       criticallyLowStock.items.forEach((item: any) => {
         alerts.push({
           id: `stock-${item.id || item.name}`,

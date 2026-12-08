@@ -46,7 +46,7 @@ export interface TreatmentSessionResponse {
     start_time_ist?: string;
     time?: string;
   };
-  prescriptions?: any[];
+  prescriptions?: unknown[];
   attachments?: ConsultationFeedbackAttachment[];
 }
 
@@ -192,6 +192,7 @@ export function useAddTreatmentSessionMutation() {
     getEndpoint: (variables) => `/treatment/${variables.planId}/sessions`,
     method: "post",
     headers: getAuthHeaders,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ planId: _planId, ...rest }) => rest,
     options: {
       onSuccess: (_data, variables) => {
@@ -231,7 +232,7 @@ export interface UpdateSessionVariables {
   status?: "PLANNED" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
   paid_amount?: number;
   payment_method?: string;
-  prescriptions?: any[];
+  prescriptions?: unknown[];
   attachments?: File[];
 }
 
@@ -243,8 +244,9 @@ export function useUpdateTreatmentSessionMutation() {
       `/treatment/${variables.planId}/sessions/${variables.sessionId}`,
     method: "patch",
     headers: getAuthHeaders,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ planId: _p, sessionId: _s, attachments, ...rest }) => {
-      const appendFormValue = (formData: FormData, data: any, parentKey?: string) => {
+      const appendFormValue = (formData: FormData, data: unknown, parentKey?: string) => {
         if (data === null || data === undefined) return;
 
         if (data instanceof File) {
@@ -304,7 +306,7 @@ export interface CompleteSessionVariables {
   session_findings?: string;
   notes?: string;
   additional_notes?: string;
-  prescriptions?: any[];
+  prescriptions?: unknown[];
   attachments?: File[];
   /** If true, also books the next visit */
   schedule_next_session?: boolean;
@@ -322,8 +324,9 @@ export function useCompleteTreatmentSessionMutation() {
       `/treatment/${variables.planId}/sessions/${variables.sessionId}/complete`,
     method: "patch",
     headers: getAuthHeaders,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ planId: _p, sessionId: _s, attachments, ...rest }) => {
-      const appendFormValue = (formData: FormData, data: any, parentKey?: string) => {
+      const appendFormValue = (formData: FormData, data: unknown, parentKey?: string) => {
         if (data === null || data === undefined) return;
 
         if (data instanceof File) {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 
 export function usePatientMembershipQuery(patientId: string, memberId?: string, options?: any) {

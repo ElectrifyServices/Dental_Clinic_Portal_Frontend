@@ -5,8 +5,8 @@ export interface EMRDetailParams {
   category?: string;
 }
 
-export function useEMRDetailQuery(id: string, params: EMRDetailParams = {}, options?: any) {
-  const queryParams: Record<string, any> = {};
+export function useEMRDetailQuery(id: string, params: EMRDetailParams = {}, options?: unknown) {
+  const queryParams: Record<string, unknown> = {};
   if (params.search) {
     queryParams.search = params.search;
   }
@@ -16,6 +16,7 @@ export function useEMRDetailQuery(id: string, params: EMRDetailParams = {}, opti
     };
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["medicalRecords", "detail", id, queryParams],
     endpoint: `/medicalRecord/${id}`,

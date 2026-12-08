@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import {
-  Users, Calendar, ChevronDown, ChevronUp,
+  Calendar, ChevronDown, ChevronUp,
   ToggleLeft, ToggleRight, Edit2, Trash2,
   MoreHorizontal, Building2, User, Shield,
-  Star, Award, Sparkles, CheckCircle2, Clock,
+  Star, Award, Sparkles, CheckCircle2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CorporatePlan } from '../../../types';

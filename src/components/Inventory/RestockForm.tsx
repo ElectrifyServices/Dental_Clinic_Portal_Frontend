@@ -19,9 +19,9 @@ import {
 } from "@/lib/schemas/inventory.schema";
 
 interface RestockFormProps {
-  item: any;
+  item: unknown;
   onClose: () => void;
-  onSave: (data: any) => void;
+  onSave: (data: unknown) => void;
 }
 
 export function RestockForm({ item, onClose, onSave }: RestockFormProps) {
@@ -29,7 +29,7 @@ export function RestockForm({ item, onClose, onSave }: RestockFormProps) {
   const submitLabel = useSubmitLabel("restock", "create");
 
   const form = useForm<RestockFormData>({
-    resolver: zodResolver(restockSchema) as any,
+    resolver: zodResolver(restockSchema) as unknown,
     defaultValues: {
       quantity: 1,
       reason: "Monthly restock from supplier",

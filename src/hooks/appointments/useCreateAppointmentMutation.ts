@@ -22,7 +22,7 @@ export interface CreateAppointmentPayload {
 
 export interface CreateAppointmentResponse {
   id: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function useCreateAppointmentMutation() {

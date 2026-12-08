@@ -9,7 +9,7 @@ export interface Specialization {
   id: string;
   name: string;
   description: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function useCreateSpecializationMutation() {

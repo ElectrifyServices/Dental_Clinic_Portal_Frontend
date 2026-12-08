@@ -22,7 +22,7 @@ export interface SelectOption {
   value: string;
   label: string;
   /** Arbitrary extra data (e.g. fee, color) */
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface FieldValidation {

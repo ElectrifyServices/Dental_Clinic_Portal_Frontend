@@ -12,10 +12,13 @@ import {
 import { PDFReportType } from "../../../utils/pdfGenerator";
 import { getConsultationReportAvailability } from "../../../utils/consultationReportUtils";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 interface CompletionViewProps {
   onDownloadPDF: (type: PDFReportType) => void;
   onClose: () => void;
-  record?: any;
+  record?: Any;
 }
 
 export function CompletionView({

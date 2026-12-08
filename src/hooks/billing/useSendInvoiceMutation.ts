@@ -8,6 +8,7 @@ export interface SendInvoiceVariables {
 export function useSendInvoiceMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, SendInvoiceVariables>({
     getEndpoint: (variables) => `/invoice/send/${variables.id}`,
     method: "post",

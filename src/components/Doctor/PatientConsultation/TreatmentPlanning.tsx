@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
@@ -101,12 +102,16 @@ export function TreatmentPlanning({
   requiresTreatment,
   treatmentPlans,
   treatmentPlanText,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   treatmentCost,
   onRequiresTreatmentChange,
   onUpdatePlan,
   onTreatmentPlanTextChange,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onTreatmentCostChange,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onTreatmentCostFocus,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onTreatmentCostBlur,
   followUpRequired,
   onFollowUpRequiredChange,
@@ -152,6 +157,7 @@ export function TreatmentPlanning({
     return rawSlots.map((slot: any) => {
       const timeStr = slot.time || "";
       const [time, modifier] = timeStr.split(" ");
+      // eslint-disable-next-line prefer-const
       let [hours, minutes] = (time || "").split(":");
       if (hours === "12") hours = "00";
       if (modifier === "PM") hours = String(parseInt(hours, 10) + 12);
@@ -172,7 +178,7 @@ export function TreatmentPlanning({
     try {
       const created = await createProcedureMutation.mutateAsync({ name: newProcedureName });
       return created?.name || newProcedureName;
-    } catch (error) {
+    } catch {
       // handled in hook
     }
   };
@@ -184,7 +190,7 @@ export function TreatmentPlanning({
       if (matched?.id) {
         await updateProcedureMutation.mutateAsync({ id: matched.id, name: newName });
       }
-    } catch (error) {
+    } catch {
       // handled in hook
     }
   };
@@ -200,7 +206,7 @@ export function TreatmentPlanning({
           if (matched?.id) {
             await deleteProcedureMutation.mutateAsync({ id: matched.id });
           }
-        } catch (error) {
+        } catch {
           // handled in hook
         }
       }
@@ -387,7 +393,7 @@ export function TreatmentPlanning({
               }}
               onInput={(e: React.FormEvent<HTMLInputElement>) => {
                 const target = e.currentTarget;
-                let val = parseInt(target.value) || 0;
+                const val = parseInt(target.value) || 0;
                 if (val > 100) {
                   target.value = "100";
                 } else if (val < 0) {

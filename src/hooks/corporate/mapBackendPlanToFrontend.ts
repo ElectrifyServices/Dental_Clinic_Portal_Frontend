@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CorporatePlan, PlanBenefitType } from '../../types';
 import { mapProcedureLabelToKey } from '../../constants/consent.constants';
 

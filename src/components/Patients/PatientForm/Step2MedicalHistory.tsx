@@ -1,15 +1,16 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { writeSafe } from "@/utils/sanitizeHtml";
 import { Textarea } from "@/components/ui/Textarea";
 import { Label } from "@/components/ui/Label";
 import React from 'react';
-import { CorporatePlanSelector } from '../../CorporatePlans/CorporatePlanSelector';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent } from '@/components/ui/Card';
 import { SearchableSelect, Button } from '@/components/ui';
-import { X, Eye, AlertTriangle, FileText, Pill, Stethoscope, Scissors, Syringe, Zap, Upload, Calendar, Heart, ShieldCheck, User, History } from "lucide-react";
+import { X, Eye, AlertTriangle, FileText, Upload, Calendar, Heart, ShieldCheck, User, History } from "lucide-react";
 import { useStep2MedicalHistory } from './useStep2MedicalHistory';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const openImageInNewTab = (src: string, title?: string) => {
   if (!src) return;
   if (src.startsWith("data:")) {
@@ -61,7 +62,6 @@ export const Step2MedicalHistory: React.FC<Step2Props> = ({
   handleChange,
   validationErrors = {},
   matchedCorporateEmp,
-  corporatePlans,
   selectedMedicalHistory,
   setSelectedMedicalHistory,
   selectedAllergies,

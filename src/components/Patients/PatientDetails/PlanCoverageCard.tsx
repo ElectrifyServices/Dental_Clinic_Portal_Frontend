@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import { Building2, Users, Shield, Calendar, User } from 'lucide-react';
 import { Card } from '@/components/ui';
@@ -30,6 +31,7 @@ export const PlanCoverageCard: React.FC<PlanCoverageCardProps> = ({ patient }) =
   }, [primaryMemberId]);
 
   // If patient is a dependent: find primary member's plan info
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [primaryMemberName, setPrimaryMemberName] = React.useState<string | null>(null);
   React.useEffect(() => {
     if (!patient?.primaryMemberId) { setPrimaryMemberName(null); return; }

@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { Button, Loading, toast } from "@/components/ui";
-import { Mail, ArrowRight, Lock, Key, ArrowLeft, Eye, EyeOff, Check, X, Loader2 } from "lucide-react";
+import { Mail, ArrowRight, Lock, Key, Eye, EyeOff, Check } from "lucide-react";
 const logoImg = "/Portal_logo.png";
 import { useState } from "react";
 import { useVerifyEmailMutation } from "@/hooks/auth/useVerifyEmailMutation";

@@ -2,7 +2,7 @@ import { useApiQuery } from "../useApiQuery";
 
 export interface PatientActiveResponse {
   count: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function usePatientActiveQuery() {

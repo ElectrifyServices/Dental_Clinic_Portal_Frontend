@@ -8,10 +8,7 @@ import { ResetPasswordView } from "./Views/ResetPasswordView";
 import { ActivateAccountView } from "./Views/ActivateAccountView";
 
 
-// Privacy / grievance links (audit finding 6). Override per deployment via env.
-const PRIVACY_URL = import.meta.env.VITE_PRIVACY_URL || "https://opalsmiles.com/privacy-policy";
-const TERMS_URL = import.meta.env.VITE_TERMS_URL || "https://opalsmiles.com/terms";
-const GRIEVANCE_URL = import.meta.env.VITE_GRIEVANCE_URL || "mailto:grievance@opalsmiles.com";const logoImg = "/Portal_logo.png";
+const logoImg = "/Portal_logo.png";
 
 export function LoginForm() {
   const location = useLocation();
@@ -110,11 +107,6 @@ export function LoginForm() {
 
           <p className="text-slate-400 text-xs pt-6 border-t border-slate-800/80 font-medium">
             © 2026 Opal Smiles · All rights reserved · Powered by Electrify Services LLP.
-          </p>
-          <p className="text-slate-400 text-xs flex flex-wrap gap-x-4 gap-y-1 font-medium">
-            <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white underline-offset-2 hover:underline">Privacy Notice</a>
-            <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white underline-offset-2 hover:underline">Terms</a>
-            <a href={GRIEVANCE_URL} className="hover:text-white underline-offset-2 hover:underline">Grievance Officer</a>
           </p>
         </div>
       </div>

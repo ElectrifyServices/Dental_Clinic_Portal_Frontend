@@ -3,7 +3,7 @@ import { useApiQuery } from "../useApiQuery";
 export interface ScheduleCountResponse {
   count?: number;
   total?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function useSchedulePendingQuery() {
@@ -15,6 +15,7 @@ export function useSchedulePendingQuery() {
 }
 
 export function useScheduleTeamAvailabilityQuery() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["dashboard", "schedule", "team-availability"],
     endpoint: "/dashboard/schedule/team-availability",
@@ -23,6 +24,7 @@ export function useScheduleTeamAvailabilityQuery() {
 }
 
 export function useScheduleLiveTimelineQuery() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["dashboard", "schedule", "live-timeline"],
     endpoint: "/dashboard/schedule/live-timeline",

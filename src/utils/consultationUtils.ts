@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface UiConsultation {
   id: string;
   patientId: string;

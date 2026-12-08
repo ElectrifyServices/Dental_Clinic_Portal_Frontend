@@ -9,20 +9,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select";
-import { Calendar, Plus, Trash2, Clock, DollarSign, FileText, IndianRupee } from "lucide-react";
+import { Calendar, Trash2, Clock, FileText } from "lucide-react";
 
 interface SessionPlannerSectionProps {
-  sessions: any[];
+  sessions: unknown[];
   onAddSession: () => void;
   onRemoveSession: (id: string) => void;
-  onUpdateSession: (id: string, updates: any) => void;
+  onUpdateSession: (id: string, updates: unknown) => void;
   baseDate: string;
-  onCompleteSessionTrigger?: (session: any) => void;
+  onCompleteSessionTrigger?: (session: unknown) => void;
   readOnly?: boolean;
 }
 
 export function SessionPlannerSection({
   sessions,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onAddSession,
   onRemoveSession,
   onUpdateSession,

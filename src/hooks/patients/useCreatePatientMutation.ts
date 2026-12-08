@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiMutation } from "../useApiMutation";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -207,7 +208,8 @@ export function mapFormDataToCreatePayload(
         const file = new File([u8arr], "signature.png", { type: mime });
         payload.append('consent_signature_image', file);
       }
-    } catch (e) {
+    } catch {
+      // ignore
     }
   }
 

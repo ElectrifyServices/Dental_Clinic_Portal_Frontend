@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import { Save, Calendar, CheckCircle, AlertTriangle } from "lucide-react";
 import { usePatientForm } from "./PatientForm/usePatientForm";
@@ -5,7 +6,6 @@ import { Step1BasicInfo } from "./PatientForm/Step1BasicInfo";
 import { Step2MedicalHistory } from "./PatientForm/Step2MedicalHistory";
 import { Step3Consent } from "./PatientForm/Step3Consent";
 import { Step4Review } from "./PatientForm/Step4Review";
-import { PatientData } from "@/types";
 import { useCorporatePlansQuery } from "@/hooks/corporate/useCorporatePlansQuery";
 import { useMedicalHistoriesQuery } from "@/hooks/patients/useMedicalHistoriesQuery";
 import { useAllergiesQuery } from "@/hooks/patients/useAllergiesQuery";
@@ -29,6 +29,7 @@ export function PatientForm({
   type,
   parentId,
   isCheckIn,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   corporateEmployees = [],
   corporatePlans = [],
 }: PatientFormProps) {
@@ -134,7 +135,7 @@ export function PatientForm({
         id: patient?.id ?? undefined,
         parentId: type === "person" ? parentId : (patient?.primary_patient_id || patient?.primaryPatientId || patient?.parentId || undefined),
       });
-    } catch (err) {
+    } catch {
       setFormErrors({ submit: "Failed to save patient. Please try again." });
     } finally {
       setLoading(false);

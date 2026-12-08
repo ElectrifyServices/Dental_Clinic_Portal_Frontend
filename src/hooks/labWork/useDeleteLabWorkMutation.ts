@@ -8,6 +8,7 @@ export interface DeleteLabWorkVariables {
 export function useDeleteLabWorkMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteLabWorkVariables>({
     getEndpoint: (variables) => `/labWork/${variables.id}`,
     method: "delete",

@@ -1,4 +1,4 @@
-export const getPrescriptionHTML = (data: any) => {
+export const getPrescriptionHTML = (data: unknown) => {
   const {
     t,
     localizedClinicName,
@@ -59,7 +59,7 @@ export const getPrescriptionHTML = (data: any) => {
   `;
 };
 
-export const getBarcodeHTML = (patient: any) => {
+export const getBarcodeHTML = (patient: unknown) => {
   return `
     <html>
       <head><title>Barcode - ${patient.name}</title></head>

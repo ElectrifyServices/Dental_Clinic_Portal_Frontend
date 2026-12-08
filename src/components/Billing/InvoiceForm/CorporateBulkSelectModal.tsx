@@ -7,8 +7,10 @@ import { Search, CheckCircle2 } from "lucide-react";
 interface CorporateBulkSelectModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   employees: any[];
   linkedItemIds: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onAddMultiple: (items: any[]) => void;
   onRemoveMultiple: (ids: string[]) => void;
 }
@@ -106,6 +108,7 @@ export const CorporateBulkSelectModal: React.FC<CorporateBulkSelectModalProps> =
       ),
       className: "w-12 text-center p-4",
       align: "center" as const,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       render: (emp: any) => (
         <input
           type="checkbox"
@@ -122,6 +125,7 @@ export const CorporateBulkSelectModal: React.FC<CorporateBulkSelectModalProps> =
       key: "name",
       header: "Employee Name",
       className: "p-4 font-bold text-indigo-900",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       render: (emp: any) => (
         <div>
           <p className="font-bold text-slate-800">{emp.name || "Unknown Name"}</p>
@@ -133,6 +137,7 @@ export const CorporateBulkSelectModal: React.FC<CorporateBulkSelectModalProps> =
       key: "contact",
       header: "Contact Details",
       className: "p-4 font-bold text-indigo-900",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       render: (emp: any) => (
         <div>
           <p className="text-xs text-slate-600">📞 {emp.phone || "N/A"}</p>
@@ -145,6 +150,7 @@ export const CorporateBulkSelectModal: React.FC<CorporateBulkSelectModalProps> =
       header: "Amount (₹)",
       className: "p-4 font-bold text-indigo-900 text-right",
       align: "right" as const,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       render: (emp: any) => (
         <span className="font-black text-emerald-600">
           ₹{(emp.billing_amount || 0).toLocaleString()}
@@ -183,9 +189,12 @@ export const CorporateBulkSelectModal: React.FC<CorporateBulkSelectModalProps> =
           <DataTable
             columns={columns}
             data={filteredEmployees}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             rowKey={(emp: any) => emp.enrollment_id}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             onRowClick={(emp: any) => toggleOne(emp.enrollment_id)}
             emptyTitle="No members match your search criteria."
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             rowClassName={(emp: any) =>
               `hover:bg-indigo-50/30 transition-colors cursor-pointer ${
                 localSelection.has(emp.enrollment_id) ? 'bg-indigo-50/40' : ''

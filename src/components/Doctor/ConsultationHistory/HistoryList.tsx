@@ -18,10 +18,13 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/Card";
 import { getConsultationReportAvailability } from "../../../utils/consultationReportUtils";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 interface HistoryListProps {
-  data: any[];
-  pageData: any[];
-  patients: any[];
+  data: Any[];
+  pageData: Any[];
+  patients: Any[];
   search: string;
   onSearchChange: (val: string) => void;
   showFilters: boolean;
@@ -35,9 +38,9 @@ interface HistoryListProps {
   activeFilters: number;
   activeMenuId: number | null;
   onSetActiveMenuId: (id: number | null) => void;
-  onSelectRecord: (record: any) => void;
-  onDownloadPDF: (record: any, type: any) => void;
-  onSendPDF: (record: any, type: any) => void;
+  onSelectRecord: (record: Any) => void;
+  onDownloadPDF: (record: Any, type: Any) => void;
+  onSendPDF: (record: Any, type: Any) => void;
   onDeleteClick: (id: number, e: React.MouseEvent) => void;
   safePage: number;
   PAGE_SIZE: number;
@@ -46,7 +49,6 @@ interface HistoryListProps {
 
 export function HistoryList({
   pageData,
-  patients: _patients,
   search,
   onSearchChange,
   showFilters,
@@ -58,14 +60,9 @@ export function HistoryList({
   filterSort,
   onFilterSort,
   activeFilters,
-  activeMenuId: _activeMenuId,
-  onSetActiveMenuId: _onSetActiveMenuId,
   onSelectRecord,
   onDownloadPDF,
   onSendPDF,
-  onDeleteClick: _onDeleteClick,
-  safePage: _safePage,
-  PAGE_SIZE: _PAGE_SIZE,
   isLoading = false,
 }: HistoryListProps) {
   const [activeDownloadMenuId, setActiveDownloadMenuId] = useState<number | null>(null);
@@ -91,7 +88,7 @@ export function HistoryList({
   ];
   const avatarColor = (id: number) => avatarColors[id % avatarColors.length];
 
-  const fmtShort = (d: any) => {
+  const fmtShort = (d: Any) => {
     if (!d) return "—";
     const date = new Date(d);
     if (isNaN(date.getTime())) return "—";

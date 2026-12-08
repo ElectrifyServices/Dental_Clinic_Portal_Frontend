@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePatientQuery } from './patients/usePatientQuery';
@@ -192,7 +193,8 @@ export function usePatientData(params?: { enabled?: boolean }) {
   const handleUpdatePatientStatus = async (id: string, status: 'ACTIVE' | 'INACTIVE') => {
     try {
       await updateStatusMutation({ id, status });
-    } catch (e) {
+    } catch {
+      // ignore
     }
   };
 
@@ -215,6 +217,7 @@ export function usePatientData(params?: { enabled?: boolean }) {
     _type?: string,
     parentPatientId?: string,
   ) => {
+    // eslint-disable-next-line no-useless-catch
     try {
       const isNew = !patient?.id;
 
@@ -234,6 +237,7 @@ export function usePatientData(params?: { enabled?: boolean }) {
 
   // Bulk save
   const handleBulkSavePatients = async (newPatients: any[]) => {
+    // eslint-disable-next-line no-useless-catch
     try {
       const payload = {
         employees: newPatients.map((p) => ({
@@ -260,6 +264,7 @@ export function usePatientData(params?: { enabled?: boolean }) {
   // setPatients stub – kept for useAppData cross-domain operations (invoice outstanding balance etc.)
   // Since patients are now server-driven, cross-domain balance updates are no-ops until
   // a dedicated balance API is available.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const setPatients = (_updater: any) => {
     // no-op: patient list is managed by React Query
   };

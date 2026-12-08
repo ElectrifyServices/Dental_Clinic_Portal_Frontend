@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 export function useCheckInAppointmentMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, { id: string }>({
     getEndpoint: (variables) => `/appointment/check-in-patient/${variables.id}`,
     method: "post",

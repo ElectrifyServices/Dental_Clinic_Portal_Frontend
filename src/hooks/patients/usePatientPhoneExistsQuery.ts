@@ -18,7 +18,7 @@ export interface PhoneExistsResponse {
         name: string;
         phone: string;
         email?: string;
-        [key: string]: any;
+        [key: string]: unknown;
       };
     };
   };

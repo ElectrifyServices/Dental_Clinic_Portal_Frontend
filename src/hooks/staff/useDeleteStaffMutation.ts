@@ -8,6 +8,7 @@ export interface DeleteStaffVariables {
 export function useDeleteStaffMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteStaffVariables>({
     getEndpoint: (variables) => `/staff/${variables.id}`,
     method: "delete",

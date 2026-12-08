@@ -1,10 +1,11 @@
-const hasText = (...values: any[]) =>
+const hasText = (...values: unknown[]) =>
   values.some((value) => typeof value === "string" ? value.trim().length > 0 : Boolean(value));
 
-const hasItems = (...values: any[]) =>
+const hasItems = (...values: unknown[]) =>
   values.some((value) => Array.isArray(value) && value.some((item) => item && typeof item === "object"));
 
-export function getConsultationReportAvailability(record: any) {
+export function getConsultationReportAvailability(recordInput: unknown) {
+  const record = recordInput as Record<string, unknown> | null | undefined;
   const clinical = hasText(
     record?.observations_desc,
     record?.observations,
@@ -15,13 +16,13 @@ export function getConsultationReportAvailability(record: any) {
 
   const treatment = Boolean(record?.requiresTreatment || record?.requires_treatment) ||
     [record?.treatment_plans, record?.treatments, record?.treatmentPlans, record?.procedures]
-    .some((items) => Array.isArray(items) && items.some((item: any) => item && (
+    .some((items) => Array.isArray(items) && items.some((item: Record<string, unknown>) => item && (
       hasText(item.procedure, item.treatment_type, item.treatment, item.tooth, item.tooth_number) ||
       Number(item.cost || item.est_cost || 0) > 0
     )));
 
   const prescription = [record?.prescriptions, record?.prescription]
-    .some((items) => Array.isArray(items) && items.some((item: any) => item && hasText(
+    .some((items) => Array.isArray(items) && items.some((item: Record<string, unknown>) => item && hasText(
       item.medicine_id,
       item.medicine_name,
       item.medicineName,
@@ -35,7 +36,7 @@ export function getConsultationReportAvailability(record: any) {
     (Array.isArray(record?.rawXrays) && record.rawXrays.length > 0) ||
     (Array.isArray(record?.clinical_images) && record.clinical_images.length > 0) ||
     (Array.isArray(record?.attachments) &&
-      record.attachments.some((a: any) =>
+      (record.attachments as Record<string, unknown>[]).some((a) =>
         ((a?.file_type || a?.mimetype || "") as string).startsWith("image/"),
       ));
 

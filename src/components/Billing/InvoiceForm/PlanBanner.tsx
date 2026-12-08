@@ -1,4 +1,5 @@
-﻿import React from 'react';
+﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+import React from 'react';
 import { Building2, Users } from 'lucide-react';
 
 interface PlanBannerProps {
@@ -35,6 +36,7 @@ export const PlanBanner: React.FC<PlanBannerProps> = ({ plan, savings, dependent
           </p>
         )}
         <div className="flex flex-wrap gap-1.5 mt-2.5">
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           {(plan.benefits || []).slice(0, 3).map((b: any) => (
             <span key={b.id} className={`text-[9px] font-bold bg-card border px-2.5 py-1 rounded-full uppercase tracking-tighter ${isIndividual ? 'text-teal-700 border-teal-200' : 'text-primary border-primary/20'}`}>
               {b.description}

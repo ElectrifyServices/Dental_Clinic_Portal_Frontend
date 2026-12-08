@@ -2,7 +2,7 @@ import { useApiQuery } from "../useApiQuery";
 import apiClient from "../../services/apiClient";
 import { normalizePatient } from "../patients/usePatientDetailQuery";
 
-export function normalizeInvoice(payload: any, expectedId?: string) {
+export function normalizeInvoice(payload: unknown, expectedId?: string) {
   if (!payload) return null;
   let inv = payload?.responseObject?.data || payload?.data || payload?.invoice || payload;
 
@@ -12,7 +12,7 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
 
   if (Array.isArray(inv)) {
     if (expectedId) {
-      inv = inv.find((i: any) => i.id === expectedId || i.invoice_number === expectedId) || inv[0];
+      inv = inv.find((i: unknown) => i.id === expectedId || i.invoice_number === expectedId) || inv[0];
     } else {
       inv = inv[0];
     }
@@ -22,7 +22,7 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
 
   // Normalize items array
   const rawItems = inv.invoice_items || inv.invoiceItems || inv.items || [];
-  let parsedItems = rawItems.map((item: any) => {
+  const parsedItems = rawItems.map((item: unknown) => {
     const rate = Number(item.rate ?? item.unit_price ?? item.total_amount ?? item.billed_amount ?? 0);
     const quantity = Number(item.quantity ?? 1);
     const discountPct = Number(item.discount_value ?? item.item_discount ?? 0);
@@ -57,7 +57,7 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
     !!inv.is_corporate_billing ||
     hasNoPatientOrMember ||
     parsedItems.some(
-      (item: any) =>
+      (item: unknown) =>
         (item.description && item.description.startsWith("Employee Membership")) ||
         (item.item_type === "MEMBERSHIP" && !!item.billing_description_name) ||
         !!item.billing_description_name
@@ -78,7 +78,7 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
 
     if (!companyName) {
       const itemWithCompany = parsedItems.find(
-        (i: any) => i.billing_description_name || i.company_name
+        (i: unknown) => i.billing_description_name || i.company_name
       );
       if (itemWithCompany) {
         companyName =
@@ -89,20 +89,20 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
   }
 
   // Consolidate corporate membership items if present
-  const isCorporateItem = (item: any) =>
+  const isCorporateItem = (item: unknown) =>
     item.item_type === "MEMBERSHIP" ||
     (item.description && item.description.startsWith("Employee Membership")) ||
     (isCorporateInvoice && !!item.billing_description_name);
 
   const corpItems = parsedItems.filter(isCorporateItem);
-  const otherItems = parsedItems.filter((item: any) => !isCorporateItem(item));
+  const otherItems = parsedItems.filter((item: unknown) => !isCorporateItem(item));
 
   let items = parsedItems;
 
   if (corpItems.length > 0) {
     // Group corporate items by (billing_description_name or rate)
-    const groupedMap = new Map<string, any[]>();
-    corpItems.forEach((item: any) => {
+    const groupedMap = new Map<string, unknown[]>();
+    corpItems.forEach((item: unknown) => {
       const key = `${item.billing_description_name || companyName || 'Corporate Plan'}_${item.rate}`;
       if (!groupedMap.has(key)) {
         groupedMap.set(key, []);
@@ -110,8 +110,8 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
       groupedMap.get(key)!.push(item);
     });
 
-    const consolidatedCorpItems: any[] = [];
-    groupedMap.forEach((groupItems: any[]) => {
+    const consolidatedCorpItems: unknown[] = [];
+    groupedMap.forEach((groupItems: unknown[]) => {
       const totalQty = groupItems.reduce((acc, i) => acc + (i.quantity || 1), 0);
       const unitRate = groupItems[0].rate || (groupItems[0].total_amount ? groupItems[0].total_amount / (groupItems[0].quantity || 1) : 0);
       const discountPct = groupItems[0].discount_value || 0;
@@ -144,7 +144,7 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
   const taxVal = Number(inv.tax_percentage ?? inv.tax ?? 18);
   
   const subtotal = items.length > 0
-    ? items.reduce((sum: number, item: any) => sum + item.amount, 0)
+    ? items.reduce((sum: number, item: unknown) => sum + item.amount, 0)
     : Number(inv.subtotal ?? 0);
     
   const discountAmount = Number(inv.discount_amount ?? (inv.is_complimentary ? subtotal : (subtotal * discountVal) / 100));
@@ -170,7 +170,7 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
     isCorporateInvoice,
     companyName,
     phone: (() => {
-      let p = inv.phone || inv.patient_phone || (inv.patient?.phone) || (inv.member?.phone) || inv.member_phone || '';
+      const p = inv.phone || inv.patient_phone || (inv.patient?.phone) || (inv.member?.phone) || inv.member_phone || '';
       const cc = inv.country_code || inv.patient_country_code || (inv.patient?.country_code) || (inv.member?.country_code) || inv.member_country_code || '';
       if (!p) return '';
       if (p.startsWith('+')) return p;
@@ -197,9 +197,10 @@ export function normalizeInvoice(payload: any, expectedId?: string) {
   };
 }
 
-export function useInvoiceQuery(id: string, patientId?: string, isMember?: boolean, options?: any) {
-  const queryParams: any = { invoice_id: id };
+export function useInvoiceQuery(id: string, patientId?: string, isMember?: boolean, options?: unknown) {
+  const queryParams: unknown = { invoice_id: id };
   
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const query = useApiQuery<any>({
     queryKey: ["invoice", id],
     endpoint: `/invoice/history`,
@@ -222,7 +223,7 @@ export function useInvoiceQuery(id: string, patientId?: string, isMember?: boole
     rawData = rawData.invoices;
   }
   const allInvoices = Array.isArray(rawData)
-    ? rawData.map((inv: any) => normalizeInvoice(inv))
+    ? rawData.map((inv: unknown) => normalizeInvoice(inv))
     : rawData ? [normalizeInvoice(rawData)] : [];
 
   return {
@@ -233,7 +234,7 @@ export function useInvoiceQuery(id: string, patientId?: string, isMember?: boole
   };
 }
 
-export async function fetchInvoiceHistory(params?: any) {
+export async function fetchInvoiceHistory(params?: unknown) {
   const res = await apiClient.get("/invoice/history", { params });
   return res.data;
 }

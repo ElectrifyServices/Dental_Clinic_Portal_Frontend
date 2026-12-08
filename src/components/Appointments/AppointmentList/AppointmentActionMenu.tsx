@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useRef, useLayoutEffect, useState } from 'react';
 import { Edit, UserX, Trash2, UserCheck, MessageCircle, XCircle, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';

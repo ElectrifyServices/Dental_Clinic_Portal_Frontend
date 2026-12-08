@@ -3,7 +3,9 @@ import { useApiQuery } from "../useApiQuery";
 import { useApiMutation } from "../useApiMutation";
 
 // Query for fetching Allergies
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useAllergiesQuery = (options?: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["allergies"],
     endpoint: "/patientMedical/allergies",
@@ -16,6 +18,7 @@ export const useAllergiesQuery = (options?: any) => {
 export const useCreateAllergyMutation = () => {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, { allergy_name: string; is_custom: boolean }>({
     endpoint: "/patientMedical/allergies",
     method: "post",
@@ -31,6 +34,7 @@ export const useCreateAllergyMutation = () => {
 export const useDeleteAllergyMutation = () => {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, string>({
     getEndpoint: (id: string) => `/patientMedical/allergies/${id}`,
     method: "delete",

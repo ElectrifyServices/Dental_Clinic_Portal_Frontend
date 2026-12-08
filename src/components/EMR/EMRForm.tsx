@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useMemo, useState, useEffect } from "react";
-import { Save, FileText, Camera, Upload, Loader2 } from "lucide-react";
+import { Save, FileText, Upload, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -65,7 +66,7 @@ export function EMRForm({
     filters: { isDropdown: [true] as any } 
   });
   
-  const extractPatients = (data: any): any[] => {
+  const extractPatients = (data: any): unknown[] => {
     if (!data) return [];
     if (Array.isArray(data)) return data;
     if (data.responseObject !== undefined) {
@@ -95,6 +96,7 @@ export function EMRForm({
     const list = extractPatients(rawPatientsData);
     if (list.length > 0) return list;
     return extractPatients(allPatients);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rawPatientsData, allPatients]);
 
   const form = useForm<EmrFormData>({

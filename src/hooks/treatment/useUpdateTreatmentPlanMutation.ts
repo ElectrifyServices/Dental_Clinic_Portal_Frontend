@@ -51,30 +51,13 @@ export interface UpdateTreatmentPlanVariables {
 export function useUpdateTreatmentPlanMutation() {
   const queryClient = useQueryClient();
 
-  const buildFormData = (formData: FormData, data: any, parentKey?: string) => {
-    if (data === null || data === undefined) return;
-
-    if (data instanceof File) {
-      formData.append(parentKey || "", data);
-    } else if (Array.isArray(data)) {
-      data.forEach((val, i) => {
-        buildFormData(formData, val, `${parentKey}[${i}]`);
-      });
-    } else if (typeof data === "object" && !(data instanceof Date)) {
-      Object.keys(data).forEach((key) => {
-        buildFormData(formData, data[key], parentKey ? `${parentKey}[${key}]` : key);
-      });
-    } else {
-      formData.append(parentKey || "", String(data));
-    }
-  };
-
   return useApiMutation<TreatmentPlanResponse, UpdateTreatmentPlanVariables>({
     getEndpoint: (variables) => `/treatment/${variables.id}`,
     method: "patch",
     headers: getAuthHeaders,
     transformRequest: (variables) => {
       if (!variables.rawFiles || variables.rawFiles.length === 0) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { rawFiles, existingImages, ...rest } = variables;
         return rest;
       }
@@ -89,7 +72,7 @@ export function useUpdateTreatmentPlanMutation() {
       // Append all other fields — arrays go as JSON strings (API multipart convention)
       Object.keys(variables).forEach((key) => {
         if (key === "id" || key === "rawFiles" || key === "existingImages") return;
-        const val = (variables as any)[key];
+        const val = (variables as unknown as Record<string, unknown>)[key];
         if (val === undefined || val === null) return;
 
         if (Array.isArray(val)) {

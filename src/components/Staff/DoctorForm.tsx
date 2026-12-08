@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef } from "react";
 import {
   Save,
@@ -102,7 +103,7 @@ export function DoctorForm({ onClose, onSave, doctor }: DoctorFormProps) {
       email: doctor?.email ?? "",
       phone: doctor?.phone ? doctor.phone.replace(/^\+\d+/, "").slice(-10) : "",
       country_code: (doctor as any)?.country_code || (() => {
-        let rawPhone = doctor?.phone || "";
+        const rawPhone = doctor?.phone || "";
         if (rawPhone.startsWith("+")) {
           const codes = ["+91", "+1", "+44", "+971"];
           for (const c of codes) {
@@ -160,7 +161,7 @@ export function DoctorForm({ onClose, onSave, doctor }: DoctorFormProps) {
         const s = singleStaffData.data || singleStaffData;
  
         let normalizedRole = 'staff';
-        let rawRole = s.role?.name || s.role_id || s.role || 'staff';
+        const rawRole = s.role?.name || s.role_id || s.role || 'staff';
         if (rawRole.toLowerCase().includes('super')) normalizedRole = 'super_admin';
         else if (rawRole.toLowerCase().includes('admin')) normalizedRole = 'admin';
         else if (rawRole.toLowerCase().includes('doctor')) normalizedRole = 'doctor';
@@ -175,7 +176,7 @@ export function DoctorForm({ onClose, onSave, doctor }: DoctorFormProps) {
               permissions = normalizePermissions(rawPerms);
             }
           }
-        } catch (e) {
+        } catch {
           // Failed to parse permissions
         }
  
@@ -400,7 +401,7 @@ export function DoctorForm({ onClose, onSave, doctor }: DoctorFormProps) {
         try {
           const fallbackRoles = await fetchRolesList();
           currentApiRoles = fallbackRoles;
-        } catch (e) {
+        } catch {
           // Fallback role fetch failed
         }
       }

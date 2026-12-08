@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type React from "react";
 import { ClipboardList, ExternalLink, FileText, Loader2, Paperclip, Pill, Stethoscope } from "lucide-react";
 import { Button, Card, Modal } from "@/components/ui";

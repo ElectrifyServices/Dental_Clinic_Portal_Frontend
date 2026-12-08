@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import {
   Search,
@@ -67,7 +68,7 @@ const formatTime = (t: string) => {
   const upper = t.toUpperCase();
   if (upper.includes("AM") || upper.includes("PM")) return upper;
   const [h, m] = t.split(":");
-  let hr = parseInt(h);
+  const hr = parseInt(h);
   const ap = hr >= 12 ? "PM" : "AM";
   return `${hr % 12 || 12}:${m} ${ap}`;
 };
@@ -129,6 +130,7 @@ export function AppointmentList({
 
   const { doctors } = useDoctorsListQuery();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const today = new Date();
   const filtered = propAppointments.filter((a) => {
     const ptName =

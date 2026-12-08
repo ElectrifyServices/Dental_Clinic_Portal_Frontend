@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect } from "react";
-import { Layout, Calendar, CheckCircle, Clock, Hourglass } from "lucide-react";
+import { Layout, Calendar, CheckCircle, Hourglass } from "lucide-react";
 import { Modal, MetricCard } from "@/components/ui";
 import { Loading } from "@/components/ui/Loading";
 import { DoctorAvailability } from "./TodaySchedule/DoctorAvailability";
@@ -34,11 +35,13 @@ const STATUS_VARIANTS: Record<string, any> = {
 export function TodaySchedulePopup({
   onClose,
   appointments = [],
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   doctors = [],
   doctorAvailability = {},
   onToggleDoctorAvailability = () => { },
 }: TodaySchedulePopupProps) {
   const todayStr = getLocalDateString();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const todayAppointments = appointments.filter((apt) => apt.date === todayStr);
 
   const { data: pendingData, refetch: refetchPending, isFetching: isPendingFetching } = useSchedulePendingQuery();

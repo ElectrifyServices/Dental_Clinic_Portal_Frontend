@@ -3,6 +3,7 @@ import { useApiQuery } from "../useApiQuery";
 export function useEmployeeQuery(id?: string, options?: { enabled?: boolean }) {
   const enabled = (options?.enabled ?? true) && !!id;
   
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["member", id],
     endpoint: `/member/${id}`,

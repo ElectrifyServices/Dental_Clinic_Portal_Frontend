@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import apiClient from "../services/apiClient";
 import {
   parseApiResponse,

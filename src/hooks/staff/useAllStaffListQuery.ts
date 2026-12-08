@@ -3,7 +3,9 @@ import { getFileUrl } from "../../services/apiClient";
 import { useMemo } from "react";
 
 // Fetches ALL staff members (all roles) up to 1000 — used for edit lookups in ModalRegistry
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useAllStaffListQuery(options?: any) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const query = useApiQuery<any>({
     queryKey: ["allStaffList"],
     endpoint: "/staff/list",
@@ -16,20 +18,31 @@ export function useAllStaffListQuery(options?: any) {
   });
 
   const staffList = useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let rawList: any[] = [];
     const apiData = query.data;
 
     if (Array.isArray(apiData)) {
       rawList = apiData;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } else if (apiData && Array.isArray((apiData as any).responseObject?.data)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rawList = (apiData as any).responseObject.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } else if (apiData && Array.isArray((apiData as any).data?.staffs)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rawList = (apiData as any).data.staffs;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } else if (apiData && Array.isArray((apiData as any).data?.data)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rawList = (apiData as any).data.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } else if (apiData && Array.isArray((apiData as any).data)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rawList = (apiData as any).data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } else if (apiData && Array.isArray((apiData as any).staffs)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       rawList = (apiData as any).staffs;
     }
 

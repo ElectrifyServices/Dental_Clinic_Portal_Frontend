@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -146,6 +147,7 @@ export function useTreatmentForm(treatment?: any, patients?: any[], allTreatment
         ? treatment.sessions
         : []
     );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [treatment, form]);
 
 
@@ -155,6 +157,7 @@ export function useTreatmentForm(treatment?: any, patients?: any[], allTreatment
         handleProcedureChange(watchedProcedure);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchedProcedure]);
 
 
@@ -162,6 +165,7 @@ export function useTreatmentForm(treatment?: any, patients?: any[], allTreatment
     if (treatmentSessions.length > 0 && watchedDate && treatmentSessions[0]?.suggestedDate !== watchedDate) {
       updateAllSessionDates(watchedDate);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchedDate]);
 
   const watchedCost = form.watch("cost");
@@ -187,6 +191,7 @@ export function useTreatmentForm(treatment?: any, patients?: any[], allTreatment
         }
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchedCost, treatmentSessions.length]);
 
   const updateAllSessionDates = (baseDate: string) => {

@@ -8,8 +8,8 @@ import { useState, useEffect, useCallback } from 'react';
  * Data remains accessible during the active session across all components
  * but is NEVER persisted in the browser's unencrypted localStorage.
  */
-const inMemoryStore = new Map<string, any>();
-const initialValues = new Map<string, any>();
+const inMemoryStore = new Map<string, unknown>();
+const initialValues = new Map<string, unknown>();
 const listeners = new Map<string, Set<() => void>>();
 const purgedKeys = new Set<string>();
 

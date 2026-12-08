@@ -2,6 +2,7 @@ import React from "react";
 
 const COLORS = ["#0d9488", "#2563eb", "#7c3aed", "#db2777", "#ea580c", "#16a34a", "#0891b2", "#4f46e5"];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const getInitials = (name?: string): string => {
   const parts = (name || "").replace(/^(dr\.?|mr\.?|mrs\.?|ms\.?)\s+/i, "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -28,6 +29,7 @@ export const InitialsAvatar: React.FC<{ name?: string; className?: string }> = (
 );
 
 /** Inline SVG placeholder (data URI) used when a document image is missing or fails to load. */
+// eslint-disable-next-line react-refresh/only-export-components
 export const placeholderImage = (label: string, w = 400, h = 300): string =>
   "data:image/svg+xml;utf8," +
   encodeURIComponent(

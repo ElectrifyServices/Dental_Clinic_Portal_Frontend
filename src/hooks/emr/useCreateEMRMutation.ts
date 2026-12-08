@@ -11,6 +11,7 @@ export interface CreateEMRVariables {
 
 export function useCreateEMRMutation() {
   const queryClient = useQueryClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, FormData>({
     endpoint: "/medicalRecord",
     method: "post",

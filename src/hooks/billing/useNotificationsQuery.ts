@@ -10,8 +10,9 @@ export interface NotificationListParams {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useNotificationsQuery(params: NotificationListParams = {}, options?: any) {
-  const body: Record<string, any> = {
+  const body: Record<string, unknown> = {
     page: params.page ?? 1,
     limit: params.limit ?? 100,
   };
@@ -24,6 +25,7 @@ export function useNotificationsQuery(params: NotificationListParams = {}, optio
     body.filters = params.filters;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["notifications", body],
     endpoint: "/notifications/list",
@@ -38,11 +40,13 @@ export function useNotificationsQuery(params: NotificationListParams = {}, optio
   });
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useTotalSuccessNotificationsQuery(phone?: string, options?: any) {
-  const params: Record<string, any> = {};
+  const params: Record<string, unknown> = {};
   if (phone) {
     params.phone_no = phone;
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["notifications", "total-success", params.phone_no],
     endpoint: "/notifications/total-success",
@@ -57,7 +61,9 @@ export function useTotalSuccessNotificationsQuery(phone?: string, options?: any)
   });
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useNotificationTemplatesQuery(options?: any) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["notifications", "templates"],
     endpoint: "/notifications/templates",
@@ -71,11 +77,13 @@ export function useNotificationTemplatesQuery(options?: any) {
   });
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useTotalFailedNotificationsQuery(phone?: string, options?: any) {
-  const params: Record<string, any> = {};
+  const params: Record<string, unknown> = {};
   if (phone) {
     params.phone_no = phone;
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["notifications", "total-fail", params.phone_no],
     endpoint: "/notifications/total-fail",

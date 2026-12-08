@@ -1,6 +1,7 @@
 import { useApiQuery } from "../useApiQuery";
 
-export function useCorporateEmployeesBillingQuery(planId: string, options?: any) {
+export function useCorporateEmployeesBillingQuery(planId: string, options?: unknown) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["corporateEmployeesBilling", planId],
     endpoint: `/membershipPlan/${planId}/enrolled-employees`,

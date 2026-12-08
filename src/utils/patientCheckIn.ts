@@ -1,10 +1,14 @@
 import React from "react";
 
 export const processPatientCheckIn = (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   appointment: any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   patients: any[],
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setQueuedPatients: React.Dispatch<React.SetStateAction<any[]>>,
   handleUpdateAppointmentStatus: (id: string, status: string) => void,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setPendingCheckInAppt: React.Dispatch<any>,
   setShowPatientNotFound: React.Dispatch<React.SetStateAction<boolean>>
 ) => {

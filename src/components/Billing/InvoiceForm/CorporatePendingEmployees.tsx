@@ -16,10 +16,13 @@ import { Input } from "@/components/ui/Input";
 import { CorporateBulkSelectModal } from "./CorporateBulkSelectModal";
 
 interface CorporatePendingEmployeesProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   employees: any[];
   linkedItemIds: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onAdd: (item: any) => void;
   onRemove: (id: string) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onAddMultiple: (items: any[]) => void;
   onRemoveMultiple: (ids: string[]) => void;
 }
@@ -308,6 +311,7 @@ export const CorporatePendingEmployees: React.FC<
                             status: emp.status,
                             rawItem: emp,
                           };
+                          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
                           isSelected
                             ? onRemove(emp.enrollment_id)
                             : onAdd(invoiceItem);

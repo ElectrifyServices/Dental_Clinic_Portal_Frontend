@@ -25,6 +25,7 @@ export function useUpdateCorporatePlanMutation() {
   return useApiMutation<CreateCorporatePlanResponse, UpdateCorporatePlanVariables>({
     getEndpoint: (variables) => `/membershipPlan/${variables.id}`,
     method: "put",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ id: _id, ...rest }) => rest,
     options: {
       onSuccess: () => {

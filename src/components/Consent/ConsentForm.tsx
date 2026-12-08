@@ -241,6 +241,7 @@ export function ConsentForm({
     });
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _handlePatientChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedPatient = patients.find((p) => p.id === e.target.value);
     if (selectedPatient) {

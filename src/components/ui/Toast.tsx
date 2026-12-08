@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import * as React from "react";
 
 // Export standard toast object to trigger toast notifications
+// eslint-disable-next-line react-refresh/only-export-components
 export const toast = hotToast;
 
 // Pre-configured premium Toaster component matching the application design system

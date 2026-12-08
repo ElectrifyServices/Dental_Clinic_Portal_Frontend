@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { usePatientData } from "./usePatientData";
 import { useAppointmentData } from "./useAppointmentData";
 import { useInvoiceData } from "./useInvoiceData";
@@ -79,7 +80,7 @@ export const useAppData = (params?: {
         setTreatments((tt) =>
           tt.map((t) => {
             let modified = false;
-            let updated = { ...t };
+            const updated = { ...t };
             if (invoice.linkedItemIds.includes(t.id)) {
               updated.isBilled = true;
               modified = true;
@@ -105,7 +106,7 @@ export const useAppData = (params?: {
   const handleDeleteInvoice = async (id: string) => {
     try {
       await deleteInvoice({ id });
-    } catch (err) {
+    } catch {
       // Error handled by mutation options / Toast if any, or silently ignored here
     }
   };

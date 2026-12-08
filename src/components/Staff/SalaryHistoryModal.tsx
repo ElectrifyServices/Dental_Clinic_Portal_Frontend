@@ -47,7 +47,7 @@ export function SalaryHistoryModal({
           </div>
         ) : (
           <div className="space-y-3">
-            {history.map((payment: any, index: number) => {
+            {history.map((payment: unknown, index: number) => {
               const amount = payment.payment_amount || payment.amount || 0;
               const date = payment.payment_date || payment.date || new Date().toISOString();
               const mode = payment.payment_mode || payment.mode || "Unknown";

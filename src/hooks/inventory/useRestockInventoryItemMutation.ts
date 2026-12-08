@@ -11,6 +11,7 @@ export interface RestockInventoryItemPayload {
 export function useRestockInventoryItemMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, RestockInventoryItemPayload>({
     getEndpoint: (variables) => `/inventory/${variables.id}/restock`,
     method: "post",

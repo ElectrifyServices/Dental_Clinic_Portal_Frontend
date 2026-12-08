@@ -58,8 +58,10 @@ export interface FormRendererProps {
   /** Field metadata from JSON config */
   field: FormField;
   /** Current value from form state */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any;
   /** Called with (fieldName, newValue) when the field changes */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (name: string, value: any) => void;
   /** Validation error message */
   error?: string;
@@ -115,6 +117,7 @@ export function FormRenderer({
   ) => {
     const { type } = e.target as HTMLInputElement;
     const raw = e.target.value;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let parsed: any = raw;
     if (field.type === 'phone') {
       parsed = raw.replace(/[a-zA-Z]/g, "");
@@ -300,7 +303,9 @@ export function FormRenderer({
  */
 export interface SectionRendererProps {
   section: import('../../config/forms/schema').FormSection;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   values: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (name: string, value: any) => void;
   errors?: Record<string, string>;
   /**

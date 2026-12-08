@@ -9,6 +9,7 @@ export interface UpdateStaffStatusVariables {
 export function useUpdateStaffStatusMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, UpdateStaffStatusVariables>({
     getEndpoint: (variables) => `/staff/status/${variables.id}`,
     method: "patch",

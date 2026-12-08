@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../../ui/Dialog";
 import { Badge } from "../../ui/Badge";
-import { Loader2, MessageCircle, Clock, CheckCircle2, AlertCircle, FileText, User, Phone, Calendar, Hash, Tag, Send, ArrowDown, ArrowUp, File, Info } from "lucide-react";
+import { Loader2, MessageCircle, Clock, CheckCircle2, AlertCircle, User, Phone, Calendar, Hash, Tag, Send, ArrowDown, ArrowUp, File, Info } from "lucide-react";
 import { useWhatsAppHistoryQuery } from "../../../hooks/corporate/useWhatsAppHistoryQuery";
 import { formatPhoneWithCountryCode } from "../../../utils/phoneUtils";
 

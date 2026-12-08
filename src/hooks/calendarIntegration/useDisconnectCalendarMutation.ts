@@ -8,6 +8,7 @@ export interface DisconnectCalendarVariables {
 export function useDisconnectCalendarMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DisconnectCalendarVariables>({
     getEndpoint: (variables) => `/calendarIntegration/${variables.id}`,
     method: "delete",

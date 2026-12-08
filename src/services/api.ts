@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // API service layer for backend integration
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://mlhr8xj8-3000.inc1.devtunnels.ms/api';
 
@@ -34,6 +35,7 @@ class ApiService {
   async getPatient(id: string) {
     return this.request(`/patients/${id}`);
   }
+ 
 
   async createPatient(data: any) {
     return this.request('/patients', {
@@ -41,6 +43,7 @@ class ApiService {
       body: JSON.stringify(data),
     });
   }
+ 
 
   async updatePatient(id: string, data: any) {
     return this.request(`/patients/${id}`, {
@@ -53,6 +56,7 @@ class ApiService {
   async getAppointments() {
     return this.request('/appointments');
   }
+ 
 
   async createAppointment(data: any) {
     return this.request('/appointments', {
@@ -60,6 +64,7 @@ class ApiService {
       body: JSON.stringify(data),
     });
   }
+ 
 
   async updateAppointment(id: string, data: any) {
     return this.request(`/appointments/${id}`, {
@@ -73,6 +78,7 @@ class ApiService {
     const endpoint = patientId ? `/treatments?patientId=${patientId}` : '/treatments';
     return this.request(endpoint);
   }
+ 
 
   async createTreatment(data: any) {
     return this.request('/treatments', {
@@ -85,6 +91,7 @@ class ApiService {
   async getInvoices() {
     return this.request('/invoices');
   }
+ 
 
   async createInvoice(data: any) {
     return this.request('/invoices', {
@@ -97,6 +104,7 @@ class ApiService {
   async getInventory() {
     return this.request('/inventory');
   }
+ 
 
   async updateInventoryItem(id: string, data: any) {
     return this.request(`/inventory/${id}`, {

@@ -45,7 +45,9 @@ interface DoctorBookingProps {
   onBookAppointment: (doctorId: string, date?: Date, time?: string) => void;
   onViewAppointments: () => void;
   onViewCalendar: () => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onEditAppointment: (appointment: any) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   appointments: any[];
 }
 

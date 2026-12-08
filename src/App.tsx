@@ -27,6 +27,7 @@ import ConsultationPage from "./pages/ConsultationPage";
 import { BroadcastPage } from "./pages/BroadcastPage";
 import { CalendarIntegrationPage } from "./pages/CalendarIntegrationPage";
 import { CalendarIntegrationCallbackPage } from "./pages/CalendarIntegrationCallbackPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
  
 const PERMISSION_MAP: Record<string, string[]> = {
   dashboard: ["DASHBOARD"],
@@ -43,6 +44,7 @@ const PERMISSION_MAP: Record<string, string[]> = {
   "profit-sharing": ["PROFIT_SHARING"],
   membership: ["CORPORATE_PLANS", "MEMBERSHIP"],
   "lab-work": ["LAB_WORK"],
+  privacy: ["PATIENTS"],
 };
 function getDefaultRedirect(userPermissions: string[]): string {
   if (!userPermissions || userPermissions.length === 0) return "/patients";
@@ -121,6 +123,7 @@ function ProtectedRoutes() {
         <Route path="/lab-work" element={<GuardedRoute path="/lab-work" element={<LabWorkPage />} />} />
         <Route path="/membership" element={<GuardedRoute path="/membership" element={<CorporatePlansPage />} />} />
         <Route path="/broadcast" element={<GuardedRoute path="/broadcast" element={<BroadcastPage />} />} />
+        <Route path="/privacy" element={<GuardedRoute path="/privacy" element={<PrivacyPage />} />} />
         <Route path="/calendar-integration" element={<CalendarIntegrationPage />} />
         <Route path="/calendar-integration/callback" element={<CalendarIntegrationCallbackPage />} />
         <Route path="*" element={<Navigate to={defaultPath} replace />} />

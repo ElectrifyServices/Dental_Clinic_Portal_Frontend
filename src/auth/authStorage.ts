@@ -56,7 +56,7 @@ export const AuthStorage = {
     }
   },
 
-  saveCurrentUser: (user: any, remember: boolean) => {
+  saveCurrentUser: (user: unknown, remember: boolean) => {
     if (remember) {
       // Store in cookies (persistent)
       Cookies.set("current_user", JSON.stringify(user), authCookieOptions());
@@ -73,8 +73,7 @@ export const AuthStorage = {
     try {
       if (userFromCookie) return JSON.parse(userFromCookie);
       if (userFromSession) return JSON.parse(userFromSession);
-    } catch (error) {
-    }
+    } catch { /* ignore */ }
 
     return null;
   },
@@ -86,7 +85,7 @@ export const AuthStorage = {
     try {
       if (userFromCookie) return JSON.parse(userFromCookie);
       if (userFromSession) return JSON.parse(userFromSession);
-    } catch (error) {
+    } catch {
       AuthStorage.clear(); // Clear corrupt data
     }
 

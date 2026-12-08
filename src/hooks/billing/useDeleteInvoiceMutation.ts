@@ -8,6 +8,7 @@ export interface DeleteInvoiceVariables {
 export function useDeleteInvoiceMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteInvoiceVariables>({
     getEndpoint: (variables) => `/invoice/${variables.id}`,
     method: "delete",

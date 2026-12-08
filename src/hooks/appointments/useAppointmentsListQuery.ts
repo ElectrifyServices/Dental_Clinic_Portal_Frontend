@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 
 export interface AppointmentListParams {
@@ -37,7 +38,7 @@ export interface AppointmentListResponse {
   limit: number;
 }
 
-export function useAppointmentsListQuery(params: AppointmentListParams = {}, options?: any) {
+export function useAppointmentsListQuery(params: AppointmentListParams = {}, options?: Record<string, any>) {
   const body: Record<string, any> = {
     page: params.page ?? 1,
     limit: params.limit ?? 100,

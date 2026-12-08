@@ -8,6 +8,7 @@ export interface DeleteServiceDescriptionVariables {
 export function useDeleteServiceDescriptionMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteServiceDescriptionVariables>({
     getEndpoint: (variables) => `/billingDescription/${variables.id}`,
     method: "delete",

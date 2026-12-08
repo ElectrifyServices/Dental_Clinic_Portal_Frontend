@@ -138,7 +138,7 @@ export const LabWorkPage: React.FC = () => {
         toast.success("Lab work added successfully");
       }
       closeForm();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(err?.message || "Failed to save lab work");
     }
   };
@@ -157,7 +157,7 @@ export const LabWorkPage: React.FC = () => {
         try {
           await handleUpdateLabWorkStatus(id, newStatus);
           toast.success(`Marked as ${statusLabels[newStatus]} successfully`);
-        } catch (err: any) {
+        } catch (err: unknown) {
           toast.error(err?.message || "Failed to update status");
         }
       },

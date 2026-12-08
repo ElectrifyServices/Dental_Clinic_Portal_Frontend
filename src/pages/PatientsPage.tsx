@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { usePatientData } from "../hooks/usePatientData";
 import { useModal } from "../contexts/ModalContext";
@@ -8,7 +9,7 @@ import { toast, PageHeader } from "../components/ui";
 export const PatientsPage: React.FC = () => {
   const {
     patients,
-    handleSavePatient, handleDeletePatient, handleUpdatePatientStatus,
+    handleDeletePatient, handleUpdatePatientStatus,
     patientSearch, setPatientSearch,
     patientStatus, setPatientStatus,
     patientCategory, setPatientCategory,

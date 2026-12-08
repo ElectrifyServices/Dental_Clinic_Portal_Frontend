@@ -7,6 +7,7 @@ export interface SendSessionPrescriptionVariables {
 }
 
 export function useSendSessionPrescriptionMutation() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, SendSessionPrescriptionVariables>({
     getEndpoint: (variables) => `/treatment/${variables.id}/sessions/${variables.sessionId}/send-prescription`,
     method: "post",

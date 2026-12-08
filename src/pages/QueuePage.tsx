@@ -20,12 +20,12 @@ export const QueuePage: React.FC = () => {
   const { mutateAsync: updateConsultation } = useUpdateConsultationMutation();
 
   const activeDoctors = useMemo(
-    () => staffMembers.filter((s: any) => s.role === "doctor" || s.role === "admin"),
+    () => staffMembers.filter((s: unknown) => s.role === "doctor" || s.role === "admin"),
     [staffMembers]
   );
 
-  const handleSelectPatient = (p: any) => {
-    const bg = patients.find((bp: any) => bp.phone === p.patientPhone);
+  const handleSelectPatient = (p: unknown) => {
+    const bg = patients.find((bp: unknown) => bp.phone === p.patientPhone);
     setSelectedPatientForDiagnose({
       ...p,
       phone: p.patientPhone,
@@ -49,13 +49,13 @@ export const QueuePage: React.FC = () => {
     const cleanPhone = (phone || "").replace(/\D/g, "");
 
     const ex = (trimmedName && cleanPhone) ? patients.find(
-      (p: any) =>
+      (p: unknown) =>
         p.name.toLowerCase() === trimmedName.toLowerCase() &&
         p.phone.replace(/\D/g, "") === cleanPhone
     ) : null;
 
-    const fallbackDocId = dId || (activeDoctors.some((d: any) => d.id === state.user?.id) ? state.user?.id : activeDoctors[0]?.id) || "";
-    const fallbackDocName = dName || (activeDoctors.find((d: any) => d.id === fallbackDocId)?.name) || state.user?.name || "Doctor";
+    const fallbackDocId = dId || (activeDoctors.some((d: unknown) => d.id === state.user?.id) ? state.user?.id : activeDoctors[0]?.id) || "";
+    const fallbackDocName = dName || (activeDoctors.find((d: unknown) => d.id === fallbackDocId)?.name) || state.user?.name || "Doctor";
 
     if (ex) {
       setSelectedPatientForDiagnose({
@@ -121,15 +121,14 @@ export const QueuePage: React.FC = () => {
         queuedPatients={queuedPatients}
         onSelectPatient={handleSelectPatient}
         onUpdatePatientStatus={async (id: string, s: string) => {
-          setQueuedPatients((prev: any[]) =>
-            prev.map((p: any) => (p.id === id ? { ...p, status: s } : p))
+          setQueuedPatients((prev: unknown[]) =>
+            prev.map((p: unknown) => (p.id === id ? { ...p, status: s } : p))
           );
           const isExistingBackend = id && !String(id).startsWith("WALK-");
           if (isExistingBackend) {
             try {
-              await updateConsultation({ id, status: s } as any);
-            } catch (err) {
-            }
+              await updateConsultation({ id, status: s } as unknown);
+            } catch { /* ignore */ }
           }
         }}
         onDirectConsultation={handleDirectConsultation}

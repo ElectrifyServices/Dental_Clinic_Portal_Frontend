@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/Select";
 import React from "react";
-import { Clock, CheckCircle, Calendar as CalendarIcon } from "lucide-react";
+import { Clock, CheckCircle } from "lucide-react";
 
 interface FollowUpSchedulerProps {
   followUpRequired: boolean;
@@ -37,24 +38,11 @@ export function FollowUpScheduler({
   initialSelectedSlot,
   availableSlots,
   doctors,
-  onFollowUpRequiredChange,
   onDoctorChange,
   onDateChange,
   onSlotSelect,
-  onSchedule,
   errors = {}
 }: FollowUpSchedulerProps) {
-  const formatFollowUpDate = (dateStr: string) => {
-    try {
-      return new Date(dateStr).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long'
-      });
-    } catch {
-      return dateStr;
-    }
-  };
-
   const formatSlotTime = (time24: string) => {
     if (time24.includes('AM') || time24.includes('PM')) return time24;
     const [h, m] = time24.split(':');
@@ -66,7 +54,7 @@ export function FollowUpScheduler({
 
   const normalizeSlot = (s: string | null | undefined): string => {
     if (!s) return "";
-    let clean = s.trim().toUpperCase();
+    const clean = s.trim().toUpperCase();
     if (clean.includes("AM") || clean.includes("PM")) {
       const match = clean.match(/(\d+):(\d+)\s*(AM|PM)/);
       if (match) {

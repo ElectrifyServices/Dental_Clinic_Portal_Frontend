@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import { Percent, Tag, Gift, Star, CheckCircle, Settings2, Infinity as InfinityIcon, Sparkles, Zap, Baby } from 'lucide-react';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { PlanBenefitType, PlanBenefit, PlanCategory, CorporatePlanTier } from '../../../types';
 import { TREATMENT_LABELS } from '../../../utils/corporatePlan';
 
