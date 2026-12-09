@@ -20,8 +20,9 @@ import {
   Percent,
 } from "lucide-react";
 import { useState } from "react";
-import { Modal, Button, ContentCard, Badge, Loading } from "@/components/ui";
+import { Modal, Button, ContentCard, Badge, Loading, Textarea, toast } from "@/components/ui";
 import { useTreatmentPlanQuery } from "@/hooks/treatment/useTreatmentPlanQuery";
+import { useUpdateMembershipDiscountMutation } from "@/hooks/treatment/useUpdateMembershipDiscountMutation";
 import { ConsultationFeedback } from "./ConsultationFeedback";
 
 interface TreatmentViewerProps {
@@ -42,6 +43,9 @@ export function TreatmentViewer({
   onManageSessions,
 }: TreatmentViewerProps) {
   const [showConsultationFeedback, setShowConsultationFeedback] = useState(false);
+  const [showWaiveForm, setShowWaiveForm] = useState(false);
+  const [waiveReason, setWaiveReason] = useState("");
+  const updateMembershipDiscount = useUpdateMembershipDiscountMutation();
 
   // Fetch treatment data using the ID
   const { data: treatmentData, isLoading, error } = useTreatmentPlanQuery(treatmentId, {
@@ -501,7 +505,7 @@ export function TreatmentViewer({
                     <p className="text-xs text-muted-foreground mt-0.5">Enrolled Member: {treatment.membership_benefits.member_name}</p>
                   </div>
                   <Badge variant="indigo" className="px-2 py-0.5 text-[9px] font-black uppercase tracking-widest">
-                    Active
+                    {treatment.membership_discount_waived ? "Discount Waived" : "Active"}
                   </Badge>
                 </div>
               </div>
@@ -536,6 +540,118 @@ export function TreatmentViewer({
                 </div>
               </div>
             </div>
+            {(treatment.membership_discount_waive_enabled ||
+              treatment.membership_discount_waived) && (
+            <div
+              className={`mt-4 rounded-xl border p-4 ${
+                treatment.membership_discount_waived
+                  ? "bg-amber-50/60 border-amber-200"
+                  : "bg-card border-indigo-100/60"
+              }`}
+            >
+              {treatment.membership_discount_waived ? (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="space-y-1.5 text-xs">
+                    <p className="text-sm font-bold text-amber-800">
+                      Membership discount waived for this plan
+                    </p>
+                    <p className="text-foreground">
+                      <span className="font-semibold text-muted-foreground">Reason: </span>
+                      {treatment.membership_discount_waived_reason || "—"}
+                    </p>
+                    <p className="text-muted-foreground">
+                      Waived by {treatment.membership_discount_waived_by || "—"}
+                      {treatment.membership_discount_waived_at
+                        ? ` · ${new Date(treatment.membership_discount_waived_at).toLocaleString()}`
+                        : ""}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    loading={updateMembershipDiscount.isPending}
+                    onClick={() =>
+                      updateMembershipDiscount.mutate(
+                        { id: treatment.id, waived: false },
+                        {
+                          onSuccess: () => toast.success("Membership discount restored"),
+                          onError: (err: { message?: string }) =>
+                            toast.error(err?.message || "Failed to restore membership discount"),
+                        }
+                      )
+                    }
+                    className="h-9 shrink-0 px-4 text-xs font-bold"
+                  >
+                    Restore membership discount
+                  </Button>
+                </div>
+              ) : showWaiveForm ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-sm font-bold text-foreground">Don&apos;t give membership discount</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      This plan will be billed at full cost (plan discount, if any, still applies). A reason is required.
+                    </p>
+                  </div>
+                  <Textarea
+                    rows={3}
+                    value={waiveReason}
+                    onChange={(e) => setWaiveReason(e.target.value)}
+                    placeholder="Reason for not giving the membership discount"
+                    autoFocus
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowWaiveForm(false);
+                        setWaiveReason("");
+                      }}
+                      className="h-9 px-4 text-xs font-bold"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      disabled={!waiveReason.trim()}
+                      loading={updateMembershipDiscount.isPending}
+                      onClick={() =>
+                        updateMembershipDiscount.mutate(
+                          { id: treatment.id, waived: true, reason: waiveReason.trim() },
+                          {
+                            onSuccess: () => {
+                              toast.success("Membership discount waived");
+                              setShowWaiveForm(false);
+                              setWaiveReason("");
+                            },
+                            onError: (err: { message?: string }) =>
+                              toast.error(err?.message || "Failed to waive membership discount"),
+                          }
+                        )
+                      }
+                      className="h-9 px-4 text-xs font-bold"
+                    >
+                      Confirm
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-foreground">Membership discount</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Member discount is applied to this plan. You can choose not to give it.
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowWaiveForm(true)}
+                    className="h-9 shrink-0 px-4 text-xs font-bold"
+                  >
+                    Don&apos;t give membership discount
+                  </Button>
+                </div>
+              )}
+            </div>
+            )}
             {treatment.reason && (
               <div className="mt-4 p-3 bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 leading-relaxed">
                 <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">Reason for Complimentary Treatment</p>
