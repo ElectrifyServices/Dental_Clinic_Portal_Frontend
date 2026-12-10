@@ -110,11 +110,9 @@ export function AppointmentsSection({ period, startDate, endDate }: { period: st
               </div>
 
               {/* Heatmap rows */}
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               {heatmapProcessed.map((row: any) => (
                 <div key={row.day} className="grid gap-2 mb-2" style={{ gridTemplateColumns: `64px repeat(${dynamicHourLabels.length}, 1fr)` }}>
                   <div className="text-xs font-extrabold text-slate-700 flex items-center">{row.day}</div>
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   {(row.slots || []).map((slot: any, idx: number) => (
                     <HeatmapCell key={`${slot.hour}-${idx}`} count={slot.count} day={row.day} hour={slot.hour} />
                   ))}
