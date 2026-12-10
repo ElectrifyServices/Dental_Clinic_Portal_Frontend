@@ -127,6 +127,7 @@ export function mapFormDataToCreatePayload(
 
   // Referral & category
   if (formData.referredBy) payload.append('referred_by', formData.referredBy);
+  if (formData.guardianName?.trim()) payload.append('guardian_name', formData.guardianName.trim());
   const category = formData.category || "regular";
   payload.append('patient_category', CATEGORY_MAP[category] ?? category.toUpperCase());
 
@@ -192,7 +193,14 @@ export function mapFormDataToCreatePayload(
   }
 
   // Convert base64 signature to File
-  const signatureData = formData.patientSignature || formData.guardianSignature;
+  // On edit the saved signature (a URL) is loaded into patientSignature, so a newly drawn
+  // signature must win; otherwise it is silently dropped and the edit looks unsaved.
+  const isNewSignature = (value?: string) => Boolean(value?.startsWith('data:image'));
+  const signatureData = isNewSignature(formData.patientSignature)
+    ? formData.patientSignature
+    : isNewSignature(formData.guardianSignature)
+      ? formData.guardianSignature
+      : formData.patientSignature || formData.guardianSignature;
   if (signatureData && signatureData.startsWith('data:image')) {
     try {
       const arr = signatureData.split(',');

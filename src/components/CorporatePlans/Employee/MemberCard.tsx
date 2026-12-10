@@ -84,7 +84,6 @@ export const MemberCard: React.FC<MemberCardProps> = ({
             <h3 className="font-bold text-foreground text-sm truncate">{employee.name}</h3>
             <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
               <Phone className="w-3.5 h-3.5 opacity-60 flex-shrink-0" />
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               <span>{formatPhoneWithCountryCode(employee.phone, (employee as any).country_code || (employee as any).countryCode)}</span>
             </p>
           </div>

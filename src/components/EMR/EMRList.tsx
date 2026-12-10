@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Eye, Download, FileText } from 'lucide-react';
+import { Plus, Eye, FileText } from 'lucide-react';
 import { PageHeader, SearchInput, DataTable, Button, Pagination, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
 
 interface EMRRecord {
@@ -56,7 +56,7 @@ export function EMRList({
   onTypeFilterChange,
   onAddRecord,
   onViewRecord,
-  onExportRecord,
+  // onExportRecord is not used while the download button is hidden
   page,
   onPageChange,
   limit,
@@ -111,9 +111,11 @@ export function EMRList({
           <Button variant="outline" size="icon-sm" onClick={() => onViewRecord(r)} title="View Record">
             <Eye className="w-4 h-4 text-primary" />
           </Button>
+          {/* Download button is hidden for now. To bring it back, restore the Download icon import and onExportRecord, then uncomment:
           <Button variant="outline" size="icon-sm" onClick={() => onExportRecord(r)} title="Download Medical History PDF">
             <Download className="w-4 h-4 text-muted-foreground hover:text-primary" />
           </Button>
+          */}
         </div>
       )
     }

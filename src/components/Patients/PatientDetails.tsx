@@ -416,7 +416,6 @@ export function PatientDetails({
         </div>
       )}
       <div className="space-y-8">
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         <Tabs value={activeTab} onValueChange={(val: any) => setActiveTab(val)}>
           <TabsList className="w-full h-auto justify-start flex-wrap gap-1">
             {tabs.map((tab) => {

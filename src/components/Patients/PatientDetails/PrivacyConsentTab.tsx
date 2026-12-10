@@ -37,6 +37,7 @@ export const PrivacyConsentTab = ({ patient }: { patient: any }) => {
   const ledger = unwrap<any>(ledgerQ.data);
 
   const isMinor: boolean | null = ledger?.is_minor ?? null;
+  const reconfirmPurposes: string[] = ledger?.reconfirmation_required_purposes ?? [];
 
   const [consentModal, setConsentModal] = useState<{ purpose: string; status: "GRANTED" | "WITHDRAWN" } | null>(null);
   const [requestModal, setRequestModal] = useState(false);
@@ -78,6 +79,13 @@ export const PrivacyConsentTab = ({ patient }: { patient: any }) => {
           consent is not allowed. Withdrawing consent never needs a guardian.
         </div>
       )}
+      {reconfirmPurposes.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          This patient is now 18 or older. {reconfirmPurposes.map((p) => PURPOSE_LABEL[p] ?? p).join(", ")}{" "}
+          {reconfirmPurposes.length === 1 ? "was" : "were"} agreed by a guardian, so the patient needs to confirm{" "}
+          {reconfirmPurposes.length === 1 ? "it" : "them"} again. Use Reconfirm below.
+        </div>
+      )}
       {isMinor === null && (
         <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
           Date of birth is not recorded, so the system cannot tell whether guardian consent is needed.
@@ -107,7 +115,12 @@ export const PrivacyConsentTab = ({ patient }: { patient: any }) => {
                     {!row ? (
                       <StatusBadge variant="gray">Not recorded</StatusBadge>
                     ) : granted ? (
-                      <StatusBadge variant="green">Granted</StatusBadge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge variant="green">Granted</StatusBadge>
+                        {row.needs_reconfirmation && (
+                          <StatusBadge variant="amber">Reconfirm needed</StatusBadge>
+                        )}
+                      </div>
                     ) : (
                       <StatusBadge variant="red">Withdrawn</StatusBadge>
                     )}
@@ -126,9 +139,16 @@ export const PrivacyConsentTab = ({ patient }: { patient: any }) => {
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     {granted ? (
-                      <Button variant="destructive" size="sm" onClick={() => setConsentModal({ purpose, status: "WITHDRAWN" })}>
-                        Withdraw
-                      </Button>
+                      <>
+                        {row.needs_reconfirmation && (
+                          <Button size="sm" className="mr-2" onClick={() => setConsentModal({ purpose, status: "GRANTED" })}>
+                            Reconfirm
+                          </Button>
+                        )}
+                        <Button variant="destructive" size="sm" onClick={() => setConsentModal({ purpose, status: "WITHDRAWN" })}>
+                          Withdraw
+                        </Button>
+                      </>
                     ) : (
                       <Button
                         size="sm"

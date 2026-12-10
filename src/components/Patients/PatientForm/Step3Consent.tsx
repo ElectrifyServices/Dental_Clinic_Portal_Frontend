@@ -191,7 +191,7 @@ export const Step3Consent: React.FC<Step3Props> = ({
                           guardianSignature: dataUrl,
                         }))
                       }
-                      defaultValue={formData.guardianSignature}
+                      defaultValue={formData.guardianSignature || formData.patientSignature}
                     />
                     {formData.guardianSignature && (
                       <div className="flex items-center gap-1.5 mt-2 text-xs text-muted-foreground bg-muted/50 w-max px-2 py-1 rounded-md border border-border">

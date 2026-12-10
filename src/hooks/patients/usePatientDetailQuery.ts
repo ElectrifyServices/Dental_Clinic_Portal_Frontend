@@ -82,6 +82,7 @@ export function normalizePatient(payload: Any) {
     // Consents & Images
     consentFormUrl: p.consent_form_url || p.consentFormUrl || '',
     patientSignature: p.consent_signature_url || p.patientSignature || '',
+    guardianName: p.guardian_name || p.guardianName || '',
     dentalFiles: (p.images || []).map((img: Any) => ({
       id: img.id,
       name: img.file_name,

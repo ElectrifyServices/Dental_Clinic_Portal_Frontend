@@ -94,6 +94,7 @@ export function DoctorScheduleManager({
   const [schedule, setSchedule] = useState<WorkingHours>(EMPTY_SCHEDULE);
   const [settings, setSettings] = useState({ duration: 30, bufferTime: 5 });
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [errorDay, setErrorDay] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({});
 
@@ -128,6 +129,7 @@ export function DoctorScheduleManager({
 
   // ── Start time handler ──
   const handleStartTimeChange = (dayKey: string, newStart: string) => {
+    setErrorDay((d) => (d === dayKey ? null : d));
     setSchedule((prev) => ({
       ...prev,
       [dayKey]: { ...prev[dayKey], startTime: newStart },
@@ -136,6 +138,7 @@ export function DoctorScheduleManager({
 
   // ── End time handler ──
   const handleEndTimeChange = (dayKey: string, newEnd: string) => {
+    setErrorDay((d) => (d === dayKey ? null : d));
     setSchedule((prev) => ({
       ...prev,
       [dayKey]: { ...prev[dayKey], endTime: newEnd },
@@ -149,6 +152,7 @@ export function DoctorScheduleManager({
 
   // ── Generic day field handler (isWorking, breakStart, breakEnd) ───────────
   const handleDayChange = (dayKey: string, field: string, value: any) => {
+    setErrorDay((d) => (d === dayKey ? null : d));
     setSchedule((prev) => ({
       ...prev,
       [dayKey]: { ...prev[dayKey], [field]: value },
@@ -182,6 +186,7 @@ export function DoctorScheduleManager({
   // ── Save ──────────────────────────────────────────────────────────────────
   const handleSave = async () => {
     setSaveError(null);
+    setErrorDay(null);
 
     // Validate that all checked working days have start/end times and complete break times if configured
     for (const [dayKey, day] of Object.entries(schedule)) {
@@ -189,11 +194,19 @@ export function DoctorScheduleManager({
         const capitalizedDay = dayKey.charAt(0).toUpperCase() + dayKey.slice(1);
         
         if (!day.startTime || !day.endTime) {
+          setErrorDay(dayKey);
           setSaveError(`Please select both Start Time and End Time for ${capitalizedDay}.`);
           return;
         }
-        
+
+        if (timeToMins(day.endTime) <= timeToMins(day.startTime)) {
+          setErrorDay(dayKey);
+          setSaveError(`End Time must be after Start Time for ${capitalizedDay}.`);
+          return;
+        }
+
         if ((day.breakStart && !day.breakEnd) || (!day.breakStart && day.breakEnd)) {
+          setErrorDay(dayKey);
           setSaveError(`Please configure both Break Start and Break End times for ${capitalizedDay}, or clear both.`);
           return;
         }
@@ -314,8 +327,11 @@ export function DoctorScheduleManager({
                 return (
                   <div
                     key={day.key}
+                    ref={errorDay === day.key ? (el) => el?.scrollIntoView({ behavior: "smooth", block: "center" }) : undefined}
                     className={`p-4 border rounded-2xl transition-all ${
-                      isWorking ? "border-primary/20 bg-card" : "border-border bg-muted/20 opacity-60"
+                      errorDay === day.key
+                        ? "border-destructive bg-destructive/5 ring-2 ring-destructive/20"
+                        : isWorking ? "border-primary/20 bg-card" : "border-border bg-muted/20 opacity-60"
                     }`}
                   >
                     {/* Day header */}
@@ -343,6 +359,13 @@ export function DoctorScheduleManager({
                         </span>
                       </Label>
                     </div>
+
+                    {errorDay === day.key && saveError && (
+                      <div className="flex items-center gap-2 mb-3 text-destructive text-xs font-bold">
+                        <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>{saveError}</span>
+                      </div>
+                    )}
 
                     {isWorking && (
                       <div className="space-y-3 animate-in fade-in duration-300">
