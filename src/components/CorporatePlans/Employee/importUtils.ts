@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as XLSX from 'xlsx';
 import { CorporateEmployee, CorporatePlan } from '../../../types';
 
@@ -72,9 +73,8 @@ export function parseXlsx(file: File, plans: CorporatePlan[]): Promise<{ rows: P
   });
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function downloadTemplate(plans?: CorporatePlan[]) {
-  const activePlanCode = plans && plans.length > 0 ? (plans[0].code || plans[0].id) : 'DENTAL-BASIC-2024';
-  const activeCompanyName = plans && plans.length > 0 ? (plans[0].companyName || 'electrify') : 'Tata Consultancy Services';
 
   const ws = XLSX.utils.aoa_to_sheet([
     ['name', 'country_code', 'phone', 'email', 'gender', 'plan_code', 'date_of_birth'],

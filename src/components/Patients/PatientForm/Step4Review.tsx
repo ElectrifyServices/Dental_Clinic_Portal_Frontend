@@ -1,4 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { writeSafe } from "@/utils/sanitizeHtml";
 import React from "react";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { User, Phone, Heart, ClipboardCheck, CheckCircle, ShieldCheck } from "lucide-react";
 import { calculateAge } from "./utils";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -7,6 +10,11 @@ import { useMedicalHistoriesQuery } from "../../../hooks/patients/useMedicalHist
 import { useAllergiesQuery } from "../../../hooks/patients/useAllergiesQuery";
 import { getFileUrl } from "../../../services/apiClient";
 import { formatPhoneWithCountryCode } from "@/utils/phoneUtils";
+
+const isMinorDob = (dob: string): boolean => {
+  const age = calculateAge(dob);
+  return age > 0 && age < 18;
+};
 
 interface Step4Props {
   formData: any;
@@ -24,7 +32,7 @@ const DentalFileThumbnail: React.FC<{ file: any; index: number }> = ({ file, ind
     if (typeof src === 'string' && src.startsWith('data:')) {
       const win = window.open();
       if (win) {
-        win.document.write(`
+        writeSafe(win, `
           <!DOCTYPE html>
           <html>
             <head>
@@ -537,8 +545,8 @@ export const Step4Review: React.FC<Step4Props> = ({ formData, isCheckIn, corpora
               <div className="p-3 bg-secondary/20 border border-secondary rounded-xl mt-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold text-primary/60 uppercase tracking-widest">
-                    {formData.guardianSignature ? "Guardian Signature" : "Patient Signature"}
-                    {formData.guardianName && formData.guardianSignature ? ` (${formData.guardianName})` : ""}
+                    {formData.guardianSignature || isMinorDob(formData.dateOfBirth) ? "Guardian Signature" : "Patient Signature"}
+                    {formData.guardianName && (formData.guardianSignature || isMinorDob(formData.dateOfBirth)) ? ` (${formData.guardianName})` : ""}
                   </span>
                   <Badge
                     variant="outline"
@@ -549,7 +557,10 @@ export const Step4Review: React.FC<Step4Props> = ({ formData, isCheckIn, corpora
                 </div>
                 <div className="bg-card rounded-lg p-2 border border-secondary shadow-inner min-h-[4.5rem] flex items-center justify-center">
                   {(() => {
-                    const signature = formData.patientSignature || formData.guardianSignature;
+                    // A signature drawn just now (data URL) wins over the saved one loaded on edit.
+                    const signature = formData.guardianSignature?.startsWith("data:image")
+                      ? formData.guardianSignature
+                      : formData.patientSignature || formData.guardianSignature;
                     const isValidSig = signature && signature !== "null" && signature !== "undefined" && signature !== "";
                     if (isValidSig) {
                       return (

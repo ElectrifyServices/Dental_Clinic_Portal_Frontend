@@ -96,6 +96,7 @@ export function GlobalSearch() {
     });
 
     return matched.slice(0, 8);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, navigate]);
 
   const close = useCallback(() => {
@@ -180,7 +181,7 @@ export function GlobalSearch() {
                 </div>
               )}
               <div className="pb-1.5">
-                {items.map((result, idx) => {
+                {items.map((result) => {
                   const globalIdx = results.findIndex((r) => r.id === result.id);
                   const Icon = result.icon;
                   return (

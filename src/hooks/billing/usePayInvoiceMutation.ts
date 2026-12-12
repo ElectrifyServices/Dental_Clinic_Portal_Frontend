@@ -10,6 +10,7 @@ export interface PayInvoiceVariables {
 export function usePayInvoiceMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, PayInvoiceVariables>({
     getEndpoint: (variables) => `/invoice/mark-paid/${variables.id}`,
     method: "patch",

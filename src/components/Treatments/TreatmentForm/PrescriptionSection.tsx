@@ -53,35 +53,35 @@ export function PrescriptionSection({
 
   const medicinesList = React.useMemo(() => {
     if (!rawMedicines) return [];
-    let list: any[] = [];
+    let list: unknown[] = [];
     if (Array.isArray(rawMedicines)) {
       list = rawMedicines;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).responseObject?.data?.data)) {
-      list = (rawMedicines as any).responseObject.data.data;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).responseObject?.data)) {
-      list = (rawMedicines as any).responseObject.data;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).responseObject)) {
-      list = (rawMedicines as any).responseObject;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).data?.data)) {
-      list = (rawMedicines as any).data.data;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).data)) {
-      list = (rawMedicines as any).data;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).list)) {
-      list = (rawMedicines as any).list;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).medicines)) {
-      list = (rawMedicines as any).medicines;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).items)) {
-      list = (rawMedicines as any).items;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).records)) {
-      list = (rawMedicines as any).records;
-    } else if (rawMedicines && Array.isArray((rawMedicines as any).results)) {
-      list = (rawMedicines as any).results;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).responseObject?.data?.data)) {
+      list = (rawMedicines as unknown).responseObject.data.data;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).responseObject?.data)) {
+      list = (rawMedicines as unknown).responseObject.data;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).responseObject)) {
+      list = (rawMedicines as unknown).responseObject;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).data?.data)) {
+      list = (rawMedicines as unknown).data.data;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).data)) {
+      list = (rawMedicines as unknown).data;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).list)) {
+      list = (rawMedicines as unknown).list;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).medicines)) {
+      list = (rawMedicines as unknown).medicines;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).items)) {
+      list = (rawMedicines as unknown).items;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).records)) {
+      list = (rawMedicines as unknown).records;
+    } else if (rawMedicines && Array.isArray((rawMedicines as unknown).results)) {
+      list = (rawMedicines as unknown).results;
     }
     return list;
   }, [rawMedicines]);
 
   const selectOptions = React.useMemo(() => {
-    const opts = medicinesList.map((m: any) => ({
+    const opts = medicinesList.map((m: unknown) => ({
       label: m.name || m.label || m.medicine_name || (typeof m === "string" ? m : ""),
       // Always prefer the UUID field; never fall back to name string
       value: m.id || m._id || m.uuid || m.medicine_id || m.value || (typeof m === "string" ? m : ""),
@@ -124,7 +124,7 @@ export function PrescriptionSection({
   const handleDeleteMedicine = async () => {
     if (!confirmDeleteName) return;
     const name = confirmDeleteName;
-    const found = medicinesList.find((m: any) => m.name === name);
+    const found = medicinesList.find((m: unknown) => m.name === name);
     const id = found?.id || found?._id || name;
     setDeletingId(name);
     try {

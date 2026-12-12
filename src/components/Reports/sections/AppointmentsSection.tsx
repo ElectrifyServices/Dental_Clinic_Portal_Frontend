@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import { Activity, Calendar, CheckCircle, Clock, Target } from 'lucide-react';
 import { MetricCard, ContentCard } from '@/components/ui';

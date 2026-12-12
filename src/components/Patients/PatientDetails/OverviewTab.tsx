@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import {
   User,
@@ -33,7 +34,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             year: "numeric",
           })
         : String(visitVal);
-    } catch (e) {
+    } catch {
       return String(visitVal);
     }
   };

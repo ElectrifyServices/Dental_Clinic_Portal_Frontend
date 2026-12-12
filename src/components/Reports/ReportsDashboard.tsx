@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from 'react';
 import {
-  BarChart3, TrendingUp, Users, Calendar, Download,
+  BarChart3, Users, Calendar, Download,
   Package, Building2, Loader2,
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
@@ -45,6 +46,7 @@ const REPORT_TABS = [
   // { id: 'revenue',     label: 'Revenue',     icon: TrendingUp,   color: 'from-emerald-500 to-teal-600'     },
 ];
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function ReportsDashboard({ patients, appointments, treatments, invoices }: any) {
   const [period, setPeriod]   = useState('month');
   const [activeTab, setTab]   = useState('patients');

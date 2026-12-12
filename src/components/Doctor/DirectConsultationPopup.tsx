@@ -1,9 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useMemo } from "react";
 import {
   User,
   Phone,
   Search,
-  AlertCircle,
   UserPlus,
   Stethoscope,
   Calendar,
@@ -44,10 +44,6 @@ export function DirectConsultationPopup({
   onClose,
   onPatientFound,
   onRegisterNew,
-  patients,
-  doctors: dummyDoctors, // alias to avoid confusion
-  appointments,
-  doctorAvailability,
 }: DirectConsultationPopupProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -92,7 +88,7 @@ export function DirectConsultationPopup({
       const hour12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
       const time12 = `${hour12}:${m} ${ampm}`;
 
-      let isPast = false;
+      const isPast = false;
 
       return {
         time24,
@@ -102,6 +98,7 @@ export function DirectConsultationPopup({
         disabled: slot.disabled === true,
       };
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slotsData, selectedDate, todayStr]);
 
   useEffect(() => {

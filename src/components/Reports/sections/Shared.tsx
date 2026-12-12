@@ -56,6 +56,7 @@ function getRangeForPeriod(period: string): { startDate: string; endDate: string
 // Always builds a complete filter payload: timeRange + startDate + endDate.
 // - custom   -> dates come from the date pickers
 // - presets  -> dates derived from the selected period
+// eslint-disable-next-line react-refresh/only-export-components
 export function getFilterPayload(period: string, startDate?: string, endDate?: string) {
   if (period === 'custom') {
     return {

@@ -153,14 +153,14 @@ export function useStaffData(params?: { search?: string; role?: string; enabled?
   const handleDeleteStaff = async (id: string) => {
     try {
       await deleteStaffMutation({ id });
-    } catch (_e) { /* the mutation surfaces its own error toast */
+    } catch { /* the mutation surfaces its own error toast */
     }
   };
 
   const handleUpdateStaffStatus = async (id: string, status: "ACTIVE" | "INACTIVE") => {
     try {
       await updateStatusMutation({ id, status });
-    } catch (_e) { /* the mutation surfaces its own error toast */
+    } catch { /* the mutation surfaces its own error toast */
     }
   };
 

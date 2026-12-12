@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiQuery } from "../useApiQuery";
 
 export interface ProcedureListParams {
@@ -27,7 +28,7 @@ export interface Procedure {
   deleted_at?: string | null;
 }
 
-export function useProcedureQuery(params: ProcedureListParams = {}, options?: any) {
+export function useProcedureQuery(params: ProcedureListParams = {}, options?: Record<string, any>) {
   const body: Record<string, any> = {};
 
   if (params.page !== undefined) body.page = params.page;

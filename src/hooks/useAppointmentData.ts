@@ -7,6 +7,55 @@ import { useRestoreAppointmentStatusMutation } from './appointments/useRestoreAp
 import { useDebounce } from './useDebounce';
 import { toast } from '../components/ui';
 
+interface AppointmentRaw {
+  [key: string]: unknown;
+  id?: unknown;
+  patient_name?: unknown;
+  patientName?: unknown;
+  patient_phone?: unknown;
+  patientPhone?: unknown;
+  doctor?: { name?: unknown; id?: unknown };
+  doctorName?: unknown;
+  date?: unknown;
+  start_time_ist?: unknown;
+  start_time?: unknown;
+  time?: unknown;
+  specific_treatment?: unknown;
+  treatment?: unknown;
+  treatment_type?: unknown;
+  treatmentType?: unknown;
+  treatment_cost?: unknown;
+  cost?: unknown;
+  fee?: unknown;
+  status?: string;
+  concern?: unknown;
+  patientConcern?: unknown;
+  notes?: unknown;
+  doctor_id?: unknown;
+  patient_id?: unknown;
+  slot_duration_mins?: unknown;
+  duration?: unknown;
+}
+
+interface PaginationInfo {
+  current_page: number;
+  page_limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
+interface ApiEnvelope {
+  pagination?: PaginationInfo;
+  appointments?: AppointmentRaw[];
+  data?: AppointmentRaw[] & { pagination?: PaginationInfo; appointments?: AppointmentRaw[]; data?: AppointmentRaw[] };
+  responseObject?: { data?: { pagination?: PaginationInfo } };
+}
+
+interface ApiError {
+  response?: { data?: { message?: string } };
+  message?: string;
+}
+
 export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boolean; includeNoShow?: boolean }) {
   const queryClient = useQueryClient();
   const [apptSearch, setApptSearch] = useState('');
@@ -26,7 +75,7 @@ export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boole
   const debouncedSearch = useDebounce(apptSearch, 500);
 
   const apptFilters = useMemo(() => {
-    const f: any = {};
+    const f: Record<string, string[]> = {};
     if (selectedDate && apptFilter !== 'week' && apptFilter !== 'all') {
       f.date = [selectedDate];
     }
@@ -64,14 +113,14 @@ export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boole
   }, { enabled: isEnabled, refetchOnMount: 'always' });
 
   const pagination = useMemo(() => {
-    if (apiResponse && (apiResponse as any).pagination) {
-      return (apiResponse as any).pagination;
+    if (apiResponse && (apiResponse as ApiEnvelope).pagination) {
+      return (apiResponse as ApiEnvelope).pagination;
     }
-    if (apiResponse && (apiResponse as any).data?.pagination) {
-      return (apiResponse as any).data.pagination;
+    if (apiResponse && (apiResponse as ApiEnvelope).data?.pagination) {
+      return (apiResponse as ApiEnvelope).data!.pagination;
     }
-    if (apiResponse && (apiResponse as any).responseObject?.data?.pagination) {
-      return (apiResponse as any).responseObject.data.pagination;
+    if (apiResponse && (apiResponse as ApiEnvelope).responseObject?.data?.pagination) {
+      return (apiResponse as ApiEnvelope).responseObject!.data!.pagination;
     }
     
     // Fallback if not found
@@ -95,21 +144,21 @@ export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boole
 
   const { mutateAsync: restoreStatus } = useRestoreAppointmentStatusMutation();
 
-  const parseAppointments = (response: any) => {
-    let rawList: any[] = [];
+  const parseAppointments = (response: unknown) => {
+    let rawList: AppointmentRaw[] = [];
     if (Array.isArray(response)) {
-      rawList = response;
-    } else if (response && Array.isArray((response as any).appointments)) {
-      rawList = (response as any).appointments;
-    } else if (response && Array.isArray((response as any).data?.appointments)) {
-      rawList = (response as any).data.appointments;
-    } else if (response && Array.isArray((response as any).data?.data)) {
-      rawList = (response as any).data.data;
-    } else if (response && Array.isArray((response as any).data)) {
-      rawList = (response as any).data;
+      rawList = response as AppointmentRaw[];
+    } else if (response && Array.isArray((response as ApiEnvelope).appointments)) {
+      rawList = (response as ApiEnvelope).appointments!;
+    } else if (response && Array.isArray((response as ApiEnvelope).data?.appointments)) {
+      rawList = (response as ApiEnvelope).data!.appointments!;
+    } else if (response && Array.isArray((response as ApiEnvelope).data?.data)) {
+      rawList = (response as ApiEnvelope).data!.data!;
+    } else if (response && Array.isArray((response as ApiEnvelope).data)) {
+      rawList = (response as ApiEnvelope).data!;
     }
 
-    return rawList.map((a: any) => ({
+    return rawList.map((a) => ({
       ...a,
       id: a.id,
       patientName: a.patient_name || a.patientName,
@@ -134,7 +183,8 @@ export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boole
   const appointments = useMemo(() => parseAppointments(apiResponse), [apiResponse]);
   const noShowAppointments = useMemo(() => parseAppointments(noShowApiResponse), [noShowApiResponse]);
 
-  const handleSaveAppointment = (appointment: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleSaveAppointment = (appointment: unknown) => {
     // This is handled by mutations now, but keeping dummy functions for backwards compatibility of context definition
   };
 
@@ -147,7 +197,8 @@ export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boole
       try {
         await markNoShow({ id, cancelled_reason: cancelledReason || "" });
         toast.success("Appointment marked as No-Show!");
-      } catch (err: any) {
+      } catch (e) {
+        const err = e as ApiError;
         toast.error(err?.response?.data?.message || err?.message || "Failed to mark as no-show");
       }
     } else {
@@ -163,7 +214,8 @@ export function useAppointmentData(params?: { enabled?: boolean; loadAll?: boole
         const apiStatus = statusMap[status] || status.toUpperCase().replace(/-/g, '_');
         await restoreStatus({ id, status: apiStatus });
         toast.success(`Appointment status updated to ${status}!`);
-      } catch (err: any) {
+      } catch (e) {
+        const err = e as ApiError;
         toast.error(err?.response?.data?.message || err?.message || "Failed to update status");
       }
     }

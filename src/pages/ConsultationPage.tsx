@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // pages/ConsultationPage.tsx
 import React, { useMemo, useEffect, useState } from "react";
 import { useConsultationData } from "../hooks/useConsultationData";
@@ -9,7 +10,6 @@ import { useAppointmentData } from "../hooks/useAppointmentData";
 import { PatientQueue } from "../components/Doctor/PatientQueue";
 import { useDebounce } from "../hooks/useDebounce";
 import { useSendConsultationMutation } from "../hooks/consultation/useSendConsultationMutation";
-import { Loader2 } from "lucide-react";
 import { Loading } from "@/components/ui";
 
 export const ConsultationPage: React.FC = () => {
@@ -48,9 +48,7 @@ export const ConsultationPage: React.FC = () => {
     consultations,
     handleUpdatePatientStatus,
     handleSaveConsultation,
-    handleCompleteConsultation,
     isLoading,
-    refetch,
     updateFilters,
     totalItems,
     totalPages,

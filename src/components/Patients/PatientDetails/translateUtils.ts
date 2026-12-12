@@ -60,17 +60,3 @@ export const translations = {
       "તમારી ડિજિટલ પ્રિસ્ક્રિપ્શન જોવા અને ડોક્ટર સાથે ચેટ કરવા માટે ગૂગલ પ્લે સ્ટોર પરથી 'HealthPlix' એપ ડાઉનલોડ કરો અને QR કોડ સ્કેન કરો.",
   },
 };
-
-export const translateValue = async (val: string, targetLang: string) => {
-  if (!val || targetLang === "en") return val;
-
-  try {
-    const response = await fetch(
-      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(val)}`,
-    );
-    const data = await response.json();
-    return data[0].map((x: any) => x[0]).join("");
-  } catch (error) {
-    return val;
-  }
-};

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useMemo, useRef } from "react";
 import { FileText, ArrowLeft } from "lucide-react";
 import {
@@ -33,6 +34,7 @@ interface Prescription {
   instructions?: string;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 interface ConsultationRecord {
   id: number;
   patientName: string;
@@ -182,7 +184,7 @@ export default function ConsultationHistoryModal({
         toothChartState: consultationData.toothChartState || {},
       });
       toast.success("PDF Downloaded successfully!", { id: toastId });
-    } catch (error) {
+    } catch {
       toast.error("Failed to generate PDF", { id: toastId });
     }
   };
@@ -250,7 +252,7 @@ export default function ConsultationHistoryModal({
         // If the deleted record is currently open in detail view, go back to list
         if (selectedRecord?.id === deleteConfirmId) setSelectedRecord(null);
         // History modal stays open — NO onClose() call here
-      } catch (error) {
+      } catch {
         toast.error("Failed to delete consultation record");
       } finally {
         setIsDeleting(false);

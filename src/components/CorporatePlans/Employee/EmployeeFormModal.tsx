@@ -2,14 +2,8 @@ import React, { useState, useEffect } from "react";
 import {
   User,
   CheckCircle,
-  Users,
-  Plus,
   Trash2,
-  UserPlus,
-  Edit,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+  } from "lucide-react";
 import {
   Modal,
   Button,
@@ -21,14 +15,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Card,
   ContentCard,
   Loading,
 } from "../../ui";
 import {
   CorporateEmployee,
   CorporatePlan,
-  PlanDependent,
   CoverageType,
 } from "../../../types";
 import { useFormConfig } from "../../../hooks/useFormConfig";
@@ -72,6 +64,7 @@ const EMPTY_EMP = (): Partial<CorporateEmployee> => ({
   eligible_date: new Date().toISOString().split("T")[0],
   isActive: true,
   coverageType: "self",
+  isLifetime: false,
 });
 
 interface PendingDependent {
@@ -116,7 +109,7 @@ export function EmployeeFormModal({
     Record<string, boolean>
   >({});
   // Family members from API response — populated when editing
-  const [apiDependents, setApiDependents] = useState<any[]>([]);
+  const [apiDependents, setApiDependents] = useState<unknown[]>([]);
 
   const [formCountryCode, setFormCountryCode] = useState("+91");
   const [focusedField, setFocusedField] = useState<"name" | "phone" | null>(null);
@@ -147,14 +140,14 @@ export function EmployeeFormModal({
     page: 1,
     limit: 100,
     search: debouncedSearch || undefined,
-    filters: { isDropdown: [true] as any },
+    filters: { isDropdown: [true] as unknown },
   }, {
     enabled: !!debouncedSearch.trim(),
     staleTime: 0,
     refetchOnMount: "always",
   });
 
-  const extractPatients = (data: any): any[] => {
+  const extractPatients = (data: unknown): unknown[] => {
     if (!data) return [];
     if (Array.isArray(data)) return data;
     const target = data.responseObject !== undefined ? data.responseObject : data;
@@ -171,7 +164,7 @@ export function EmployeeFormModal({
 
   const apiPatients = React.useMemo(() => {
     const rawList = extractPatients(rawPatientsData);
-    return rawList.map((p: any) => ({
+    return rawList.map((p: unknown) => ({
       ...p,
       id: p.id || p.patient_id,
       name: p.name || p.full_name || p.patient_name || "",
@@ -189,7 +182,7 @@ export function EmployeeFormModal({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSelectPatient = (p: any) => {
+  const handleSelectPatient = (p: unknown) => {
     const pName = p.name || p.full_name || p.patient_name || "";
     const rawPhone = p.phone || p.mobile || p.mobile_number || p.patient_phone || "";
 
@@ -233,6 +226,7 @@ export function EmployeeFormModal({
   const renderPatientDropdown = () => {
     if (!focusedField) return null;
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const searchTerm = focusedField === "name"
       ? (form.name || "").toLowerCase().trim()
       : (form.phone || "").toLowerCase().trim();
@@ -260,7 +254,7 @@ export function EmployeeFormModal({
           </div>
         ) : filteredPatients.length > 0 ? (
           <ul className="max-h-52 overflow-y-auto p-1 divide-y divide-border/20">
-            {filteredPatients.map((p: any, idx: number) => {
+            {filteredPatients.map((p: unknown, idx: number) => {
               const pCode = p.country_code || p.countryCode || "+91";
               return (
                 <li
@@ -300,6 +294,7 @@ export function EmployeeFormModal({
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }, []);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isDateInPast = React.useMemo(() => {
     if (!form.eligible_date) return false;
     return form.eligible_date < todayStr;
@@ -309,6 +304,7 @@ export function EmployeeFormModal({
   const createEmployeeMutation = useCreateEmployeeMutation();
   const updateEmployeeMutation = useUpdateEmployeeMutation();
   const addDependentMutation = useAddDependentMutation();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const removeDependentMutation = useRemoveDependentMutation();
   const updateDependentMutation = useUpdateDependentMutation();
   const deleteEmployeeMutation = useDeleteEmployeeMutation();
@@ -329,22 +325,26 @@ export function EmployeeFormModal({
   );
 
   const maxDependents = selectedPlan
-    ? Number((selectedPlan as any).family_coverage_limit) ||
-    Number((selectedPlan as any).familyCoverageLimit) ||
+    ? Number((selectedPlan as unknown).family_coverage_limit) ||
+    Number((selectedPlan as unknown).familyCoverageLimit) ||
     Number(selectedPlan.limit) ||
     Number(selectedPlan.maxDependents) ||
     0
     : 0;
+
+  // The plan's coverage limit counts the primary member too, so family
+  // members allowed = limit - 1.
+  const maxFamilyMembers = Math.max(maxDependents - 1, 0);
 
   // Merge API-fetched family members with localStorage dependents (deduplicate by id)
   const mergedDependents = React.useMemo(() => {
     const localDeps = existingDependents || [];
     if (!apiDependents.length) return localDeps;
     // Prefer API data; supplement with any local-only entries not yet in API
-    const apiIds = new Set(apiDependents.map((d: any) => d.id));
+    const apiIds = new Set(apiDependents.map((d: unknown) => d.id));
     const localOnly = localDeps.filter((d) => !apiIds.has(d.id));
     return [
-      ...apiDependents.map((d: any) => {
+      ...apiDependents.map((d: unknown) => {
         let depPhone = d.phone || "";
         let depCountryCode = "+91";
         if (depPhone.startsWith("+")) {
@@ -375,7 +375,8 @@ export function EmployeeFormModal({
   const totalDependents =
     (mergedDependents?.length ?? 0) + pendingDependents.length;
 
-  const empCfgAny = empCfg as any;
+  const empCfgAny = empCfg as unknown;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const personalSection = React.useMemo(() => {
     const sec = empCfg.sections?.find((s) => s.id === "personal");
     if (!sec) return undefined;
@@ -387,6 +388,7 @@ export function EmployeeFormModal({
       ),
     };
   }, [empCfg]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const employmentSection = empCfg.sections?.find((s) => s.id === "employment");
   const eligibilitySection = empCfg.sections?.find(
     (s) => s.id === "eligibility",
@@ -406,15 +408,15 @@ export function EmployeeFormModal({
             raw;
 
           const activeEnrollment =
-            empData.enrollments?.find((en: any) => en.status === "ACTIVE") ||
+            empData.enrollments?.find((en: unknown) => en.status === "ACTIVE") ||
             empData.enrollments?.[0];
           const planId = activeEnrollment?.plan_id || editEmp.corporatePlanId || "";
           const plan = activePlans.find((p) => p.id === planId);
           const expiryDate = activeEnrollment?.expiry_date || "";
 
           let rawPhone = empData.phone || editEmp.phone || "";
-          let parsedCountryCode = empData.country_code || (editEmp as any)?.country_code || "+91";
-          if (!empData.country_code && !(editEmp as any)?.country_code && rawPhone.startsWith("+")) {
+          let parsedCountryCode = empData.country_code || (editEmp as unknown)?.country_code || "+91";
+          if (!empData.country_code && !(editEmp as unknown)?.country_code && rawPhone.startsWith("+")) {
             const codes = ["+91", "+1", "+44", "+971"];
             for (const c of codes) {
               if (rawPhone.startsWith(c)) {
@@ -458,6 +460,7 @@ export function EmployeeFormModal({
               empData.status === "ACTIVE" ||
               (empData.status === undefined ? editEmp.isActive : false),
             patientId: empData.patient_id || editEmp.patientId,
+            isLifetime: !!activeEnrollment?.is_lifetime,
             coverageType: (
               (empData.family_members?.length > 0 || editEmp.dependents?.length > 0)
                 ? "family"
@@ -472,8 +475,8 @@ export function EmployeeFormModal({
         } else {
           // Fallback: use the editEmp object directly while API loads
           let rawPhone = editEmp.phone || "";
-          let parsedCountryCode = (editEmp as any)?.country_code || "+91";
-          if (!(editEmp as any)?.country_code && rawPhone.startsWith("+")) {
+          let parsedCountryCode = (editEmp as unknown)?.country_code || "+91";
+          if (!(editEmp as unknown)?.country_code && rawPhone.startsWith("+")) {
             const codes = ["+91", "+1", "+44", "+971"];
             for (const c of codes) {
               if (rawPhone.startsWith(c)) {
@@ -533,7 +536,7 @@ export function EmployeeFormModal({
   }, [maxDependents, showForm, mergedDependents?.length]);
 
 
-  const handleFormChange = (name: string, value: any) => {
+  const handleFormChange = (name: string, value: unknown) => {
     if (name === "name") {
       value = typeof value === 'string' ? value.replace(/[^a-zA-Z\s]/g, "") : value;
       value = typeof value === 'string' ? value.replace(/(^\w|\s\w)/g, (m) => m.toUpperCase()) : value;
@@ -550,11 +553,11 @@ export function EmployeeFormModal({
           plan.family_coverage_limit || plan.familyCoverageLimit || plan.limit;
         const benefitsSummary =
           plan.benefits
-            ?.map((b: any) => b.description || b.benifit_label)
+            ?.map((b: unknown) => b.description || b.benifit_label)
             .join(", ") || "No specific benefits listed";
-        const benefitsArray = plan.benefits?.map((b: any) => b.description || b.benifit_label).filter(Boolean) || [];
+        const benefitsArray = plan.benefits?.map((b: unknown) => b.description || b.benifit_label).filter(Boolean) || [];
         const planType =
-          (plan as any).plan_type || plan.planCategory || "Unknown";
+          (plan as unknown).plan_type || plan.planCategory || "Unknown";
         return {
           label: plan.name,
           value: plan.id,
@@ -589,7 +592,8 @@ export function EmployeeFormModal({
     return !Object.keys(errs).length;
   };
 
-  const handleEditDependent = (dep: any, isExisting: boolean) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleEditDependent = (dep: unknown, isExisting: boolean) => {
     setEditingDepId(isExisting ? dep.id : dep.tempId);
     setAddDepForm({
       tempId: isExisting ? dep.id : dep.tempId,
@@ -636,16 +640,18 @@ export function EmployeeFormModal({
     if (!validateForm()) return;
     const plan = activePlans.find((p) => p.id === form.corporatePlanId);
     const companyNameVal = plan?.companyName || "Individual";
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const coverageTypeVal = form.coverageType === "family" ? "FAMILY" : "SELF";
 
     if (!editEmp) {
       try {
-        const transformedBody: any = {
+        const transformedBody: unknown = {
           plan_id: form.corporatePlanId!,
           name: form.name!,
           phone: form.phone!,
           country_code: formCountryCode,
           status: form.isActive !== false ? "ACTIVE" : "INACTIVE",
+          is_lifetime: !!form.isLifetime,
         };
 
         if (form.patientId) {
@@ -687,7 +693,7 @@ export function EmployeeFormModal({
           isActive: form.isActive !== false,
           patientId: form.patientId || undefined,
           coverageType: form.coverageType || "self",
-        } as any;
+        } as unknown;
         onSave(emp);
         queryClient.invalidateQueries({ queryKey: ["corporatePlans"] });
         queryClient.invalidateQueries({ queryKey: ["member"] });
@@ -706,7 +712,7 @@ export function EmployeeFormModal({
           origin: { x: 0.9, y: 0.6 },
           angle: 120,
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         const apiError =
           err?.response?.data?.responseStatusList?.statusList?.[0]
             ?.statusDesc ||
@@ -720,13 +726,16 @@ export function EmployeeFormModal({
       }
     } else {
       try {
-        const transformedBody: any = {
+        const transformedBody: unknown = {
           id: editEmp.id,
           plan_id: form.corporatePlanId!,
           name: form.name!,
           phone: form.phone!,
           country_code: formCountryCode,
           status: form.isActive !== false ? "ACTIVE" : "INACTIVE",
+          // Only sent once the member's saved choice has loaded, so an early
+          // save can never switch a lifetime member back.
+          ...(form.isLifetime !== undefined && { is_lifetime: form.isLifetime }),
         };
 
         if (form.patientId) {
@@ -766,7 +775,7 @@ export function EmployeeFormModal({
           isActive: form.isActive !== false,
           patientId: form.patientId || editEmp?.patientId || undefined,
           coverageType: form.coverageType || "self",
-        } as any;
+        } as unknown;
         onSave(emp);
         queryClient.invalidateQueries({ queryKey: ["corporatePlans"] });
         queryClient.invalidateQueries({ queryKey: ["member"] });
@@ -785,7 +794,7 @@ export function EmployeeFormModal({
           origin: { x: 0.9, y: 0.6 },
           angle: 120,
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         const apiError =
           err?.response?.data?.responseStatusList?.statusList?.[0]
             ?.statusDesc ||
@@ -803,7 +812,7 @@ export function EmployeeFormModal({
   if (!showForm) return null;
 
   const coverageLimitReached =
-    totalDependents >= maxDependents && maxDependents > 0;
+    totalDependents >= maxFamilyMembers && maxFamilyMembers > 0;
 
   return (
     <Modal
@@ -944,7 +953,9 @@ export function EmployeeFormModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                   {planOptions.map((opt) => {
                     const isSelected = form.corporatePlanId === opt.value;
+                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
                     const isExpanded = !!expandedBenefits[opt.value];
+                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
                     const benefits =
                       opt.benefitsArray?.length > 0
                         ? opt.benefitsArray
@@ -1045,6 +1056,30 @@ export function EmployeeFormModal({
                   {formErrors.corporatePlanId}
                 </p>
               )}
+
+              <Label
+                htmlFor="member-lifetime"
+                className={`mt-4 flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                  form.isLifetime
+                    ? "border-primary bg-primary/5"
+                    : "border-border bg-background hover:border-primary/40"
+                }`}
+              >
+                <Input
+                  id="member-lifetime"
+                  type="checkbox"
+                  checked={!!form.isLifetime}
+                  disabled={editEmp ? form.isLifetime === undefined : false}
+                  onChange={(e) => handleFormChange("isLifetime", e.target.checked)}
+                  className="mt-0.5 w-4 h-4 shrink-0 rounded border-border text-primary"
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-bold text-foreground">Lifetime membership</span>
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    Valid till the plan's end date, whether the plan is monthly, quarterly or yearly.
+                  </span>
+                </span>
+              </Label>
             </div>
           </ContentCard>
 
@@ -1066,7 +1101,7 @@ export function EmployeeFormModal({
         </div>
 
         {/* Dependents — only shown when plan allows dependents */}
-        {maxDependents > 0 && (
+        {maxFamilyMembers > 0 && (
           <div className="bg-card/50 rounded-2xl border border-border/80 shadow-sm overflow-hidden">
             <div className="p-5 space-y-4">
               <div className="flex items-center justify-between">
@@ -1075,7 +1110,7 @@ export function EmployeeFormModal({
                     Family Members (Optional)
                   </Label>
                   <p className="text-[11px] text-muted-foreground mt-0.5 font-semibold">
-                    {totalDependents} / {maxDependents} added
+                    {totalDependents} / {maxFamilyMembers} added
                   </p>
                 </div>
               </div>
@@ -1083,7 +1118,7 @@ export function EmployeeFormModal({
               {/* Existing (saved) dependents */}
               {mergedDependents && mergedDependents.length > 0 && (
                 <div className="space-y-2">
-                  {mergedDependents.map((dep: any) => (
+                  {mergedDependents.map((dep: unknown) => (
                     <div
                       key={dep.id}
                       className="flex items-center justify-between bg-muted/30 rounded-xl px-4 py-3 border border-border"
@@ -1322,8 +1357,8 @@ export function EmployeeFormModal({
 
               {coverageLimitReached && (
                 <p className="text-[11px] text-amber-600 font-semibold bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
-                  Maximum {maxDependents} dependent
-                  {maxDependents !== 1 ? "s" : ""} allowed for this plan.
+                  Maximum {maxFamilyMembers} dependent
+                  {maxFamilyMembers !== 1 ? "s" : ""} allowed for this plan.
                 </p>
               )}
             </div>

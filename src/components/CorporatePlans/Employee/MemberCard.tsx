@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import {
   Phone, Users, User, Building2, MoreHorizontal,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   Edit2, ArrowRightLeft, Trash2, ChevronDown, ChevronUp, MessageCircle, Activity, Ban, Wallet
 } from 'lucide-react';
 import { CorporateEmployee, CorporatePlan } from '../../../types';
@@ -44,14 +46,17 @@ const AVATAR_COLORS = [
 export const MemberCard: React.FC<MemberCardProps> = ({
   employee,
   plans,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isExpanded,
   onToggleExpand,
   onEdit,
-  onChangePlan,
+  // onChangePlan (Change Plan disabled for now)
   onDelete,
   onToggleStatus,
   isStatusPending,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onEditDependent,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onDeleteDependent,
   onWhatsAppHistory,
   onBenefitUsage,
@@ -120,9 +125,10 @@ export const MemberCard: React.FC<MemberCardProps> = ({
               <DropdownMenuItem onSelect={onEdit}>
                 <Edit2 className="w-4 h-4 mr-2 text-primary" /> Edit Member
               </DropdownMenuItem>
+              {/* Change Plan disabled for now.
               <DropdownMenuItem onSelect={onChangePlan}>
                 <ArrowRightLeft className="w-4 h-4 mr-2" /> Change Plan
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               {/* Resend Invoice disabled for now.
               <DropdownMenuItem onSelect={onResendInvoice}>
                 <Send className="w-4 h-4 mr-2 text-violet-600" /> Resend Invoice

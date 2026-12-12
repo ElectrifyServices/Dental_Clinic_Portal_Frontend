@@ -18,6 +18,7 @@ export interface CreateLabWorkVariables {
 export function useCreateLabWorkMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, CreateLabWorkVariables>({
     endpoint: "/labWork",
     method: "post",
@@ -32,7 +33,7 @@ export function useCreateLabWorkMutation() {
 
       Object.keys(variables).forEach((key) => {
         if (key === "documents") return;
-        const val = (variables as any)[key];
+        const val = (variables as unknown as Record<string, unknown>)[key];
         if (val === undefined || val === null) return;
         if (key === "work_tooth_no" && Array.isArray(val)) {
           val.forEach((item) => {

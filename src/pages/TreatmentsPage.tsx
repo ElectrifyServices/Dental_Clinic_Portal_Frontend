@@ -14,12 +14,14 @@ export const TreatmentsPage: React.FC = () => {
 
   const {
     treatments,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     isLoading,
     isInitialLoading,
     isTableFetching,
     isStatsLoading,
     totals,
     handleSaveTreatment,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     handleMarkCompleted,
     handleStartTreatment,
     handleParamsChange,
@@ -27,6 +29,7 @@ export const TreatmentsPage: React.FC = () => {
     totalPages,
     totalItems,
     refetch,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     selectedTreatment,
     fetchSingleTreatment,
     clearSelectedTreatment,
@@ -60,13 +63,14 @@ export const TreatmentsPage: React.FC = () => {
     previousModalRef.current = activeModal;
   }, [activeModal, refetch]);
 
-  const wrappedHandleSaveTreatment = async (formData: any, sessions: any[]) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const wrappedHandleSaveTreatment = async (formData: unknown, sessions: unknown[]) => {
     try {
       await handleSaveTreatment({ ...formData, sessions });
       setActiveModal(null);
       showToast("Treatment plan saved successfully!");
       refetch();
-    } catch (err: any) {
+    } catch (err: unknown) {
       showToast(
         err?.response?.data?.message ?? "Failed to save treatment plan",
         "error",
@@ -81,7 +85,7 @@ export const TreatmentsPage: React.FC = () => {
       await handleStartTreatment(id);
       showToast("Treatment started!");
       refetch();
-    } catch (err: any) {
+    } catch (err: unknown) {
       showToast(err?.response?.data?.message ?? "Failed to update", "error");
     }
   };

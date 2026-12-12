@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useRef, useState } from 'react';
 import { X, Download, AlertTriangle, CheckCircle, PartyPopper } from 'lucide-react';
 import { FileUploadZone, DataTable, Badge, PlanBadge, Button } from '../../ui';
@@ -52,7 +53,7 @@ export function EmployeeImportTab({ plans, activePlans, setTab, onBulkSave }: Em
     setImporting(true);
     try {
       const payload = {
-        members: valid.map((r, i) => {
+        members: valid.map((r) => {
           const matchedPlan = activePlans.find(p => p.id === r.corporatePlanId);
           const planCodeToUse = matchedPlan ? matchedPlan.code : r.corporatePlanId;
           

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef } from "react";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
@@ -29,7 +30,6 @@ import {
   User,
   Camera,
   X,
-  CheckCircle,
 } from "lucide-react";
 
 interface Step1Props {
@@ -231,7 +231,7 @@ export const Step1BasicInfo: React.FC<Step1Props> = ({
           videoRef.current.srcObject = stream;
         }
       }, 100);
-    } catch (err) {
+    } catch {
       alert("Unable to access camera. Please check permissions.");
     }
   };

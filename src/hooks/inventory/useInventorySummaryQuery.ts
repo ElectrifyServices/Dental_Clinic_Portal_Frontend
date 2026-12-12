@@ -10,7 +10,7 @@ export interface InventorySummary {
   }>;
 }
 
-export function useInventorySummaryQuery(options?: any) {
+export function useInventorySummaryQuery(options?: Record<string, unknown>) {
   return useApiQuery<InventorySummary>({
     queryKey: ["inventorySummary"],
     endpoint: "/inventory/summary",

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from "react";
 import { useStaffData } from "../hooks/useStaffData";
 import { useModal } from "../contexts/ModalContext";

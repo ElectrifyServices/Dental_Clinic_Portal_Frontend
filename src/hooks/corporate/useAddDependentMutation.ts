@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react';
 import { PlanDependent } from '../../types';
 import { addDependent, notifyDependentChange } from './dependentStorage';

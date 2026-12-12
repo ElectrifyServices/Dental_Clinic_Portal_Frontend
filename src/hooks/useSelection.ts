@@ -7,7 +7,7 @@ interface UseSelectionOptions<T> {
 
 export function useSelection<T>({
   initialSelected = [],
-  getKey = (item) => (item as any).id || (item as any),
+  getKey = (item) => (item as { id?: string | number }).id || (item as unknown as string | number),
 }: UseSelectionOptions<T> = {}) {
   const [selectedMap, setSelectedMap] = useState<Record<string | number, T>>(() => {
     const map: Record<string | number, T> = {};

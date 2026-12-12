@@ -5,6 +5,11 @@ import { useAvailabilityOverridesQuery } from "@/hooks/staff/useAvailabilityOver
 import { useCreateAvailabilityOverrideMutation } from "@/hooks/staff/useCreateAvailabilityOverrideMutation";
 import { useDeleteAvailabilityOverrideMutation } from "@/hooks/staff/useDeleteAvailabilityOverrideMutation";
 
+interface CaughtError {
+  message?: string;
+  response?: { data?: { message?: string; error?: string } };
+}
+
 interface BlockTimeModalProps {
   doctorId: string;
   doctorName?: string;
@@ -62,7 +67,8 @@ export function BlockTimeModal({ doctorId, doctorName, date, onClose }: BlockTim
       setStartTime("");
       setEndTime("");
       setReason("");
-    } catch (err: any) {
+    } catch (err_caught) {
+      const err = err_caught as CaughtError;
       setError(err?.message || "Failed to add block");
     }
   };
@@ -70,7 +76,8 @@ export function BlockTimeModal({ doctorId, doctorName, date, onClose }: BlockTim
   const handleRemove = async (overrideId: string) => {
     try {
       await deleteOverride.mutateAsync({ doctorId, overrideId });
-    } catch (err: any) {
+    } catch (err_caught) {
+      const err = err_caught as CaughtError;
       setError(err?.message || "Failed to remove block");
     }
   };

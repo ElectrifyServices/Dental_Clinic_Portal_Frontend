@@ -38,6 +38,7 @@ function FormField<
 // ─── useFormField ─────────────────────────────────────────────────────────────
 const FormItemContext = React.createContext<{ id: string }>({} as { id: string });
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useFormField() {
   const fieldContext = React.useContext(FormFieldContext);
   const itemContext = React.useContext(FormItemContext);

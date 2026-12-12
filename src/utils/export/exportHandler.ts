@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export const downloadExcelFromBlob = async (blobData: any, filename: string) => {
   let finalBlob = blobData;
 

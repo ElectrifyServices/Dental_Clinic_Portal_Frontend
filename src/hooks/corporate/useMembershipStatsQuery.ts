@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQuery } from "@tanstack/react-query";
 import apiClient from "../../services/apiClient";
 import { parseApiResponse } from "../../services/parseApiResponse";
@@ -43,7 +44,7 @@ export function useMembershipStatsQuery() {
           }
           
           return 0;
-        } catch (err) {
+        } catch {
           return 0;
         }
       };

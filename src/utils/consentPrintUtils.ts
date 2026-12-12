@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import logoDefault from "../logo.png";
 
 export function printConsentForm(form: any, logoUrl: string | null) {

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Plus, Stethoscope, Pill, Camera, CreditCard, Calendar, Eye, Download, FileText } from 'lucide-react';
-import { PageHeader, SearchInput, DataTable, StatusBadge, Button, Pagination, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
+import { useState } from 'react';
+import { Plus, Eye, FileText } from 'lucide-react';
+import { PageHeader, SearchInput, DataTable, Button, Pagination, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui';
 
 interface EMRRecord {
   id: string;
@@ -17,7 +17,7 @@ interface EMRRecord {
   attachments?: string[];
   doctorId?: string;
   doctorName: string;
-  timeline?: any[];
+  timeline?: unknown[];
 }
 
 interface EMRListProps {
@@ -36,30 +36,6 @@ interface EMRListProps {
   totalPages?: number;
   totalItems?: number;
 }
-
-const TYPE_META: Record<string, { label: string; icon: React.ReactNode; variant: 'blue' | 'green' | 'violet' | 'amber' | 'indigo' | 'gray' }> = {
-  consultation: { label: 'Consultation', icon: <Stethoscope className="w-3.5 h-3.5" />, variant: 'blue' },
-  prescription: { label: 'Prescription', icon: <Pill className="w-3.5 h-3.5" />, variant: 'green' },
-  'treatment-plan': { label: 'Treatment Plan', icon: <FileText className="w-3.5 h-3.5" />, variant: 'violet' },
-  'treatment-note': { label: 'Treatment Note', icon: <FileText className="w-3.5 h-3.5" />, variant: 'indigo' },
-  'clinical-observation': { label: 'Clinical Obs.', icon: <FileText className="w-3.5 h-3.5" />, variant: 'blue' },
-  'dental-chart-record': { label: 'Dental Chart', icon: <FileText className="w-3.5 h-3.5" />, variant: 'amber' },
-  'x-ray': { label: 'X-Ray', icon: <Camera className="w-3.5 h-3.5" />, variant: 'amber' },
-  'cbct-scan': { label: 'CBCT Scan', icon: <Camera className="w-3.5 h-3.5" />, variant: 'amber' },
-  'intraoral-photo': { label: 'Intraoral Photo', icon: <Camera className="w-3.5 h-3.5" />, variant: 'amber' },
-  'lab-report': { label: 'Lab Report', icon: <FileText className="w-3.5 h-3.5" />, variant: 'violet' },
-  'procedure-record': { label: 'Procedure', icon: <FileText className="w-3.5 h-3.5" />, variant: 'indigo' },
-  'surgery-record': { label: 'Surgery', icon: <FileText className="w-3.5 h-3.5" />, variant: 'indigo' },
-  'implant-record': { label: 'Implant', icon: <FileText className="w-3.5 h-3.5" />, variant: 'indigo' },
-  'follow-up-note': { label: 'Follow-up', icon: <FileText className="w-3.5 h-3.5" />, variant: 'blue' },
-  'medical-history-update': { label: 'Medical History', icon: <FileText className="w-3.5 h-3.5" />, variant: 'violet' },
-  'billing-record': { label: 'Billing Record', icon: <CreditCard className="w-3.5 h-3.5" />, variant: 'gray' },
-  'insurance-document': { label: 'Insurance Doc', icon: <CreditCard className="w-3.5 h-3.5" />, variant: 'gray' },
-  'appointment-visit': { label: 'Visit', icon: <Calendar className="w-3.5 h-3.5" />, variant: 'blue' },
-  'referral-letter': { label: 'Referral Letter', icon: <FileText className="w-3.5 h-3.5" />, variant: 'violet' },
-  'discharge-summary': { label: 'Discharge Sum.', icon: <FileText className="w-3.5 h-3.5" />, variant: 'gray' },
-  'other-document': { label: 'Other Doc', icon: <FileText className="w-3.5 h-3.5" />, variant: 'gray' },
-};
 
 const TYPE_FILTERS = [
   { key: 'all', label: 'All' },
@@ -80,7 +56,7 @@ export function EMRList({
   onTypeFilterChange,
   onAddRecord,
   onViewRecord,
-  onExportRecord,
+  // onExportRecord is not used while the download button is hidden
   page,
   onPageChange,
   limit,
@@ -135,9 +111,11 @@ export function EMRList({
           <Button variant="outline" size="icon-sm" onClick={() => onViewRecord(r)} title="View Record">
             <Eye className="w-4 h-4 text-primary" />
           </Button>
+          {/* Download button is hidden for now. To bring it back, restore the Download icon import and onExportRecord, then uncomment:
           <Button variant="outline" size="icon-sm" onClick={() => onExportRecord(r)} title="Download Medical History PDF">
             <Download className="w-4 h-4 text-muted-foreground hover:text-primary" />
           </Button>
+          */}
         </div>
       )
     }

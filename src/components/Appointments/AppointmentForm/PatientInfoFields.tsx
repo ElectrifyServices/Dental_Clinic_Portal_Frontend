@@ -17,9 +17,12 @@ interface PatientInfoFieldsProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onPhoneChange: (val: string) => void;
   onAcceptSuggestion: () => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   errors?: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   patients?: any[];
   isLoadingPatients?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onSelectPatient?: (name: string, phone: string, countryCode?: string, patientObj?: any) => void;
 }
 
@@ -30,10 +33,8 @@ export const PatientInfoFields: React.FC<PatientInfoFieldsProps> = ({
   onCountryCodeChange,
   isFollowUp,
   isConsulted,
-  suggestion,
   onChange,
   onPhoneChange,
-  onAcceptSuggestion,
   errors,
   patients = [],
   isLoadingPatients = false,
@@ -56,6 +57,7 @@ export const PatientInfoFields: React.FC<PatientInfoFieldsProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleSelect = (p: any) => {
     if (onSelectPatient) {
       const pName = p.name || p.full_name || p.patient_name || "";
@@ -88,6 +90,7 @@ export const PatientInfoFields: React.FC<PatientInfoFieldsProps> = ({
   const Dropdown = () => {
     if (!focusedField || isFollowUp || isConsulted) return null;
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const searchTerm = focusedField === "name" 
       ? (patientName || "").toLowerCase().trim() 
       : (patientPhone || "").toLowerCase().trim();
@@ -115,6 +118,7 @@ export const PatientInfoFields: React.FC<PatientInfoFieldsProps> = ({
           </div>
         ) : filteredPatients.length > 0 ? (
           <ul className="max-h-52 overflow-y-auto p-1 divide-y divide-border/20">
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {filteredPatients.map((p: any, idx: number) => {
               const pCode = p.country_code || p.countryCode || "+91";
               return (

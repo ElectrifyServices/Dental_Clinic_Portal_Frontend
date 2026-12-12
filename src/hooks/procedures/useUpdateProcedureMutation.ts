@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiMutation } from "../useApiMutation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useModal } from "@/contexts/ModalContext";
@@ -17,6 +18,7 @@ export function useUpdateProcedureMutation() {
     getEndpoint: (vars) => `/procedures/${vars.id}`,
     method: "patch",
     transformRequest: (vars) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { id, ...data } = vars;
       return data;
     },

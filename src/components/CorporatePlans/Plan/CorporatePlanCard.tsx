@@ -1,14 +1,15 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import {
-  Users, Calendar, ChevronDown, ChevronUp,
+  Calendar, ChevronDown, ChevronUp,
   ToggleLeft, ToggleRight, Edit2, Trash2,
   MoreHorizontal, Building2, User, Shield,
-  Star, Award, Sparkles, CheckCircle2, Clock,
+  Star, Award, Sparkles, CheckCircle2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CorporatePlan } from '../../../types';
 import { getPlanStatus, TREATMENT_LABELS } from '../../../utils/corporatePlan';
-import { BENEFIT_ICONS } from './constants';
+import { BENEFIT_ICONS, validityTypeLabel } from './constants';
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Button,
   Tooltip, TooltipTrigger, TooltipContent, TooltipProvider,
@@ -59,11 +60,9 @@ export function CorporatePlanCard({
 
   
   const familyLabel =
-    !plan.maxDependents || plan.maxDependents === 0
+    !plan.maxDependents || plan.maxDependents <= 1
       ? 'Self Only'
-      : plan.maxDependents <= 2
-        ? `+${plan.maxDependents} Fam`
-        : `Up to ${plan.maxDependents} Fam`;
+      : `Up to ${plan.maxDependents} Members`;
 
   const daysLeft = Math.ceil(
     (new Date(plan.validTo).getTime() - Date.now()) / 86400000
@@ -196,6 +195,11 @@ export function CorporatePlanCard({
               <Calendar className="w-2.5 h-2.5" />
               {plan.validFrom ? new Date(plan.validFrom).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit'}) : 'N/A'} - {plan.validTo ? new Date(plan.validTo).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit'}) : 'N/A'}
             </span>
+            {plan.validityType && (
+              <span className="text-[9px] font-black px-2 py-0.5 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 uppercase tracking-wider" title="Member Validity">
+                {validityTypeLabel(plan.validityType)}
+              </span>
+            )}
             <span className="text-[9px] font-black px-2 py-0.5 bg-slate-50 border border-slate-200/80 rounded-lg text-slate-500 uppercase tracking-wider" title="Max Members">
               MAX: {plan.maxMembers || '∞'}
             </span>

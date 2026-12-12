@@ -20,6 +20,7 @@ export function useUpdateTreatmentPlanStatusMutation() {
     getEndpoint: (variables) => `/treatment/${variables.id}/status`,
     method: "patch",
     headers: getAuthHeaders,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ id: _id, ...rest }) => rest,
     options: {
       onSuccess: (_data, variables) => {

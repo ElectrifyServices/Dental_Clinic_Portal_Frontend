@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Input } from "@/components/ui/Input";
 import React from 'react';
 import { FileText, Upload, Shield, CheckCircle2, Trash2, Eye } from 'lucide-react';
@@ -35,6 +36,7 @@ const DOC_REQUIREMENTS: Record<string, string[]> = {
   ]
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const REQUIRED_DOCS: Record<string, string[]> = {
   doctor: [],
   receptionist: [],
@@ -106,7 +108,12 @@ export function Step3Documentation({ role, documents, onUpload, onRemove }: Step
                             const win = window.open('', '_blank');
                             if (win) {
                               win.document.body.style.margin = '0';
-                              win.document.body.innerHTML = `<iframe src="${file.url}" frameborder="0" style="border:0; width:100%; height:100%;" allowfullscreen></iframe>`;
+                              const frame = win.document.createElement('iframe');
+                              frame.src = file.url;
+                              frame.setAttribute('frameborder', '0');
+                              frame.allowFullscreen = true;
+                              frame.style.cssText = 'border:0; width:100%; height:100%;';
+                              win.document.body.appendChild(frame);
                             }
                           }}
                         >

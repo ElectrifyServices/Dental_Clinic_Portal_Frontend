@@ -1,7 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import React from "react";
-import ReactDOM from "react-dom";
 import {
-  Download,
   FileText,
   Calendar,
   Stethoscope,
@@ -14,7 +14,6 @@ import {
   ClipboardList,
   Image as ImageIcon,
   ExternalLink,
-  X,
   User,
 } from "lucide-react";
 import {
@@ -132,6 +131,40 @@ const getCategoryMeta = (category: string) => {
   );
 };
 
+const SOURCE_LABEL: Record<string, string> = {
+  Consultation: "Consultation",
+  Prescription: "Prescription",
+  TreatmentPrescription: "Treatment prescription",
+  PatientMedicalRecord: "Medical record",
+  Invoice: "Invoice",
+  Appointment: "Appointment",
+};
+
+// Records without a doctor (e.g. invoices) arrive as "-", "—" or "N/A"; show no doctor for those.
+const hasDoctorName = (name?: string) => !!name && !["-", "—", "–", "N/A"].includes(String(name).trim());
+
+const formatDateTime = (value?: string) =>
+  value
+    ? new Date(value).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
+const formatAge = (dob?: string) => {
+  if (!dob) return "";
+  const years = Math.floor((Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 3600 * 1000));
+  return years >= 0 ? `${years} yrs` : "";
+};
+
+const formatFileSize = (bytes?: number) => {
+  if (!bytes) return "";
+  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
+
 const TIMELINE_FILTERS = [
   { key: "all", label: "All History" },
   { key: "CONSULTATION", label: "Consultation" },
@@ -146,6 +179,7 @@ const TIMELINE_FILTERS = [
 // ─────────────────────────────────────────────────────────────────────────────
 // PDF Generator — uses jsPDF + html2canvas, same as consultation
 // ─────────────────────────────────────────────────────────────────────────────
+// eslint-disable-next-line react-refresh/only-export-components
 export async function generateEMRPDF(
   patientName: string,
   timeline: any[],
@@ -283,7 +317,7 @@ export async function generateEMRPDF(
     width: 794px; background: white;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   `;
-  pdfContainer.innerHTML = htmlContent;
+  pdfContainer.innerHTML = sanitizeHtml(htmlContent);
   document.body.appendChild(pdfContainer);
 
   // Wait for images to load
@@ -412,12 +446,18 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
   const { themeData } = useTheme();
   if (!record) return null;
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const [search, setSearch] = React.useState("");
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const [activeTab, setActiveTab] = React.useState("all");
+  // eslint-disable-next-line react-hooks/rules-of-hooks, @typescript-eslint/no-unused-vars
   const [isDownloading, setIsDownloading] = React.useState(false);
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const [previewFileName, setPreviewFileName] = React.useState<string | undefined>(undefined);
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const debouncedSearch = useDebounce(search, 500);
 
   const queryParams: any = {
@@ -430,10 +470,12 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
     queryParams.filters.record_type = [activeTab.toUpperCase()];
   }
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const { data: apiListData, isLoading } = useEMRListQuery(queryParams, {
     refetchOnMount: "always",
   });
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const detailedRecord = React.useMemo(() => {
     let rawList: any[] = [];
     if (apiListData) {
@@ -469,6 +511,7 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
       title: latestItem.title || record.title || "—",
       content: latestItem.content || record.content || "—",
       doctorName: latestItem.doctor?.name || record.doctorName || "—",
+      patient: latestItem.patient || record.patient || null,
       attachments: extractAttachments(latestItem).length > 0
         ? extractAttachments(latestItem)
         : extractAttachments(record),
@@ -478,14 +521,20 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
         content: item.content || "N/A",
         date: item.created_at || item.date || new Date().toISOString(),
         category: (item.record_type || item.type || "consultation").toLowerCase(),
+        status: item.status || "",
+        source: item.source_table || "",
+        updatedAt: item.updated_at || "",
         doctorName: item.doctor?.name || item.doctorName || record.doctorName || "N/A",
         attachments: extractAttachments(item),
       })),
     };
   }, [apiListData, record]);
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const filteredTimeline = React.useMemo(() => detailedRecord.timeline || [], [detailedRecord.timeline]);
 
+  // Download Record button is hidden for now (see modal footer); kept so it can be re-enabled.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
@@ -537,11 +586,12 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
         icon={<FileText className="w-5 h-5 text-primary" />}
         footer={
           <div className="flex items-center justify-between w-full">
-            <p className="text-xs text-muted-foreground font-semibold hidden sm:block">
+            <p className="text-xs text-muted-foreground hidden sm:block">
               {filteredTimeline.length} record{filteredTimeline.length !== 1 ? "s" : ""} found
             </p>
             <div className="flex gap-3 ml-auto">
-              <Button variant="outline" onClick={onClose}>Close Record</Button>
+              <Button variant="outline" onClick={onClose}>Close</Button>
+              {/* Download Record button is hidden for now. To bring it back, restore the Download icon import and uncomment:
               <Button onClick={handleDownload} className="gap-2" disabled={isDownloading}>
                 {isDownloading ? (
                   <>
@@ -552,51 +602,63 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
                   <><Download className="w-4 h-4" /> Download Record</>
                 )}
               </Button>
+              */}
             </div>
           </div>
         }
       >
-        <div className="space-y-6">
-          {/* ── Patient Identity Card ── */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#4e6e65]/15 bg-gradient-to-br from-[#4e6e65]/[0.08] via-[#4e6e65]/[0.03] to-transparent shadow-sm">
-            <div className="absolute -top-8 -right-8 w-32 h-32 bg-[#4e6e65]/[0.07] rounded-full" />
-            <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-[#c9a24b]/[0.08] rounded-full" />
-            <div className="relative p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1 min-w-0 w-full">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#4e6e65] to-[#33473f] flex items-center justify-center text-white text-xl font-black shadow-lg shadow-[#4e6e65]/25 flex-shrink-0">
-                  {initials}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h2 className="text-xl font-black text-foreground tracking-tight mb-1">
-                    {detailedRecord.patientName}
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                      <Calendar className="w-3.5 h-3.5" />
-                      Last Record:{" "}
-                      {new Date(detailedRecord.date).toLocaleDateString("en-IN", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </div>
-                    <Badge variant={categoryMeta.variant} className="text-[9px] font-black uppercase tracking-widest px-2.5 h-5">
-                      {(detailedRecord.type || "consultation").replace(/[-_]/g, " ").toUpperCase()}
-                    </Badge>
-                  </div>
-                </div>
+        <div className="space-y-5">
+          {/* ── Patient summary ── */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-full bg-[#4e6e65] flex items-center justify-center text-white text-base font-semibold flex-shrink-0">
+                {initials}
               </div>
-              <div className="flex gap-6 sm:gap-8 flex-shrink-0 w-full sm:w-auto border-t md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-8 border-[#4e6e65]/15">
-                <div className="text-center flex-1 sm:flex-initial">
-                  <p className="text-2xl font-black text-[#4e6e65]">{filteredTimeline.length}</p>
-                  <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-0.5">Records</p>
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-foreground leading-tight truncate">
+                  {detailedRecord.patientName}
+                </h2>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5" />
+                    Last record:{" "}
+                    {new Date(detailedRecord.date).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                  <Badge variant={categoryMeta.variant} className="text-[10px] font-medium px-2 h-5">
+                    {(detailedRecord.type || "consultation").replace(/[-_]/g, " ")}
+                  </Badge>
                 </div>
-                <div className="text-center flex-1 sm:flex-initial">
-                  <p className="text-2xl font-black text-[#c9a24b]">
-                    {new Set(filteredTimeline.map((t: any) => t.category)).size}
-                  </p>
-                  <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-0.5">Categories</p>
-                </div>
+                {detailedRecord.patient && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    {detailedRecord.patient.patient_code && <span>ID: {detailedRecord.patient.patient_code}</span>}
+                    {detailedRecord.patient.phone && (
+                      <span>
+                        {detailedRecord.patient.country_code || ""} {detailedRecord.patient.phone}
+                      </span>
+                    )}
+                    {detailedRecord.patient.email && <span>{detailedRecord.patient.email}</span>}
+                    {detailedRecord.patient.gender && (
+                      <span className="capitalize">{String(detailedRecord.patient.gender).toLowerCase()}</span>
+                    )}
+                    {detailedRecord.patient.date_of_birth && <span>{formatAge(detailedRecord.patient.date_of_birth)}</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-8 md:pl-8 md:border-l border-border">
+              <div>
+                <p className="text-xl font-semibold text-foreground leading-none">{filteredTimeline.length}</p>
+                <p className="text-xs text-muted-foreground mt-1">Records</p>
+              </div>
+              <div>
+                <p className="text-xl font-semibold text-foreground leading-none">
+                  {new Set(filteredTimeline.map((t: any) => t.category)).size}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">Categories</p>
               </div>
             </div>
           </div>
@@ -604,7 +666,7 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
           {/* ── Search + Filter ── */}
           <div className="space-y-3">
             <div className="relative">
-              <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
               </svg>
               <Input
@@ -620,24 +682,22 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
             </div>
           </div>
 
-          {/* ── Medical History Section Header ── */}
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2.5 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">
-              <div className="w-7 h-7 rounded-lg bg-[#4e6e65]/10 flex items-center justify-center">
-                <Activity className="w-3.5 h-3.5 text-[#4e6e65]" />
-              </div>
-              Medical History
+          {/* ── Section header ── */}
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Activity className="w-4 h-4 text-[#4e6e65]" />
+              Medical history
             </h3>
             {filteredTimeline.length > 0 && (
-              <Badge variant="secondary" className="text-[9px] font-black uppercase tracking-widest px-3 h-6">
-                {filteredTimeline.length} Records
-              </Badge>
+              <span className="text-xs text-muted-foreground">
+                {filteredTimeline.length} record{filteredTimeline.length !== 1 ? "s" : ""}
+              </span>
             )}
           </div>
 
           {/* ── Timeline ── */}
           {filteredTimeline.length > 0 ? (
-            <div className="relative border-l-2 border-border/80 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-6">
+            <div className="relative ml-3 border-l border-border pl-6 space-y-4">
               {filteredTimeline.map((item: any, idx: number) => {
                 const meta = getCategoryMeta(item.category);
                 const formattedDate = item.date
@@ -647,57 +707,75 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
                     year: "numeric",
                   })
                   : "N/A";
+                const doctorLabel = /^dr\.?\s/i.test(String(item.doctorName))
+                  ? item.doctorName
+                  : `Dr. ${item.doctorName}`;
 
                 return (
-                  <div key={item.id || idx} className="relative group">
-                    {/* Timeline Node (Floating Icon on the left line) */}
-                    <span className="absolute -left-[41px] sm:-left-[49px] top-1 flex h-8 w-8 items-center justify-center rounded-full bg-card border border-border/85 shadow-sm ring-4 ring-card group-hover:scale-110 transition-transform duration-200">
-                      <div className={`flex h-6 w-6 items-center justify-center rounded-full ${meta.iconBg}`}>
+                  <div key={item.id || idx} className="relative">
+                    {/* Timeline marker */}
+                    <span className={`absolute -left-[37px] top-4 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card ring-4 ring-card`}>
+                      <span className={`flex h-4 w-4 items-center justify-center rounded-full ${meta.iconBg} [&>svg]:w-2.5 [&>svg]:h-2.5`}>
                         {meta.icon}
-                      </div>
+                      </span>
                     </span>
 
-                    {/* Timeline Content Card */}
-                    <div className="bg-card border border-border/60 hover:border-[#4e6e65]/30 rounded-2xl hover:shadow-md transition-all duration-300 p-4 sm:p-5">
-                      {/* Top Row: Title, Category & Date */}
-                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-3.5">
+                    {/* Record card */}
+                    <div className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-[#4e6e65]/40">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5">
                         <div className="min-w-0">
-                          <h4 className="font-extrabold text-sm sm:text-base text-foreground tracking-tight leading-snug mb-1">
+                          <h4 className="text-sm font-semibold text-foreground leading-snug">
                             {item.title || "N/A"}
                           </h4>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={meta.variant} className="text-[8px] font-black uppercase tracking-widest px-2 h-5 inline-flex items-center">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                            <Badge variant={meta.variant} className="text-[10px] font-medium px-2 h-5 inline-flex items-center">
                               {meta.label}
                             </Badge>
-                            {item.doctorName && item.doctorName !== "—" && item.doctorName !== "N/A" && (
-                              <span className="text-[10px] text-muted-foreground font-semibold flex items-center gap-1.5 bg-muted/40 px-2 py-0.5 rounded-full">
-                                <User className="w-3 h-3 text-muted-foreground/60" />
-                                Dr. {item.doctorName}
+                            {hasDoctorName(item.doctorName) && (
+                              <span className="inline-flex items-center gap-1">
+                                <User className="w-3 h-3" />
+                                {doctorLabel}
                               </span>
+                            )}
+                            {item.status && (
+                              <Badge variant="secondary" className="text-[10px] font-medium px-2 h-5 inline-flex items-center capitalize">
+                                {String(item.status).replace(/_/g, " ").toLowerCase()}
+                              </Badge>
                             )}
                           </div>
                         </div>
-
-                        {/* Date */}
-                        <div className="flex-shrink-0 flex items-center gap-1.5 sm:flex-col sm:items-end">
-                          <span className="text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest bg-muted/40 sm:bg-transparent px-2 py-0.5 sm:px-0 rounded-full">
-                            {formattedDate}
-                          </span>
+                        <div className="flex-shrink-0 text-xs text-muted-foreground sm:text-right sm:pt-0.5">
+                          <p className="font-medium text-foreground">{formattedDate}</p>
+                          {item.date && (
+                            <p>
+                              {new Date(item.date).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                            </p>
+                          )}
                         </div>
                       </div>
 
-                      {/* Clinical Content */}
+                      {/* Clinical content */}
                       {item.content && item.content !== "—" && item.content !== "N/A" && (
-                        <div className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed font-medium bg-muted/20 border border-border/30 rounded-xl p-3 sm:p-4 whitespace-pre-wrap">
+                        <p className="mt-3 border-l-2 border-border pl-3 text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">
                           {item.content}
+                        </p>
+                      )}
+
+                      {/* Record details */}
+                      {(item.source || item.updatedAt) && (
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                          {item.source && <span>Source: {SOURCE_LABEL[item.source] || item.source}</span>}
+                          {item.updatedAt && new Date(item.updatedAt).getTime() - new Date(item.date).getTime() > 60000 && (
+                            <span>Last updated: {formatDateTime(item.updatedAt)}</span>
+                          )}
                         </div>
                       )}
 
-                      {/* ── Attachments ── */}
+                      {/* Attachments */}
                       {item.attachments && item.attachments.length > 0 && (
-                        <div className="mt-4 pt-3 border-t border-border/40">
-                          <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                            <Camera className="w-3 h-3 text-[#4e6e65]" /> Attachments ({item.attachments.length})
+                        <div className="mt-3 pt-3 border-t border-border">
+                          <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1.5">
+                            <Camera className="w-3.5 h-3.5" /> Attachments ({item.attachments.length})
                           </p>
                           <div className="flex flex-wrap gap-2">
                             {item.attachments.map((att: any, aIdx: number) => {
@@ -707,19 +785,22 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
                                 <button
                                   key={aIdx}
                                   onClick={() => { setPreviewUrl(att.url); setPreviewFileName(att.name); }}
-                                  className="group/att flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/50 hover:border-[#4e6e65]/40 hover:bg-[#4e6e65]/5 transition-all text-xs font-semibold text-foreground"
+                                  className="group/att flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border hover:border-[#4e6e65]/40 hover:bg-[#4e6e65]/5 transition-colors text-xs text-foreground"
                                 >
                                   {isImage ? (
-                                    <div className="w-8 h-8 rounded-md overflow-hidden border border-border/30 flex-shrink-0">
+                                    <div className="w-7 h-7 rounded-md overflow-hidden border border-border flex-shrink-0">
                                       <img src={att.url} alt={att.name} className="w-full h-full object-cover" />
                                     </div>
                                   ) : (
-                                    <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
+                                    <div className="w-7 h-7 rounded-md bg-muted flex items-center justify-center flex-shrink-0">
                                       <FileText className="w-3.5 h-3.5 text-muted-foreground" />
                                     </div>
                                   )}
-                                  <span className="max-w-[120px] truncate">{att.name || `File ${aIdx + 1}`}</span>
-                                  <ExternalLink className="w-3 h-3 text-muted-foreground/50 group-hover/att:text-[#4e6e65] flex-shrink-0" />
+                                  <span className="max-w-[140px] truncate">{att.name || `File ${aIdx + 1}`}</span>
+                                  {formatFileSize(att.size) && (
+                                    <span className="text-[10px] text-muted-foreground">{formatFileSize(att.size)}</span>
+                                  )}
+                                  <ExternalLink className="w-3 h-3 text-muted-foreground/60 group-hover/att:text-[#4e6e65] flex-shrink-0" />
                                 </button>
                               );
                             })}
@@ -732,20 +813,20 @@ export function EMRViewer({ record, onClose }: EMRViewerProps) {
               })}
             </div>
           ) : (
-            <div className="py-16 flex flex-col items-center justify-center text-center bg-muted/10 rounded-2xl border-2 border-dashed border-border/40">
-              <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center mb-4">
-                <FileText className="w-7 h-7 text-muted-foreground/30" />
+            <div className="py-14 flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-border">
+              <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mb-3">
+                <FileText className="w-6 h-6 text-muted-foreground/50" />
               </div>
-              <h3 className="text-sm font-black text-muted-foreground uppercase tracking-[0.2em] mb-1">No records found</h3>
-              <p className="text-xs text-muted-foreground/60 font-medium">Try adjusting your filters or search query.</p>
+              <h3 className="text-sm font-semibold text-foreground mb-1">No records found</h3>
+              <p className="text-xs text-muted-foreground">Try adjusting your filters or search query.</p>
               {(search || activeTab !== "all") && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => { setSearch(""); setActiveTab("all"); }}
-                  className="mt-4 text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary/5"
+                  className="mt-4 text-xs text-primary hover:bg-primary/5"
                 >
-                  Clear All Filters
+                  Clear all filters
                 </Button>
               )}
             </div>

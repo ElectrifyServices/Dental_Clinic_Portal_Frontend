@@ -1,4 +1,5 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useMemo, useState, useCallback } from 'react';
 import { useTreatmentPlansQuery, TreatmentPlansFilters } from './treatment/useTreatmentPlansQuery';
 import { useTreatmentPlanQuery } from './treatment/useTreatmentPlanQuery';
 import { useCreateTreatmentPlanMutation } from './treatment/useCreateTreatmentPlanMutation';

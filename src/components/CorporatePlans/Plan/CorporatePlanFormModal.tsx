@@ -1,11 +1,11 @@
 import { Input } from "@/components/ui/Input";
 import React, { useState, useEffect } from 'react';
-import { Building2, Plus, Trash2, CheckCircle, Users, Banknote, Award, User, Settings2 } from 'lucide-react';
+import { Building2, Plus, Trash2, CheckCircle, Users, Banknote, Award, User } from 'lucide-react';
 import { CorporatePlan, PlanBenefit, CorporatePlanTier } from '../../../types';
 import { TREATMENT_LABELS, PLAN_COLORS } from '../../../utils/corporatePlan';
-import { Modal, Button, LabeledField, SectionRenderer, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Label, Loading, Textarea } from '../../ui';
+import { Modal, Button, LabeledField, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, Label, Loading, Textarea } from '../../ui';
 import { CountryCodeSelect } from "@/components/ui/CountryCodeSelect";
-import { mkForm, mkBenefit, autoDesc } from './constants';
+import { mkForm, mkBenefit, autoDesc, VALIDITY_TYPES } from './constants';
 import { useFormConfig } from '../../../hooks/useFormConfig';
 import { useCreateCorporatePlanMutation } from '../../../hooks/corporate/useCreateCorporatePlanMutation';
 import { useUpdateCorporatePlanMutation } from '../../../hooks/corporate/useUpdateCorporatePlanMutation';
@@ -15,6 +15,9 @@ import { mapProcedureLabelToKey } from '@/constants/consent.constants';
 import { sanitizeNumericString } from '@/utils/inputUtils';
 import { usePhoneValidation } from '@/hooks/usePhoneValidation';
 import { getPhonePlaceholder } from '@/utils/phoneUtils';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
 
 // ── Tier config ───────────────────────────────────────────────────────────────
 const CORPORATE_TIERS: { value: CorporatePlanTier; label: string; activeClass: string }[] = [
@@ -32,8 +35,8 @@ const INDIVIDUAL_TIERS: { value: CorporatePlanTier; label: string; pax: number; 
 type CoveragePreset = 'self' | '2' | '5' | 'custom';
 const COVERAGE_PRESETS: { key: CoveragePreset; label: string; sub: string; pax: number | null }[] = [
   { key: 'self', label: 'Self Only', sub: 'Single person', pax: 0 },
-  { key: '2', label: 'Up to 2 Family Members', sub: 'Member + 2', pax: 2 },
-  { key: '5', label: 'Up to 5 Family Members', sub: 'Member + 5', pax: 5 },
+  { key: '2', label: 'Up to 2 Members', sub: 'Member + 1', pax: 2 },
+  { key: '5', label: 'Up to 5 Members', sub: 'Member + 4', pax: 5 },
   { key: 'custom', label: 'Custom', sub: 'Set your own number', pax: null },
 ];
 
@@ -44,7 +47,7 @@ function getCoveragePreset(maxDependents: number): CoveragePreset {
   return 'custom';
 }
 
-function parseBackendError(err: any, fallback = "An error occurred"): string {
+function parseBackendError(err: Any, fallback = "An error occurred"): string {
   const data = err?.response?.data;
   if (!data) return err?.message || fallback;
   const desc = data.responseStatusList?.statusList?.[0]?.statusDesc || data.statusDesc;
@@ -80,7 +83,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
   const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   const cfg = useFormConfig('corporate');
-  const cfgAny = cfg as any;
+  const cfgAny = cfg as Any;
   const { showToast } = useModal();
 
   const createPlanMutation = useCreateCorporatePlanMutation();
@@ -101,13 +104,12 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
   };
 
   const BENEFIT_LABELS: Record<string, string> = Object.fromEntries(
-    (cfgAny.benefitTypes ?? []).map((b: any) => [b.value, b.label])
+    (cfgAny.benefitTypes ?? []).map((b: Any) => [b.value, b.label])
   );
   const planColorDots: Record<string, string> = Object.fromEntries(
-    (cfgAny.planColors ?? []).map((c: any) => [c.value, c.dot])
+    (cfgAny.planColors ?? []).map((c: Any) => [c.value, c.dot])
   );
 
-  const coreIdentitySection = cfg.sections?.find(s => s.id === 'coreIdentity');
 
   useEffect(() => {
     if (!showForm) return;
@@ -134,7 +136,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           CUSTOM: "custom",
         }[t] || "custom");
 
-        const benefits = (planData.benefits || []).map((b: any) => {
+        const benefits = (planData.benefits || []).map((b: Any) => {
           let customTreatmentText = "";
           const standardKeys = [
             'consultation', 'follow-up', 'xray-review', 'cleaning', 'emergency',
@@ -170,7 +172,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           };
         });
 
-        const resolvedCategory = (planData.plan_type?.toLowerCase() === 'company' ? 'corporate' : planData.plan_type?.toLowerCase() === 'individual' ? 'individual' : planData.plan_category?.toLowerCase() || editing.planCategory || 'corporate') as any;
+        const resolvedCategory = (planData.plan_type?.toLowerCase() === 'company' ? 'corporate' : planData.plan_type?.toLowerCase() === 'individual' ? 'individual' : planData.plan_category?.toLowerCase() || editing.planCategory || 'corporate') as Any;
         const resolvedMaxDep = planData.family_coverage_limit ?? planData.max_dependents ?? editing.maxDependents ?? 0;
         setCoveragePreset(getCoveragePreset(resolvedMaxDep));
 
@@ -178,19 +180,20 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           name: planData.plan_name || editing.name,
           companyName: planData.company_name || editing.companyName,
           code: planData.plan_code || editing.code,
-          contactName: planData.contact_name || (editing as any).contactName || '',
-          contactPhone: planData.contact_phone || (editing as any).contactPhone || '',
-          contactEmail: planData.contact_email || (editing as any).contactEmail || '',
-          contactCountryCode: planData.contact_country_code || (editing as any).contactCountryCode || '+91',
+          contactName: planData.contact_name || (editing as Any).contactName || '',
+          contactPhone: planData.contact_phone || (editing as Any).contactPhone || '',
+          contactEmail: planData.contact_email || (editing as Any).contactEmail || '',
+          contactCountryCode: planData.contact_country_code || (editing as Any).contactCountryCode || '+91',
           description: planData.description || editing.description,
           benefits: benefits.length > 0 ? benefits : editing.benefits,
           validFrom: planData.valid_from ? planData.valid_from.split('T')[0] : editing.validFrom,
           validTo: planData.valid_till ? planData.valid_till.split('T')[0] : editing.validTo,
           maxMembers: planData.max_member || planData.enrollment_cap || editing.maxMembers,
           isActive: planData.status === "ACTIVE",
-          color: planData.theme_color ? mapHexToColor(planData.theme_color) as any : editing.color,
+          color: planData.theme_color ? mapHexToColor(planData.theme_color) as Any : editing.color,
           planCategory: resolvedCategory,
           planTier: (planData.plan_tier?.toLowerCase() || editing.planTier) as CorporatePlanTier | undefined,
+          validityType: planData.validity_type || editing.validityType || '',
           annualFee: planData.annual_fee ?? editing.annualFee,
           maxDependents: resolvedMaxDep,
         });
@@ -201,10 +204,10 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           name: editing.name,
           companyName: editing.companyName,
           code: editing.code,
-          contactName: (editing as any).contactName || '',
-          contactPhone: (editing as any).contactPhone || '',
-          contactEmail: (editing as any).contactEmail || '',
-          contactCountryCode: (editing as any).contactCountryCode || '+91',
+          contactName: (editing as Any).contactName || '',
+          contactPhone: (editing as Any).contactPhone || '',
+          contactEmail: (editing as Any).contactEmail || '',
+          contactCountryCode: (editing as Any).contactCountryCode || '+91',
           description: editing.description,
           benefits: editing.benefits,
           validFrom: editing.validFrom,
@@ -214,6 +217,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
           color: editing.color,
           planCategory: editing.planCategory || 'corporate',
           planTier: editing.planTier,
+          validityType: editing.validityType || '',
           annualFee: editing.annualFee,
           maxDependents: dep,
         });
@@ -225,7 +229,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
     setErrors({});
   }, [showForm, editing, planDetails]);
 
-  const handleFormChange = (name: string, value: any) => {
+  const handleFormChange = (name: string, value: Any) => {
     setForm(prev => {
       if (name === 'code') return { ...prev, code: String(value).toUpperCase() };
       if (name === 'maxMembers') return { ...prev, maxMembers: value ? parseInt(value) : undefined };
@@ -241,7 +245,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
     }
   };
 
-  const updateBenefit = (idx: number, field: keyof PlanBenefit, val: any) => {
+  const updateBenefit = (idx: number, field: keyof PlanBenefit, val: Any) => {
     const updated = form.benefits.map((b, i) => {
       if (i !== idx) return b;
       const nb = { ...b, [field]: val } as PlanBenefit;
@@ -280,6 +284,9 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
       }
     }
     if (!form.code.trim()) e.code = 'Required';
+    // New plans must say how long a member's enrollment lasts. Older plans
+    // may stay unset (they keep their original expiry rule).
+    if (!editing && !form.validityType) e.validityType = 'Required';
     if (!form.validFrom) e.validFrom = 'Required';
     if (!form.validTo || form.validTo < form.validFrom) e.validTo = 'Must be after start date';
     if (form.maxMembers === undefined || form.maxMembers === null || isNaN(form.maxMembers)) {
@@ -358,6 +365,9 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
       benefits: buildBenefitsPayload(form.benefits),
       plan_type: (form.planCategory?.toUpperCase() === 'INDIVIDUAL' ? 'INDIVIDUAL' : 'COMPANY') as 'COMPANY' | 'INDIVIDUAL',
       plan_tier: form.planTier?.toUpperCase() || undefined,
+      ...(form.validityType && {
+        validity_type: form.validityType as 'MONTHLY' | 'QUARTERLY' | 'YEARLY',
+      }),
       annual_fee: form.annualFee || 0,
       family_coverage_limit: form.maxDependents || 0,
     };
@@ -381,7 +391,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
         onSave(plan);
         showToast('Membership plan created');
         setShowForm(false);
-      } catch (err: any) {
+      } catch (err: Any) {
         const msg = parseBackendError(err, "Failed to create plan").replace(/enrollment_cap/gi, "Max Members");
         setErrors(prev => ({ ...prev, submit: msg }));
       }
@@ -394,7 +404,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
         onSave({ ...editing, ...form });
         showToast('Plan updated');
         setShowForm(false);
-      } catch (err: any) {
+      } catch (err: Any) {
         const msg = parseBackendError(err, "Failed to update plan").replace(/enrollment_cap/gi, "Max Members");
         setErrors(prev => ({ ...prev, submit: msg }));
       }
@@ -500,10 +510,10 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                     key={tier.value}
                     type="button"
                     onClick={() => {
-                      const updates: any = { planTier: tier.value };
+                      const updates: Any = { planTier: tier.value };
                       if (form.planCategory === 'individual') {
-                        updates.maxDependents = (tier as any).pax;
-                        setCoveragePreset(getCoveragePreset((tier as any).pax));
+                        updates.maxDependents = (tier as Any).pax;
+                        setCoveragePreset(getCoveragePreset((tier as Any).pax));
                       }
                       setForm(prev => ({ ...prev, ...updates }));
                     }}
@@ -513,7 +523,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                     {tier.label}
                     {form.planCategory === 'individual' && (
                       <span className="text-[10px] opacity-60">
-                        {(tier as any).pax === 0 ? 'Self only' : `+${(tier as any).pax} pax`}
+                        {(tier as Any).pax === 0 ? 'Self only' : `Up to ${(tier as Any).pax} members`}
                       </span>
                     )}
                   </button>
@@ -574,6 +584,38 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
               </LabeledField>
             </div>
           )}
+
+          {/* Member validity */}
+          <LabeledField
+            label={<span>Member Validity {!editing && <span className="text-destructive font-bold">*</span>}</span>}
+            error={errors.validityType}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              {VALIDITY_TYPES.map(vt => {
+                const isActive = form.validityType === vt.value;
+                return (
+                  <button
+                    key={vt.value}
+                    type="button"
+                    onClick={() => handleFormChange('validityType', vt.value)}
+                    className={`flex flex-col items-start gap-0.5 px-3 py-2 rounded-xl border text-left transition-all ${
+                      isActive
+                        ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20'
+                        : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-primary/5'
+                    }`}
+                  >
+                    <span className="text-xs font-bold">{vt.label}</span>
+                    <span className="text-[10px] text-muted-foreground">{vt.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1.5">
+              A member's benefits run from their enrollment date for this period, never beyond the plan end date.
+              A member can still be registered as Lifetime, which runs till the plan end date.
+              {editing && !form.validityType && ' Not set on this plan: members keep the original expiry rule.'}
+            </p>
+          </LabeledField>
 
           {/* Dates + Max Members */}
           <div className="grid grid-cols-3 gap-4">
@@ -648,7 +690,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
                 <button
                   key={c}
                   type="button"
-                  onClick={() => setForm({ ...form, color: c as any })}
+                  onClick={() => setForm({ ...form, color: c as Any })}
                   className={`w-8 h-8 rounded-xl transition-all shadow-sm ${planColorDots[c] ?? 'bg-gray-400'} ${form.color === c ? 'ring-2 ring-offset-3 ring-primary scale-110' : 'opacity-40 hover:opacity-80'
                     }`}
                 />
@@ -686,7 +728,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
 
           {/* Custom number input */}
           {coveragePreset === 'custom' && (
-            <LabeledField label="Custom number of family members allowed (per member)">
+            <LabeledField label="Total members allowed (including the primary member)">
               <div className="relative w-48">
                 <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input

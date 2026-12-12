@@ -17,14 +17,15 @@ export const InventoryPage: React.FC = () => {
           confirmDelete("Delete Inventory Item", `Delete this item from inventory?`, async () => {
             try {
               await deleteMutation.mutateAsync({ id });
-            } catch (error) {
+            } catch {
+              // intentionally ignored
             }
           });
         }}
-        onRestock={(item: any) => { setSelectedItemForRestock(item); setActiveModal("restockForm"); }}
-        onConsume={(item: any) => { setSelectedItemForRestock(item); setActiveModal("consumeForm"); }}
-        onAdjust={(item: any) => { setSelectedItemForRestock(item); setActiveModal("adjustForm"); }}
-        onViewHistory={(item: any) => { setSelectedItemForRestock(item); setActiveModal("inventoryHistory"); }}
+        onRestock={(item: unknown) => { setSelectedItemForRestock(item); setActiveModal("restockForm"); }}
+        onConsume={(item: unknown) => { setSelectedItemForRestock(item); setActiveModal("consumeForm"); }}
+        onAdjust={(item: unknown) => { setSelectedItemForRestock(item); setActiveModal("adjustForm"); }}
+        onViewHistory={(item: unknown) => { setSelectedItemForRestock(item); setActiveModal("inventoryHistory"); }}
       />
     </div>
   );

@@ -1,11 +1,9 @@
 import {
   MessageSquareText,
-  Download,
   Stethoscope,
   User,
   Calendar,
   FileText,
-  Camera,
   Pill,
   IndianRupee,
   Clock,
@@ -17,15 +15,18 @@ import {
   ExternalLink,
   Paperclip,
   ShieldCheck,
-  Percent,
 } from "lucide-react";
 import { useState } from "react";
-import { Modal, Button, ContentCard, Badge, Loading } from "@/components/ui";
+import { Modal, Button, ContentCard, Badge, Loading, Textarea, toast } from "@/components/ui";
 import { useTreatmentPlanQuery } from "@/hooks/treatment/useTreatmentPlanQuery";
+import { useUpdateMembershipDiscountMutation } from "@/hooks/treatment/useUpdateMembershipDiscountMutation";
 import { ConsultationFeedback } from "./ConsultationFeedback";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 interface TreatmentViewerProps {
-  treatmentId: string; // Changed from treatment: any to treatmentId
+  treatmentId: string; // Changed from treatment: Any to treatmentId
   onClose: () => void;
   onEditTreatment: (id: string) => void;
   onMarkCompleted: (id: string) => void;
@@ -36,12 +37,12 @@ interface TreatmentViewerProps {
 export function TreatmentViewer({
   treatmentId,
   onClose,
-  onEditTreatment,
-  onMarkCompleted,
-  onStartTreatment,
   onManageSessions,
 }: TreatmentViewerProps) {
   const [showConsultationFeedback, setShowConsultationFeedback] = useState(false);
+  const [showWaiveForm, setShowWaiveForm] = useState(false);
+  const [waiveReason, setWaiveReason] = useState("");
+  const updateMembershipDiscount = useUpdateMembershipDiscountMutation();
 
   // Fetch treatment data using the ID
   const { data: treatmentData, isLoading, error } = useTreatmentPlanQuery(treatmentId, {
@@ -86,138 +87,9 @@ export function TreatmentViewer({
   }
 
   if (!treatment) return null;
-  const handleDownload = () => {
-    const printContent = `
-      <html>
-        <head>
-          <title>Treatment Plan - ${treatment.patient?.name || treatment.patientName}</title>
-          <style>
-            body { font-family: 'Inter', sans-serif; margin: 40px; color: #1e293b; line-height: 1.6; }
-            .header { text-align: center; margin-bottom: 40px; border-bottom: 4px solid #3b82f6; padding-bottom: 20px; }
-            .section { background: #f8fafc; padding: 25px; border-radius: 16px; margin-bottom: 25px; border: 1px solid #e2e8f0; }
-            h1, h2, h3 { color: #0f172a; margin-top: 0; }
-            .prescription-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-            .med-card { background: white; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; border-left: 4px solid #10b981; }
-            .session-card { background: white; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px; }
-            .session-status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-            .status-scheduled { background: #fef3c7; color: #d97706; }
-            .status-completed { background: #d1fae5; color: #059669; }
-            .status-in-progress { background: #dbeafe; color: #2563eb; }
-            .footer { margin-top: 50px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h1>TREATMENT PLAN & PROGRESS</h1>
-            <p style="font-weight: bold; color: #3b82f6;">Opal Smiles Dental Studio - Advanced Dental Solutions</p>
-          </div>
-          
-          <div class="section">
-            <h3>Patient Information</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-              <p><strong>Patient:</strong> ${treatment.patient?.name || treatment.patientName}</p>
-              <p><strong>Procedure:</strong> ${treatment.procedure}</p>
-              <p><strong>Tooth:</strong> ${(() => {
-                if (!treatment.tooth_number) return "-";
-                const parts = String(treatment.tooth_number).split(",").map(p => p.trim());
-                let hasFm = false;
-                const formatted = parts.map(p => {
-                  if (p === "-1" || p.toUpperCase() === "FM" || p.toUpperCase() === "FULL MOUTH") {
-                    hasFm = true;
-                    return "FM";
-                  }
-                  return p;
-                });
-                const display = formatted.join(", ");
-                return hasFm ? `<span title="Full Mouth" style="cursor:help; font-weight:bold; color:#059669;">${display}</span>` : display;
-              })()}</p>
-              <p><strong>Doctor:</strong> ${treatment.doctor?.name || treatment.doctorName}</p>
-              <p><strong>Date:</strong> ${new Date(treatment.treatment_date).toLocaleDateString()}</p>
-              <p><strong>Status:</strong> ${treatment.status}</p>
-            </div>
-          </div>
-
-          <div class="section">
-            <h3>Clinical Notes</h3>
-            <p style="background: white; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">${treatment.clinical_notes || "No notes available."}</p>
-          </div>
-
-          ${treatment.sessions?.length > 0
-        ? `
-          <div class="section">
-            <h3>Treatment Sessions</h3>
-            ${treatment.sessions
-          .map(
-            (session: any) => `
-              <div class="session-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                  <h4 style="margin: 0;">Session ${session.visit_number}</h4>
-                  <span class="session-status status-${session.status?.toLowerCase()}">${session.status}</span>
-                </div>
-                <p><strong>Date:</strong> ${new Date(session.visit_date).toLocaleDateString()}</p>
-                <p><strong>Duration:</strong> ${session.duration_min} mins</p>
-                <p><strong>Fee:</strong> ₹${parseInt(session.session_fee).toLocaleString()}</p>
-                ${session.work_done
-                ? `<p><strong>Work Done:</strong> ${session.work_done}</p>`
-                : ""
-              }
-                ${session.session_findings
-                ? `<p><strong>Findings:</strong> ${session.session_findings}</p>`
-                : ""
-              }
-                ${session.next_session_plan
-                ? `<p><strong>Next Session Plan:</strong> ${session.next_session_plan}</p>`
-                : ""
-              }
-              </div>
-            `,
-          )
-          .join("")}
-          </div>
-          `
-        : ""
-      }
-
-          <div class="section">
-            <h3>Prescribed Medications</h3>
-            <div class="prescription-grid">
-              ${(treatment.prescriptions || [])
-        .map(
-          (p: any) => {
-            const printMedName = p.medicine?.name || p.medicine_name || p.medicineName || "Medicine";
-            return `
-                <div class="med-card">
-                  <p><strong>${printMedName}</strong></p>
-                  <p style="font-size: 13px; margin: 5px 0;">Dosage: ${p.dosage} | Timing: ${p.timing}</p>
-                  <p style="font-size: 13px; margin: 5px 0;">Freq: ${p.frequency}/day | Dur: ${p.duration} ${p.duration_type}</p>
-                  <p style="font-size: 13px; margin: 5px 0;">Quantity: ${p.qty} units</p>
-                  ${p.medicine?.description ? `<p style="font-size: 13px; margin: 5px 0; color: #64748b;"><em>${p.medicine.description}</em></p>` : ""}
-                  ${p.instructions ? `<p style="font-size: 13px; margin: 5px 0;"><strong>Instructions:</strong> ${p.instructions}</p>` : ""}
-                </div>
-              `;
-          }
-        )
-        .join("")}
-            </div>
-          </div>
-
-          <div class="footer">
-            <p>Confidential medical document. Generated on ${new Date().toLocaleDateString()}</p>
-          </div>
-        </body>
-      </html>
-    `;
-    const blob = new Blob([printContent], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `treatment-plan-${treatment.patient?.name || treatment.patientName}.html`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   const getSessionStatusBadge = (status: string) => {
-    const variants: Record<string, any> = {
+    const variants: Record<string, Any> = {
       SCHEDULED: "amber",
       IN_PROGRESS: "blue",
       COMPLETED: "green",
@@ -252,12 +124,12 @@ export function TreatmentViewer({
       : treatment.status === "IN_PROGRESS"
         ? "blue"
         : "amber"
-  ) as any;
+  ) as Any;
 
   // Calculate session progress
   const totalSessions = treatment.sessions?.length || 0;
   const completedSessions =
-    treatment.sessions?.filter((s: any) => s.status === "COMPLETED").length || 0;
+    treatment.sessions?.filter((s: Any) => s.status === "COMPLETED").length || 0;
   const sessionProgress =
     totalSessions > 0 ? (completedSessions / totalSessions) * 100 : 0;
 
@@ -338,7 +210,7 @@ export function TreatmentViewer({
                   Doctor
                 </span>
                 <span className="text-sm font-black text-foreground">
-                  {treatment.doctor?.name || treatment.doctor?.staff?.name || treatment.doctorName || (treatment.doctor as any)?.personal_profile?.staff?.name || "—"}
+                  {treatment.doctor?.name || treatment.doctor?.staff?.name || treatment.doctorName || (treatment.doctor as Any)?.personal_profile?.staff?.name || "—"}
                 </span>
               </div>
             </div>
@@ -501,14 +373,14 @@ export function TreatmentViewer({
                     <p className="text-xs text-muted-foreground mt-0.5">Enrolled Member: {treatment.membership_benefits.member_name}</p>
                   </div>
                   <Badge variant="indigo" className="px-2 py-0.5 text-[9px] font-black uppercase tracking-widest">
-                    Active
+                    {treatment.membership_discount_waived ? "Discount Waived" : "Active"}
                   </Badge>
                 </div>
               </div>
               <div>
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Benefit Summary</p>
                 <div className="space-y-2">
-                  {(treatment.membership_benefits.benefits || []).map((benefit: any, idx: number) => {
+                  {(treatment.membership_benefits.benefits || []).map((benefit: Any, idx: number) => {
                     const isFlatDiscount = benefit.type === "FLAT_DISCOUNT";
                     return (
                       <div key={idx} className="flex items-start justify-between p-2.5 bg-card rounded-xl border border-indigo-50/80 text-xs">
@@ -536,6 +408,118 @@ export function TreatmentViewer({
                 </div>
               </div>
             </div>
+            {(treatment.membership_discount_waive_enabled ||
+              treatment.membership_discount_waived) && (
+            <div
+              className={`mt-4 rounded-xl border p-4 ${
+                treatment.membership_discount_waived
+                  ? "bg-amber-50/60 border-amber-200"
+                  : "bg-card border-indigo-100/60"
+              }`}
+            >
+              {treatment.membership_discount_waived ? (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="space-y-1.5 text-xs">
+                    <p className="text-sm font-bold text-amber-800">
+                      Membership discount waived for this plan
+                    </p>
+                    <p className="text-foreground">
+                      <span className="font-semibold text-muted-foreground">Reason: </span>
+                      {treatment.membership_discount_waived_reason || "—"}
+                    </p>
+                    <p className="text-muted-foreground">
+                      Waived by {treatment.membership_discount_waived_by || "—"}
+                      {treatment.membership_discount_waived_at
+                        ? ` · ${new Date(treatment.membership_discount_waived_at).toLocaleString()}`
+                        : ""}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    loading={updateMembershipDiscount.isPending}
+                    onClick={() =>
+                      updateMembershipDiscount.mutate(
+                        { id: treatment.id, waived: false },
+                        {
+                          onSuccess: () => toast.success("Membership discount restored"),
+                          onError: (err: { message?: string }) =>
+                            toast.error(err?.message || "Failed to restore membership discount"),
+                        }
+                      )
+                    }
+                    className="h-9 shrink-0 px-4 text-xs font-bold"
+                  >
+                    Restore membership discount
+                  </Button>
+                </div>
+              ) : showWaiveForm ? (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-sm font-bold text-foreground">Don&apos;t give membership discount</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      This plan will be billed at full cost (plan discount, if any, still applies). A reason is required.
+                    </p>
+                  </div>
+                  <Textarea
+                    rows={3}
+                    value={waiveReason}
+                    onChange={(e) => setWaiveReason(e.target.value)}
+                    placeholder="Reason for not giving the membership discount"
+                    autoFocus
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowWaiveForm(false);
+                        setWaiveReason("");
+                      }}
+                      className="h-9 px-4 text-xs font-bold"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      disabled={!waiveReason.trim()}
+                      loading={updateMembershipDiscount.isPending}
+                      onClick={() =>
+                        updateMembershipDiscount.mutate(
+                          { id: treatment.id, waived: true, reason: waiveReason.trim() },
+                          {
+                            onSuccess: () => {
+                              toast.success("Membership discount waived");
+                              setShowWaiveForm(false);
+                              setWaiveReason("");
+                            },
+                            onError: (err: { message?: string }) =>
+                              toast.error(err?.message || "Failed to waive membership discount"),
+                          }
+                        )
+                      }
+                      className="h-9 px-4 text-xs font-bold"
+                    >
+                      Confirm
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-foreground">Membership discount</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Member discount is applied to this plan. You can choose not to give it.
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowWaiveForm(true)}
+                    className="h-9 shrink-0 px-4 text-xs font-bold"
+                  >
+                    Don&apos;t give membership discount
+                  </Button>
+                </div>
+              )}
+            </div>
+            )}
             {treatment.reason && (
               <div className="mt-4 p-3 bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 leading-relaxed">
                 <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">Reason for Complimentary Treatment</p>
@@ -569,10 +553,10 @@ export function TreatmentViewer({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {treatment.sessions
                 .sort(
-                  (a: any, b: any) =>
+                  (a: Any, b: Any) =>
                     (a.visit_number || 0) - (b.visit_number || 0)
                 )
-                .map((session: any) => (
+                .map((session: Any) => (
                   <ContentCard
                     key={session.id}
                     className={`border-l-4 hover:shadow-md transition-all ${session.status === "COMPLETED"
@@ -712,7 +696,7 @@ export function TreatmentViewer({
                                   Attachments
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                  {session.attachments.map((attachment: any) => {
+                                  {session.attachments.map((attachment: Any) => {
                                     const fileSize = formatFileSize(Number(attachment.file_size));
                                     const fileMeta = [fileSize, attachment.file_type || attachment.file_extension]
                                       .filter(Boolean)
@@ -783,7 +767,7 @@ export function TreatmentViewer({
               <Pill className="w-4 h-4 text-emerald-500" /> Prescribed Medications
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {treatment.prescriptions.map((p: any) => {
+              {treatment.prescriptions.map((p: Any) => {
                 const medName = p.medicine?.name || p.medicine_name || p.medicineName || "Medicine";
                 const dosageText = p.dosage ? `Dosage: ${p.dosage}` : undefined;
                 return (

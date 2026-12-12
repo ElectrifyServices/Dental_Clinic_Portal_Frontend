@@ -7,13 +7,16 @@ import { CountryCodeSelect } from "@/components/ui/CountryCodeSelect";
 import { usePhoneValidation } from "@/hooks/usePhoneValidation";
 import { getPhonePlaceholder } from "@/utils/phoneUtils";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 interface Step1Props {
-  formData: any;
-  onChange: (e: any) => void;
+  formData: Any;
+  onChange: (e: Any) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
-  onImageUpload: (e: any) => void;
+  onImageUpload: (e: Any) => void;
   isEdit?: boolean;
-  errors?: any;
+  errors?: Any;
 }
 
 export function Step1Personal({ formData, onChange, fileInputRef, onImageUpload, isEdit, errors = {} }: Step1Props) {

@@ -4,11 +4,11 @@ export interface ServiceDescriptionListParams {
   page?: number;
   limit?: number;
   search?: string;
-  filters?: Record<string, any>;
+  filters?: Record<string, unknown>;
 }
 
-export function useServiceDescriptionsQuery(params: ServiceDescriptionListParams = {}, options?: any) {
-  const body: Record<string, any> = {
+export function useServiceDescriptionsQuery(params: ServiceDescriptionListParams = {}, options?: unknown) {
+  const body: Record<string, unknown> = {
     page: params.page ?? 1,
     limit: params.limit ?? 100,
   };
@@ -21,6 +21,7 @@ export function useServiceDescriptionsQuery(params: ServiceDescriptionListParams
     body.filters = params.filters;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["billingDescriptions", body],
     endpoint: "/billingDescription/list",

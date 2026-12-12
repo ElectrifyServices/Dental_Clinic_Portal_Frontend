@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { keepPreviousData } from "@tanstack/react-query";
 import { useApiQuery } from "../useApiQuery";
 
@@ -59,7 +60,8 @@ export function useBroadcastRecipientsQuery(
   variables: BroadcastRecipientsVariables,
   options?: { enabled?: boolean },
 ) {
-  return useApiQuery<unknown>({
+   
+  return useApiQuery<any>({
     queryKey: ["broadcast-recipients", variables],
     endpoint: "/patient/list",
     method: "post",

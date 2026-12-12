@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import { UserCheck, UserX } from 'lucide-react';
 import { Button, Card, StatusBadge } from '@/components/ui';

@@ -4,7 +4,7 @@ export interface ApiStatus {
   statusDesc: string;
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   responseStatusList?: { statusList: ApiStatus[] };
   responseObject?: T;
 }

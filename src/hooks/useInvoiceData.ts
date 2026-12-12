@@ -27,7 +27,7 @@ export function useInvoiceData(params?: { search?: string; status?: string; paym
   }, []);
 
   const queryParams = useMemo(() => {
-    const filters: any = {};
+    const filters: unknown = {};
     if (params?.status && params.status !== "all") {
       filters.status = [params.status.toUpperCase()];
     }
@@ -58,11 +58,12 @@ export function useInvoiceData(params?: { search?: string; status?: string; paym
   const handleDeleteInvoice = async (id: string) => {
     try {
       await deleteInvoice({ id });
-    } catch (err) {
+    } catch {
       // Error handled by mutation/toast
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleUpdateInvoiceStatus = (id: string, status: string) => {
     queryClient.invalidateQueries({ queryKey: ["patients"] });
     queryClient.invalidateQueries({ queryKey: ["invoices"] });
@@ -73,38 +74,38 @@ export function useInvoiceData(params?: { search?: string; status?: string; paym
   }, [queryClient]);
 
   const invoices = useMemo(() => {
-    let rawList: any[] = [];
+    let rawList: unknown[] = [];
     if (Array.isArray(apiInvoices)) {
       rawList = apiInvoices;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).invoices)) {
-      rawList = (apiInvoices as any).invoices;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).data?.invoices)) {
-      rawList = (apiInvoices as any).data.invoices;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).data?.data)) {
-      rawList = (apiInvoices as any).data.data;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).data)) {
-      rawList = (apiInvoices as any).data;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).responseObject?.data?.invoices)) {
-      rawList = (apiInvoices as any).responseObject.data.invoices;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).responseObject?.data)) {
-      rawList = (apiInvoices as any).responseObject.data;
+    } else if (apiInvoices && Array.isArray((apiInvoices as unknown).invoices)) {
+      rawList = (apiInvoices as unknown).invoices;
+    } else if (apiInvoices && Array.isArray((apiInvoices as unknown).data?.invoices)) {
+      rawList = (apiInvoices as unknown).data.invoices;
+    } else if (apiInvoices && Array.isArray((apiInvoices as unknown).data?.data)) {
+      rawList = (apiInvoices as unknown).data.data;
+    } else if (apiInvoices && Array.isArray((apiInvoices as unknown).data)) {
+      rawList = (apiInvoices as unknown).data;
+    } else if (apiInvoices && Array.isArray((apiInvoices as unknown).responseObject?.data?.invoices)) {
+      rawList = (apiInvoices as unknown).responseObject.data.invoices;
+    } else if (apiInvoices && Array.isArray((apiInvoices as unknown).responseObject?.data)) {
+      rawList = (apiInvoices as unknown).responseObject.data;
     }
 
-    return rawList.map((inv: any) => normalizeInvoice(inv)).filter(Boolean);
+    return rawList.map((inv: unknown) => normalizeInvoice(inv)).filter(Boolean);
   }, [apiInvoices]);
 
   const totalItems = useMemo(() => {
     return (
-      (apiInvoices as any)?.pagination?.total ||
-      (apiInvoices as any)?.pagination?.total_items ||
-      (apiInvoices as any)?.data?.pagination?.total ||
-      (apiInvoices as any)?.data?.pagination?.total_items ||
-      (apiInvoices as any)?.responseObject?.data?.pagination?.total ||
-      (apiInvoices as any)?.responseObject?.data?.pagination?.total_items ||
-      (apiInvoices as any)?.total ||
-      (apiInvoices as any)?.total_elements ||
-      (apiInvoices as any)?.totalElements ||
-      (apiInvoices as any)?.count ||
+      (apiInvoices as unknown)?.pagination?.total ||
+      (apiInvoices as unknown)?.pagination?.total_items ||
+      (apiInvoices as unknown)?.data?.pagination?.total ||
+      (apiInvoices as unknown)?.data?.pagination?.total_items ||
+      (apiInvoices as unknown)?.responseObject?.data?.pagination?.total ||
+      (apiInvoices as unknown)?.responseObject?.data?.pagination?.total_items ||
+      (apiInvoices as unknown)?.total ||
+      (apiInvoices as unknown)?.total_elements ||
+      (apiInvoices as unknown)?.totalElements ||
+      (apiInvoices as unknown)?.count ||
       invoices.length ||
       0
     );
@@ -112,20 +113,21 @@ export function useInvoiceData(params?: { search?: string; status?: string; paym
 
   const totalPages = useMemo(() => {
     return (
-      (apiInvoices as any)?.pagination?.totalPages ||
-      (apiInvoices as any)?.pagination?.total_pages ||
-      (apiInvoices as any)?.data?.pagination?.totalPages ||
-      (apiInvoices as any)?.data?.pagination?.total_pages ||
-      (apiInvoices as any)?.responseObject?.data?.pagination?.totalPages ||
-      (apiInvoices as any)?.responseObject?.data?.pagination?.total_pages ||
-      (apiInvoices as any)?.totalPages ||
-      (apiInvoices as any)?.total_pages ||
+      (apiInvoices as unknown)?.pagination?.totalPages ||
+      (apiInvoices as unknown)?.pagination?.total_pages ||
+      (apiInvoices as unknown)?.data?.pagination?.totalPages ||
+      (apiInvoices as unknown)?.data?.pagination?.total_pages ||
+      (apiInvoices as unknown)?.responseObject?.data?.pagination?.totalPages ||
+      (apiInvoices as unknown)?.responseObject?.data?.pagination?.total_pages ||
+      (apiInvoices as unknown)?.totalPages ||
+      (apiInvoices as unknown)?.total_pages ||
       Math.max(1, Math.ceil(totalItems / limit))
     );
   }, [apiInvoices, totalItems, limit]);
 
   // Keep setInvoices as no-op stub for backward compatibility
-  const setInvoices = (_updater: any) => {};
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const setInvoices = (_updater: unknown) => {};
 
   return {
     invoices,

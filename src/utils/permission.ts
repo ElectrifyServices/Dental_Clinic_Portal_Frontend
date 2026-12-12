@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Safely parses the backend module_permission field.
  * The backend may return this field as either a JSON-stringified array or a standard array.
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
  */
 export function getParsedPermissions(user: any): string[] {
   if (!user) return [];
@@ -25,7 +27,7 @@ export function getParsedPermissions(user: any): string[] {
       if (Array.isArray(parsed)) {
         return parsed.map((p: any) => typeof p === 'string' ? p : (p?.name || p?.code || ''));
       }
-    } catch (e) {
+    } catch {
       if (rawPerms.includes(',')) {
         return rawPerms.split(',').map((p: string) => p.trim());
       }

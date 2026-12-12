@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
-import { Eye, EyeOff, Mail, Lock, ArrowRight, Zap } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -46,7 +46,7 @@ export function LoginView({ setView }: LoginViewProps) {
         <p className="text-slate-500 text-sm mt-1.5 leading-relaxed">
           Sign in to access your{" "}
           <span className="font-bold text-indigo-600">
-            Electrify Services LLP.
+            Opal Smiles
           </span>{" "}
           Portal
         </p>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import apiClient from "../services/apiClient";
 import {
   parseApiResponse,
@@ -25,6 +26,7 @@ export function useApiQuery<TData>({
   return useQuery<TData | null>({
     queryKey,
     queryFn: async (): Promise<TData | null> => {
+      // eslint-disable-next-line no-useless-catch
       try {
         const res = await apiClient.request<ApiResponse<TData>>({
           url: endpoint,

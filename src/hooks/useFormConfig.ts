@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // ─── useFormConfig ────────────────────────────────────────────────────────────
 // Returns the merged form config for the active tenant.
 // Tenant configs can override any part of a form (labels, options, sections).

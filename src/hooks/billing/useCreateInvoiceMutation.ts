@@ -29,6 +29,7 @@ export interface CreateInvoiceVariables {
 export function useCreateInvoiceMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, CreateInvoiceVariables>({
     endpoint: "/invoice",
     method: "post",

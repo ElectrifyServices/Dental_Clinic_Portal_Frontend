@@ -1,9 +1,9 @@
 import React from "react";
-import { Phone, Calendar, ChevronRight, ChevronLeft } from "lucide-react";
-import { ContentCard, Badge, Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SearchInput, Pagination } from "@/components/ui";
+import { Phone, Calendar } from "lucide-react";
+import { ContentCard, Badge, SearchInput, Pagination } from "@/components/ui";
 import { Appointment } from "@/types";
 
-const STATUS_META: Record<string, { label: string; variant: any }> = {
+const STATUS_META: Record<string, { label: string; variant: unknown }> = {
   scheduled: { label: "Scheduled", variant: "gray" },
   confirmed: { label: "Confirmed", variant: "indigo" },
   "checked-in": { label: "Checked In", variant: "purple" },
@@ -28,7 +28,7 @@ export function TodayAppointments({
   period?: string;
   customStart?: string;
   customEnd?: string;
-  pagination?: any;
+  pagination?: unknown;
   page?: number;
   setPage?: (p: number) => void;
   limit?: number;
@@ -58,6 +58,7 @@ export function TodayAppointments({
   }
   
   // Remove duplicate '...'
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const displayPages = pageNumbers.filter((val, index, arr) => val !== '...' || arr[index - 1] !== '...');
 
   return (

@@ -11,6 +11,7 @@ export interface CountryCodeItem {
   keywords?: string[];
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const COUNTRY_CODES_LIST: CountryCodeItem[] = [
   // Primary / Frequently Used
   { country: "IN", name: "India", code: "+91", flag: "🇮🇳", keywords: ["Bharat", "Hindustan"] },

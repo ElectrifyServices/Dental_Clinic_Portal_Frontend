@@ -14,6 +14,7 @@ export interface UpdateCorporatePlanVariables {
   benefits: CreatePlanBenefitVariables[];
   plan_type?: 'COMPANY' | 'INDIVIDUAL';
   plan_tier?: string;
+  validity_type?: 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
   annual_fee?: number;
   family_coverage_limit?: number;
 }
@@ -25,6 +26,7 @@ export function useUpdateCorporatePlanMutation() {
   return useApiMutation<CreateCorporatePlanResponse, UpdateCorporatePlanVariables>({
     getEndpoint: (variables) => `/membershipPlan/${variables.id}`,
     method: "put",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ id: _id, ...rest }) => rest,
     options: {
       onSuccess: () => {

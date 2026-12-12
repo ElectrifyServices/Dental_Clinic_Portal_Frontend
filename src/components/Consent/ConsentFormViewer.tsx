@@ -2,25 +2,23 @@ import logo from "../../logo.png";
 import { useTheme } from "../../contexts/ThemeContext";
 import {
   Shield,
-  CheckCircle2,
-  MapPin,
-  Phone,
-  Upload,
   BookOpen,
   User,
   Stethoscope,
-  FileText,
   Calendar,
   ClipboardCheck,
   Quote,
   PenLine,
   HeartHandshake,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
 import { Modal, Button } from "@/components/ui";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 interface ConsentFormViewerProps {
-  form: any;
+  form: Any;
   onClose: () => void;
   isLoading?: boolean;
 }

@@ -14,6 +14,7 @@ export const useCheckEmployeeQuery = (phone: string, name: string, countryCode?:
     queryParams.append("country_code", countryCode.trim());
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["checkEmployee", phone, name, countryCode],
     endpoint: `/patient/check-member?${queryParams.toString()}`,

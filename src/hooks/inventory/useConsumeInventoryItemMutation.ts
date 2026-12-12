@@ -11,6 +11,7 @@ export interface ConsumeInventoryItemPayload {
 export function useConsumeInventoryItemMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, ConsumeInventoryItemPayload>({
     getEndpoint: (variables) => `/inventory/${variables.id}/consume`,
     method: "post",

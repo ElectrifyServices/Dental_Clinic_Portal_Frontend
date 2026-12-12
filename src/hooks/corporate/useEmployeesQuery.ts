@@ -3,6 +3,7 @@ import { useApiQuery } from "../useApiQuery";
 
 export interface EmployeeListFilters {
   status?: string[];
+  membership_status?: string[];
   company_name?: string[];
   plan_id?: string[];
   plan_type?: string[];
@@ -18,7 +19,7 @@ export interface EmployeeListVariables {
 }
 
 export interface EmployeeListResponse {
-  data: any[];
+  data: unknown[];
   pagination: {
     page: number;
     limit: number;

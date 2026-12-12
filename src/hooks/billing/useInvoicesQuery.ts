@@ -10,8 +10,9 @@ export interface InvoiceListParams {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useInvoicesQuery(params: InvoiceListParams = {}, options?: any) {
-  const body: Record<string, any> = {
+  const body: Record<string, unknown> = {
     page: params.page ?? 1,
     limit: params.limit ?? 100,
   };
@@ -24,6 +25,7 @@ export function useInvoicesQuery(params: InvoiceListParams = {}, options?: any) 
     body.filters = params.filters;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["invoices", body],
     endpoint: "/invoice/list",

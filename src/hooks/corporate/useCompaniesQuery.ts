@@ -8,6 +8,7 @@ export interface CompanyResponse {
 export function useCompaniesQuery(options?: { enabled?: boolean }) {
   const enabled = options?.enabled ?? true;
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["companies"],
     endpoint: "/employee/companies/list",

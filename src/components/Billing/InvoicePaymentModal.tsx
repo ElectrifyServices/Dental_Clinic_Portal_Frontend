@@ -5,7 +5,7 @@ import { Modal, Button, Loading, Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 interface InvoicePaymentModalProps {
-  invoice: any;
+  invoice: unknown;
   onClose: () => void;
   onConfirmPayment: (invoiceId: string, method: string, amount: number) => void;
   isProcessing?: boolean;

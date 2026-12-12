@@ -9,24 +9,133 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select";
-import { Calendar, Plus, Trash2, Clock, DollarSign, FileText, IndianRupee } from "lucide-react";
+import { Calendar, Trash2, Clock, FileText, Loader2 } from "lucide-react";
+import { useAvailableSlotsQuery } from "@/hooks/appointments/useAvailableSlotsQuery";
+
+const getTodayInputValue = () => {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().split("T")[0];
+};
+
+// Slots come from the API as "09:30 AM"; sessions store 24h "09:30".
+const convert12to24 = (time12?: string) => {
+  if (!time12) return "";
+  const trimmed = time12.trim();
+  if (!trimmed.includes(" ")) return trimmed;
+  const [timePart, modifier] = trimmed.split(" ");
+  const [hoursRaw, minutes] = timePart.split(":");
+  if (!hoursRaw || !minutes || !modifier) return trimmed;
+  let hours = hoursRaw === "12" ? 0 : parseInt(hoursRaw, 10);
+  if (modifier.toUpperCase() === "PM") hours += 12;
+  return `${String(hours).padStart(2, "0")}:${minutes}`;
+};
+
+interface SessionSlotPickerProps {
+  doctorId: string;
+  date: string;
+  selectedTime: string;
+  onSelect: (time24: string) => void;
+}
+
+// Same real-slot source as "Add Session" on an existing treatment: the
+// selected doctor's availability for the chosen visit date.
+function SessionSlotPicker({ doctorId, date, selectedTime, onSelect }: SessionSlotPickerProps) {
+  const { data, isLoading } = useAvailableSlotsQuery(doctorId || null, date || null);
+
+  const slots = (data?.data?.slots ?? []).map((slot) => {
+    const time24 = convert12to24(slot.time);
+    const slotDateTime = new Date(`${date}T${time24}:00`);
+    const isPast =
+      date === getTodayInputValue() &&
+      !Number.isNaN(slotDateTime.getTime()) &&
+      slotDateTime.getTime() < Date.now();
+    return {
+      time12: slot.time,
+      time24,
+      appointmentCount: slot.appointment_count || 0,
+      isDisabled: slot.disabled === true || isPast,
+    };
+  });
+
+  if (!date) {
+    return <p className="text-xs text-muted-foreground">Select a visit date to load available slots.</p>;
+  }
+
+  const selectedIsValid = slots.some((sl) => sl.time24 === selectedTime && !sl.isDisabled);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <Clock className="w-3 h-3 text-muted-foreground" />
+        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+          Available Slots
+        </span>
+        {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
+      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-3 gap-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-9 rounded-xl bg-muted animate-pulse" />
+          ))}
+        </div>
+      ) : slots.length > 0 ? (
+        <>
+          <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
+            {slots.map((slot) => {
+              const isSelected = selectedTime === slot.time24;
+              return (
+                <Button
+                  key={slot.time24}
+                  type="button"
+                  disabled={slot.isDisabled}
+                  onClick={() => !slot.isDisabled && onSelect(slot.time24)}
+                  className={[
+                    "h-9 rounded-xl border text-[11px] font-bold transition-all px-1",
+                    isSelected
+                      ? "bg-primary border-primary text-white hover:bg-primary"
+                      : slot.isDisabled
+                        ? "bg-red-50 border-red-100 text-red-300 line-through cursor-not-allowed hover:bg-red-50"
+                        : "bg-white border-border text-foreground hover:bg-muted hover:border-primary/30",
+                  ].join(" ")}
+                >
+                  {slot.time12} ({slot.appointmentCount})
+                </Button>
+              );
+            })}
+          </div>
+          {!selectedIsValid && (
+            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
+              Please pick one of the available slots above.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">No slots available for the selected doctor and date.</p>
+      )}
+    </div>
+  );
+}
 
 interface SessionPlannerSectionProps {
-  sessions: any[];
+  sessions: unknown[];
   onAddSession: () => void;
   onRemoveSession: (id: string) => void;
-  onUpdateSession: (id: string, updates: any) => void;
+  onUpdateSession: (id: string, updates: unknown) => void;
   baseDate: string;
-  onCompleteSessionTrigger?: (session: any) => void;
+  doctorId?: string;
+  onCompleteSessionTrigger?: (session: unknown) => void;
   readOnly?: boolean;
 }
 
 export function SessionPlannerSection({
   sessions,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onAddSession,
   onRemoveSession,
   onUpdateSession,
   baseDate,
+  doctorId,
   onCompleteSessionTrigger,
   readOnly = false,
 }: SessionPlannerSectionProps) {
@@ -65,6 +174,8 @@ export function SessionPlannerSection({
         {sessions.map((session, index) => {
           const isCompleted = session.status?.toLowerCase() === "completed";
           const isSessionDisabled = readOnly || isCompleted;
+          // With a doctor chosen, the start time comes from that doctor's real slots.
+          const useSlots = Boolean(doctorId) && !isSessionDisabled;
           return (
             <div
               key={session.id}
@@ -147,8 +258,25 @@ export function SessionPlannerSection({
                   />
                 </div>
 
+                {useSlots && doctorId && (
+                  <SessionSlotPicker
+                    doctorId={doctorId}
+                    date={session.scheduledDate || session.suggestedDate || ""}
+                    selectedTime={session.startTime || ""}
+                    onSelect={(time24) =>
+                      onUpdateSession(session.id, { startTime: time24, start_time: time24 })
+                    }
+                  />
+                )}
+                {!doctorId && !isSessionDisabled && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Select an Assigned Doctor to see available slots.
+                  </p>
+                )}
+
                 {/* Start Time & Duration */}
               <div className="grid grid-cols-2 gap-3">
+                {!useSlots && (
                 <div>
                   <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                     <Clock className="w-3 h-3" />
@@ -187,6 +315,7 @@ export function SessionPlannerSection({
                     </SelectContent>
                   </Select>
                 </div>
+                )}
                 <div>
                   <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                     <Clock className="w-3 h-3" />

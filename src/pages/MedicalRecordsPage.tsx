@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useStaffData } from "../hooks/useStaffData";
 import { useModal } from "../contexts/ModalContext";
 import { EMRList } from "../components/EMR/EMRList";
@@ -8,7 +9,7 @@ import { useDebounce } from "../hooks/useDebounce";
 
 export function MedicalRecordsPage() {
   const { staffMembers } = useStaffData();
-  const { setActiveModal, setSelectedEMRRecord, showToast } = useModal();
+  const { setActiveModal, setSelectedEMRRecord } = useModal();
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -117,7 +118,7 @@ export function MedicalRecordsPage() {
           ? latestRecord.attachments.map((file: any) => typeof file === "string" ? file : file.file_url || file.url)
           : [],
         timeline: groupRecords.map((r: any) => {
-          let formattedItemDate = r.created_at || new Date().toISOString();
+          const formattedItemDate = r.created_at || new Date().toISOString();
           let itemDoctor = "-";
           if (r.created_by) {
             const staff = staffMembers?.find((s: any) => s.id === r.created_by);

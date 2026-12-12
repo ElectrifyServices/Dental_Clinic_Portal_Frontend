@@ -9,6 +9,7 @@ export interface UpdateInventoryItemPayload extends CreateInventoryItemPayload {
 export function useUpdateInventoryItemMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, UpdateInventoryItemPayload>({
     getEndpoint: (variables) => `/inventory/${variables.id}`,
     method: "patch",

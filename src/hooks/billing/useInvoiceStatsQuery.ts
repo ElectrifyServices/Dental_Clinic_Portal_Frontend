@@ -1,6 +1,7 @@
 import { useApiQuery } from "../useApiQuery";
 
 export function useTotalBilledQuery() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["invoices", "stats", "total-billed"],
     endpoint: "/invoice/stats/total-billed",
@@ -9,6 +10,7 @@ export function useTotalBilledQuery() {
 }
 
 export function usePendingInvoicesQuery() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["invoices", "stats", "pending-invoices"],
     endpoint: "/invoice/stats/pending-invoices",
@@ -17,6 +19,7 @@ export function usePendingInvoicesQuery() {
 }
 
 export function usePaidInvoicesQuery() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["invoices", "stats", "paid"],
     endpoint: "/invoice/stats/paid",

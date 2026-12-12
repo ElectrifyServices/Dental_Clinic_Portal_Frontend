@@ -7,6 +7,7 @@ export interface DeleteCorporatePlanVariables {
 
 export function useDeleteCorporatePlanMutation() {
   const queryClient = useQueryClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteCorporatePlanVariables>({
     getEndpoint: (variables) => `/membershipPlan/${variables.id}`,
     method: "delete",

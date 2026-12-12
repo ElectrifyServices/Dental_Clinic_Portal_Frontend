@@ -6,6 +6,8 @@ import { ForgotView } from "./Views/ForgotView";
 import { ForgotSentView } from "./Views/ForgotSentView";
 import { ResetPasswordView } from "./Views/ResetPasswordView";
 import { ActivateAccountView } from "./Views/ActivateAccountView";
+
+
 const logoImg = "/Portal_logo.png";
 
 export function LoginForm() {
@@ -53,7 +55,7 @@ export function LoginForm() {
               <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
             </div>
             <span className="text-white font-black text-[18px] tracking-tight">
-              Electrify Services LLP.
+              Opal Smiles
             </span>
           </div>
 
@@ -68,7 +70,7 @@ export function LoginForm() {
             </span> Operations
           </h2>
           <p className="text-slate-300/90 text-[15px] leading-relaxed max-w-sm mb-8 font-medium">
-            Complete Electrify Services LLP. operations — appointments, patient records,
+            Complete Opal Smiles operations — appointments, patient records,
             billing, and Membership plans — unified in one portal.
           </p>
         </div>
@@ -104,7 +106,7 @@ export function LoginForm() {
           ))}
 
           <p className="text-slate-400 text-xs pt-6 border-t border-slate-800/80 font-medium">
-            © 2026 Electrify Services LLP. · All rights reserved
+            © 2026 Opal Smiles · All rights reserved · Powered by Electrify Services LLP.
           </p>
         </div>
       </div>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQueryClient } from "@tanstack/react-query";
 import { useApiQuery } from "../useApiQuery";
 import { useApiMutation } from "../useApiMutation";

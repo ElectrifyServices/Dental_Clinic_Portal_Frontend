@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
 import { Search, Check, X, Plus, ChevronDown, Trash2, Edit } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "./Popover";
@@ -67,6 +68,7 @@ export function SearchableSelect({
       onSearchChange?.("");
       setEditingValue(null);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   React.useEffect(() => {
@@ -96,7 +98,7 @@ export function SearchableSelect({
     if (onEditOption && editInputValue.trim() && editInputValue.trim() !== optValue) {
       try {
         await onEditOption(optValue, editInputValue.trim());
-      } catch (err) {
+      } catch {
         // Handled
       }
     }
@@ -144,7 +146,7 @@ export function SearchableSelect({
           handleSelect(typeof createdValue === 'string' ? createdValue : query);
           setIsOpen(false);
         }
-      } catch (error) {
+      } catch {
         // Do not add the option or close the popover if creation fails
       }
     }

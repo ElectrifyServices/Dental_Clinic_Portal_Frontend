@@ -19,17 +19,17 @@ interface Doctor {
 
 interface CalendarProps {
   onNewAppointment: (date?: Date) => void;
-  appointments?: any[];
+  appointments?: unknown[];
   doctors?: Doctor[];
   onBookAppointment?: (doctorId: string, date: Date, time: string) => void;
-  onEditAppointment?: (appointment: any) => void;
+  onEditAppointment?: (appointment: unknown) => void;
   searchTerm?: string;
   setSearchTerm?: (term: string) => void;
   selectedDoctorId?: string | null;
   setSelectedDoctorId?: (id: string | null) => void;
   selectedDate?: string;
   setSelectedDate?: (date: string) => void;
-  onDirectCheckIn?: (appointment: any) => void;
+  onDirectCheckIn?: (appointment: unknown) => void;
   checkingInApptId?: string | null;
   specialistPage?: number;
   setSpecialistPage?: (p: number) => void;
@@ -171,6 +171,7 @@ export function AppointmentCalendar({
     // Convert 12-hour time format (e.g., "10:00 AM") to 24-hour time format (e.g., "10:00") for internal logic.
     const convert12to24 = (time12: string) => {
       const [time, modifier] = time12.split(" ");
+      // eslint-disable-next-line prefer-const
       let [hours, minutes] = time.split(":");
       if (hours === "12") {
         hours = "00";

@@ -129,6 +129,11 @@
       "enabled": true,
       "label": "WhatsApp Broadcast",
       "features": {}
+    },
+    "privacy": {
+      "enabled": true,
+      "label": "Privacy",
+      "features": {}
     }
   },
   "sidebar": {
@@ -151,7 +156,7 @@
       {
         "id": "admin",
         "label": "Administration",
-        "items": ["billing", "staff", "inventory", "lab-work", "reports", "profit-sharing", "broadcast"]
+        "items": ["billing", "staff", "inventory", "lab-work", "reports", "profit-sharing", "broadcast", "privacy"]
       }
     ]
   },

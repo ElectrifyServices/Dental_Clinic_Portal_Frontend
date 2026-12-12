@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverTrigger, PopoverContent, Button, Input, Loading, ConfirmModal, toast } from '@/components/ui';
 import { Search, Plus, Edit2, Trash2, Check, X, ChevronDown } from 'lucide-react';

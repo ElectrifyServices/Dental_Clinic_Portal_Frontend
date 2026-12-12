@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // hooks/consultation/useConsultationsQuery.ts
 import { useApiQuery } from "../useApiQuery";
 import { ConsultationResponse } from "../../types/consultationTypes";

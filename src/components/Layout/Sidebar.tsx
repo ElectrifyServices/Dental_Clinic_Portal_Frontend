@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/Button";
-import React, { useState } from "react";
+import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
 import logo from "../../logo.png";
 import {
   Home,
@@ -21,6 +20,7 @@ import {
   Building2,
   FlaskConical,
   Megaphone,
+  ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTenant } from "../../contexts/TenantContext";
@@ -44,6 +44,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   "profit-sharing": IndianRupee,
   membership: Building2,
   broadcast: Megaphone,
+  privacy: ShieldCheck,
 };
 
 const PERMISSION_MAP: Record<string, string[]> = {
@@ -61,6 +62,7 @@ const PERMISSION_MAP: Record<string, string[]> = {
   "profit-sharing": ["PROFIT_SHARING"],
   membership: ["CORPORATE_PLANS", "MEMBERSHIP"],
   "lab-work": ["LAB_WORK"],
+  privacy: ["PATIENTS"],
 };
 
 export function Sidebar() {

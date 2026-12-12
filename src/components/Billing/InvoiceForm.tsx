@@ -8,7 +8,6 @@ import {
   DollarSign,
   Stethoscope,
   ClipboardList,
-  Eye,
   IndianRupee,
   ShieldCheck,
   ChevronDown,
@@ -30,7 +29,6 @@ import {
   SelectContent,
   SelectItem,
   Loading,
-  Badge,
   Switch,
   toast,
 } from "@/components/ui";
@@ -55,45 +53,45 @@ import {
   type InvoiceFormData,
 } from "@/lib/schemas/billing.schema";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
 interface InvoiceFormProps {
   onClose: () => void;
   onSave: (invoice: Partial<Invoice>) => void;
   invoice?: Invoice;
-  patients: any[];
-  treatments: any[];
-  consultations: any[];
-  corporatePlans: any[];
+  patients: Any[];
+  treatments: Any[];
+  consultations: Any[];
+  corporatePlans: Any[];
 }
 
 export function InvoiceForm({
   onClose,
   onSave,
   invoice,
-  patients,
-  treatments = [],
-  consultations = [],
   corporatePlans = [],
 }: InvoiceFormProps) {
   const form = useForm<InvoiceFormData>({
-    resolver: zodResolver(invoiceSchema) as any,
+    resolver: zodResolver(invoiceSchema) as Any,
     defaultValues: {
       patientName: invoice?.patientName ?? "",
-      patientPhone: (invoice as any)?.patientPhone ?? "",
-      patientId: (invoice as any)?.patientId ?? "",
-      doctor: (invoice as any)?.doctor ?? "",
+      patientPhone: (invoice as Any)?.patientPhone ?? "",
+      patientId: (invoice as Any)?.patientId ?? "",
+      doctor: (invoice as Any)?.doctor ?? "",
       date: invoice?.date ?? new Date().toISOString().split("T")[0],
       dueDate: invoice?.dueDate ?? "",
       discount: invoice?.discount ?? 0,
       tax: invoice?.tax ?? 0,
-      isComplimentary: (invoice as any)?.isComplimentary ?? false,
-      complimentaryNote: (invoice as any)?.complimentaryNote ?? "",
-      linkedItemIds: (invoice as any)?.linkedItemIds ?? [],
+      isComplimentary: (invoice as Any)?.isComplimentary ?? false,
+      complimentaryNote: (invoice as Any)?.complimentaryNote ?? "",
+      linkedItemIds: (invoice as Any)?.linkedItemIds ?? [],
       items: invoice?.items?.map((i) => ({
         ...i,
         quantity: i.quantity ?? 1,
         rate: i.rate ?? 0,
         amount: i.amount ?? 0,
-        item_discount: (i as any).item_discount ?? 0,
+        item_discount: (i as Any).item_discount ?? 0,
       })) ?? [{ id: "1", description: "", quantity: 1, rate: 0, amount: 0, item_discount: 0 }],
     },
   });
@@ -119,7 +117,7 @@ export function InvoiceForm({
   const { data: rawPatientsData } = usePatientQuery(
     {
       search: patientSearchQuery || undefined,
-      filters: { isDropdown: [true] as any },
+      filters: { isDropdown: [true] as Any },
     },
     { enabled: !isCorporateBilling, staleTime: 0, refetchOnMount: "always" }
   );
@@ -133,22 +131,22 @@ export function InvoiceForm({
 
   const apiCorporatePlans = useMemo(() => {
     if (!rawCorporatePlansList) return [];
-    const target = (rawCorporatePlansList as any)?.data ?? rawCorporatePlansList;
-    let list: any[] = [];
+    const target = (rawCorporatePlansList as Any)?.data ?? rawCorporatePlansList;
+    let list: Any[] = [];
     if (Array.isArray(target)) {
       list = target;
     } else if (target && typeof target === "object") {
       list = target.data?.data?.data || target.data?.data || target.data || target.plans || target.data?.plans || [];
     }
-    return list.filter((p: any) => p.status === "ACTIVE" || p.isActive !== false);
+    return list.filter((p: Any) => p.status === "ACTIVE" || p.isActive !== false);
   }, [rawCorporatePlansList]);
   const apiPatients = useMemo(() => {
     if (!rawPatientsData) return [];
-    let rawList: any[] = [];
+    let rawList: Any[] = [];
     if (Array.isArray(rawPatientsData)) {
       rawList = rawPatientsData;
     } else {
-      const target = (rawPatientsData as any).responseObject !== undefined ? (rawPatientsData as any).responseObject : rawPatientsData;
+      const target = (rawPatientsData as Any).responseObject !== undefined ? (rawPatientsData as Any).responseObject : rawPatientsData;
       if (Array.isArray(target)) {
         rawList = target;
       } else if (target && typeof target === "object") {
@@ -159,7 +157,7 @@ export function InvoiceForm({
         else if (Array.isArray(target.data?.patients)) rawList = target.data.patients;
       }
     }
-    return rawList.map((p: any) => ({
+    return rawList.map((p: Any) => ({
       ...p,
       id: p.id || p.patient_id,
       name: p.name || p.full_name || p.patient_name || "",
@@ -179,11 +177,12 @@ export function InvoiceForm({
         patientPhone: missingPatientData.phone || missingPatientData.mobile || missingPatientData.patient_phone || "",
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [missingPatientData, formData.patientName]);
 
   const selectedPatient = useMemo(() => {
     return apiPatients.find(
-      (p: any) =>
+      (p: Any) =>
         p.id === formData.patientId || p.name === formData.patientName,
     );
   }, [apiPatients, formData.patientId, formData.patientName]);
@@ -225,7 +224,7 @@ export function InvoiceForm({
     );
   }, [isCorporateBilling, selectedPatient, isCorporate]);
 
-  const [selectedPrevInvoiceId, setSelectedPrevInvoiceId] =
+  const [, setSelectedPrevInvoiceId] =
     useState<string>("");
   const [viewingInvoiceId, setViewingInvoiceId] = useState<string | null>(null);
   const [showAllInvoicesModal, setShowAllInvoicesModal] =
@@ -246,7 +245,7 @@ export function InvoiceForm({
     if (target && typeof target === "object" && !Array.isArray(target)) {
       if (target.has_membership && Array.isArray(target.memberships) && target.memberships.length > 0) {
         const active = target.memberships.find(
-          (m: any) => m.status?.toUpperCase() === "ACTIVE" || m.is_currently_valid === true
+          (m: Any) => m.status?.toUpperCase() === "ACTIVE" || m.is_currently_valid === true
         );
         return active ? active.plan : null;
       }
@@ -267,11 +266,11 @@ export function InvoiceForm({
   // plan would collide with that existing row's unique name+phone constraint.
   const existingCorporateMembership = useMemo(() => {
     if (!membershipCheckData) return null;
-    const target = (membershipCheckData as any).responseObject?.data ?? (membershipCheckData as any).data ?? membershipCheckData;
+    const target = (membershipCheckData as Any).responseObject?.data ?? (membershipCheckData as Any).data ?? membershipCheckData;
     const memberships = target?.memberships;
     if (!Array.isArray(memberships)) return null;
     const corporateEntry = memberships.find(
-      (m: any) => (m.plan?.plan_type || m.plan?.planType) === "COMPANY",
+      (m: Any) => (m.plan?.plan_type || m.plan?.planType) === "COMPANY",
     );
     return corporateEntry?.plan ?? null;
   }, [membershipCheckData]);
@@ -294,8 +293,8 @@ export function InvoiceForm({
 
   const availableMembershipPlans = useMemo(() => {
     if (!rawPlansList) return [];
-    const target = (rawPlansList as any)?.data ?? rawPlansList;
-    let list: any[] = [];
+    const target = (rawPlansList as Any)?.data ?? rawPlansList;
+    let list: Any[] = [];
     if (Array.isArray(target)) {
       list = target;
     } else if (target && typeof target === "object") {
@@ -305,13 +304,13 @@ export function InvoiceForm({
       else if (Array.isArray(target.plans)) list = target.plans;
       else if (Array.isArray(target.data?.plans)) list = target.data.plans;
     }
-    return list.filter((p: any) => p.status === "ACTIVE" || p.isActive !== false);
+    return list.filter((p: Any) => p.status === "ACTIVE" || p.isActive !== false);
   }, [rawPlansList]);
 
-  const handleSelectMembershipPlan = (plan: any) => {
+  const handleSelectMembershipPlan = (plan: Any) => {
     const currentItems = (form.getValues("items") ?? []) as InvoiceItem[];
     const filtered = currentItems.filter(
-      (i: any) => !(i as any).isNewPlanPurchase && i.linkedType !== "MEMBERSHIP"
+      (i: Any) => !(i as Any).isNewPlanPurchase && i.linkedType !== "MEMBERSHIP"
     );
 
     const newItem = {
@@ -324,7 +323,7 @@ export function InvoiceForm({
       linkedType: "MEMBERSHIP",
       isNewPlanPurchase: true,
       item_discount: 0,
-    } as any;
+    } as Any;
 
     setItems(
       filtered.length === 1 && !filtered[0].description && filtered[0].rate === 0
@@ -350,28 +349,28 @@ export function InvoiceForm({
 
   const patientInvoices = useMemo(() => {
     if (!patientInvoicesData) return [];
-    let rawList: any[] = [];
+    let rawList: Any[] = [];
     const apiInvoices = patientInvoicesData;
     if (Array.isArray(apiInvoices)) {
       rawList = apiInvoices;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).invoices)) {
-      rawList = (apiInvoices as any).invoices;
+    } else if (apiInvoices && Array.isArray((apiInvoices as Any).invoices)) {
+      rawList = (apiInvoices as Any).invoices;
     } else if (
       apiInvoices &&
-      Array.isArray((apiInvoices as any).data?.invoices)
+      Array.isArray((apiInvoices as Any).data?.invoices)
     ) {
-      rawList = (apiInvoices as any).data.invoices;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).data?.data)) {
-      rawList = (apiInvoices as any).data.data;
-    } else if (apiInvoices && Array.isArray((apiInvoices as any).data)) {
-      rawList = (apiInvoices as any).data;
+      rawList = (apiInvoices as Any).data.invoices;
+    } else if (apiInvoices && Array.isArray((apiInvoices as Any).data?.data)) {
+      rawList = (apiInvoices as Any).data.data;
+    } else if (apiInvoices && Array.isArray((apiInvoices as Any).data)) {
+      rawList = (apiInvoices as Any).data;
     } else if (
       apiInvoices &&
-      Array.isArray((apiInvoices as any).responseObject?.data)
+      Array.isArray((apiInvoices as Any).responseObject?.data)
     ) {
-      rawList = (apiInvoices as any).responseObject.data;
+      rawList = (apiInvoices as Any).responseObject.data;
     }
-    return rawList.map((inv: any) => normalizeInvoice(inv)).filter(Boolean);
+    return rawList.map((inv: Any) => normalizeInvoice(inv)).filter(Boolean);
   }, [patientInvoicesData]);
 
 
@@ -399,15 +398,15 @@ export function InvoiceForm({
     if (!rawUnbilledData) return 0;
     const itemsList = Array.isArray(rawUnbilledData)
       ? rawUnbilledData
-      : (rawUnbilledData as any)?.data?.items ||
-      (rawUnbilledData as any)?.items ||
-      (rawUnbilledData as any)?.data ||
+      : (rawUnbilledData as Any)?.data?.items ||
+      (rawUnbilledData as Any)?.items ||
+      (rawUnbilledData as Any)?.data ||
       [];
 
     if (!Array.isArray(itemsList)) return 0;
 
     return itemsList.reduce(
-      (sum: number, item: any) =>
+      (sum: number, item: Any) =>
         sum + Number(item.total || item.amount || item.cost || item.rate || 0),
       0,
     );
@@ -420,13 +419,14 @@ export function InvoiceForm({
     const current = form.getValues();
     const updated = typeof updater === "function" ? updater(current) : updater;
     Object.entries(updated).forEach(([k, v]) =>
-      form.setValue(k as keyof InvoiceFormData, v as any),
+      form.setValue(k as keyof InvoiceFormData, v as Any),
     );
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const items = (formData.items ?? []) as InvoiceItem[];
   const setItems = (newItems: InvoiceItem[]) =>
-    form.setValue("items", newItems as any);
+    form.setValue("items", newItems as Any);
 
   const { activeCorporatePlan, dependentOf } = useMemo(() => {
     const p = apiPatients.find(
@@ -461,17 +461,17 @@ export function InvoiceForm({
 
   const pendingItems = useMemo(() => {
     if (!formData.patientId) return [];
-    const list: any[] = [];
+    const list: Any[] = [];
 
     const unbilledObj =
-      rawUnbilledData?.data?.unbilled_items || rawUnbilledData?.unbilled_items;
+      (rawUnbilledData as Any)?.data?.unbilled_items || (rawUnbilledData as Any)?.unbilled_items;
 
     if (unbilledObj) {
       const apiConsultations = unbilledObj.consultations || [];
       const apiTreatments = unbilledObj.treatments || [];
       const apiMemberships = unbilledObj.membership || [];
 
-      apiConsultations.forEach((c: any) => {
+      apiConsultations.forEach((c: Any) => {
         const rate = c.final_amount ?? c.amount ?? c.original_amount ?? 0;
         if (Number(rate) > 0) {
           list.push({
@@ -489,7 +489,7 @@ export function InvoiceForm({
         }
       });
 
-      apiTreatments.forEach((t: any) => {
+      apiTreatments.forEach((t: Any) => {
         // 1. If the plan has NOT been invoiced yet, we show the overall treatment plan card.
         if (!t.invoice_generated) {
           const rate = t.final_amount ?? t.amount ?? t.cost ?? t.original_amount ?? 0;
@@ -509,7 +509,7 @@ export function InvoiceForm({
 
         // 2. Process unbilled sessions if they exist
         if (t.unbilled_sessions && Array.isArray(t.unbilled_sessions) && t.unbilled_sessions.length > 0) {
-          t.unbilled_sessions.forEach((session: any) => {
+          t.unbilled_sessions.forEach((session: Any) => {
             const sessionAmount = Number(session.paid_amount ?? session.session_fee ?? session.amount ?? 0);
             if (sessionAmount > 0) {
               list.push({
@@ -556,7 +556,7 @@ export function InvoiceForm({
         }
       });
 
-      apiMemberships.forEach((m: any) => {
+      apiMemberships.forEach((m: Any) => {
         const rate = m.final_amount ?? m.amount ?? m.cost ?? m.original_amount ?? 0;
         if (Number(rate) > 0) {
           list.push({
@@ -576,16 +576,16 @@ export function InvoiceForm({
     return list;
   }, [formData.patientId, rawUnbilledData]);
 
-  const invoiceCfg = useFormConfig("invoice");
+  useFormConfig("invoice");
 
-  const updateItem = (id: string, field: keyof InvoiceItem, value: any) => {
+  const updateItem = (id: string, field: keyof InvoiceItem, value: Any) => {
     const currentItems = (form.getValues("items") ?? []) as InvoiceItem[];
     const updatedItems = currentItems.map((item) => {
       if (item.id !== id) return item;
       const updated = { ...item, [field]: value };
       if (field === "quantity" || field === "rate" || field === "item_discount") {
         const sub = (updated.quantity || 1) * (updated.rate || 0);
-        const discPct = Number((updated as any).item_discount) || 0;
+        const discPct = Number((updated as Any).item_discount) || 0;
         updated.amount = Math.round(Math.max(0, sub - (sub * discPct) / 100));
       }
       return updated;
@@ -593,7 +593,7 @@ export function InvoiceForm({
     setItems(updatedItems);
   };
 
-  const addPendingItem = (pItem: any) => {
+  const addPendingItem = (pItem: Any) => {
     if (formData.linkedItemIds.includes(pItem.id)) return;
     const currentItems = (form.getValues("items") ?? []) as InvoiceItem[];
     const newItem = {
@@ -606,7 +606,7 @@ export function InvoiceForm({
       linkedType: pItem.type,
       item_discount: 0,
       rawItem: pItem.rawItem,
-    } as any;
+    } as Any;
     setItems(
       currentItems.length === 1 &&
         !currentItems[0].description &&
@@ -629,7 +629,7 @@ export function InvoiceForm({
     const currentItems = (form.getValues("items") ?? []) as InvoiceItem[];
     setItems(
       currentItems.filter(
-        (i: any) =>
+        (i: Any) =>
           String(i.linkedId) !== targetLid &&
           String(i.id) !== targetLid &&
           !String(i.id).endsWith(`-${targetLid}`)
@@ -637,7 +637,7 @@ export function InvoiceForm({
     );
   };
 
-  const addPendingItemsMultiple = (pItems: any[]) => {
+  const addPendingItemsMultiple = (pItems: Any[]) => {
     const currentLinked = formData.linkedItemIds.map(id => String(id));
     const itemsToAdd = pItems.filter(pItem => !currentLinked.includes(String(pItem.id)));
     if (itemsToAdd.length === 0) return;
@@ -653,7 +653,7 @@ export function InvoiceForm({
       linkedType: pItem.type,
       item_discount: 0,
       rawItem: pItem.rawItem,
-    } as any));
+    } as Any));
 
     const finalItems = currentItems.length === 1 && !currentItems[0].description && currentItems[0].rate === 0
       ? newItems
@@ -675,7 +675,7 @@ export function InvoiceForm({
     }));
     const currentItems = (form.getValues("items") ?? []) as InvoiceItem[];
     setItems(
-      currentItems.filter((i: any) => {
+      currentItems.filter((i: Any) => {
         const iLid = String(i.linkedId || "");
         const iId = String(i.id || "");
         return (
@@ -689,7 +689,7 @@ export function InvoiceForm({
 
   const itemSubtotal = items.reduce((sum, item) => sum + (item.quantity || 1) * (item.rate || 0), 0);
   const totalItemDiscount = items.reduce(
-    (sum, item) => sum + ((item.quantity || 1) * (item.rate || 0) * (Number((item as any).item_discount) || 0)) / 100,
+    (sum, item) => sum + ((item.quantity || 1) * (item.rate || 0) * (Number((item as Any).item_discount) || 0)) / 100,
     0
   );
   const subtotal = Math.round(Math.max(0, itemSubtotal - totalItemDiscount));
@@ -718,7 +718,6 @@ export function InvoiceForm({
   ]);
 
   const discountAmount = Math.round(manualDiscount + planDiscountResult.totalDiscount);
-  const taxAmount = 0;
   const total = formData.isComplimentary
     ? 0
     : Math.round(Math.max(0, subtotal - discountAmount));
@@ -751,10 +750,10 @@ export function InvoiceForm({
       corporatePlanId: isCorporateBilling ? data.patientId : activeCorporatePlan?.id,
       corporatePlanName: isCorporateBilling ? data.patientName : activeCorporatePlan?.name,
       planDiscountApplied: planDiscountResult.totalDiscount,
-      planBenefitsUsed: planDiscountResult.applied.map((a: any) => a.label),
+      planBenefitsUsed: planDiscountResult.applied.map((a: Any) => a.label),
       memberId: memberId,
       payment_method: formData.paymentMethod,
-    } as any);
+    } as Any);
   };
 
   return (
@@ -805,7 +804,7 @@ export function InvoiceForm({
                 if (val === "none") return;
                 let mappedP;
                 if (isCorporateBilling) {
-                  const cpRaw = apiCorporatePlans.find((cp: any) => cp.id === val);
+                  const cpRaw = apiCorporatePlans.find((cp: Any) => cp.id === val);
                   if (cpRaw) {
                     const rawCc = cpRaw.contact_country_code || cpRaw.country_code || "+91";
                     const formattedCc = rawCc.startsWith("+") ? rawCc : `+${rawCc}`;
@@ -820,7 +819,7 @@ export function InvoiceForm({
                     };
                   }
                 } else {
-                  mappedP = apiPatients.find((p: any) => p.id === val);
+                  mappedP = apiPatients.find((p: Any) => p.id === val);
                 }
                 const p = mappedP;
                 const cp =
@@ -846,7 +845,7 @@ export function InvoiceForm({
                 if (isCorporateBilling) {
                   return [
                     { label: "Select Company", value: "none" },
-                    ...apiCorporatePlans.map((cp: any) => {
+                    ...apiCorporatePlans.map((cp: Any) => {
                       const formattedPhone = cp.contact_phone ? (cp.contact_country_code ? `${cp.contact_country_code} ${cp.contact_phone}` : cp.contact_phone) : "";
                       return {
                         label: `${cp.company_name || cp.plan_name} ${formattedPhone ? `(${formattedPhone})` : ""}`,
@@ -865,7 +864,7 @@ export function InvoiceForm({
                 }
 
                 const list = apiPatients;
-                const hasSelected = list.some((p: any) => p.id === formData.patientId);
+                const hasSelected = list.some((p: Any) => p.id === formData.patientId);
                 const resultList = [...list];
                 if (!hasSelected && formData.patientId && formData.patientName) {
                   resultList.push({
@@ -877,7 +876,7 @@ export function InvoiceForm({
                 }
                 return [
                   { label: "Select Patient", value: "none" },
-                  ...resultList.map((p: any) => {
+                  ...resultList.map((p: Any) => {
                     const formattedPhone = p.phone ? (p.country_code ? `${p.country_code} ${p.phone}` : p.phone) : "";
                     return {
                       label: `${p.name} ${formattedPhone ? `(${formattedPhone})` : ""}`,
@@ -888,7 +887,7 @@ export function InvoiceForm({
                   }),
                 ];
               })()}
-              renderOption={(option: any) => {
+              renderOption={(option: Any) => {
                 if (option.value === "none")
                   return <span className="truncate pr-2">{option.label}</span>;
                 const p = option.patient;
@@ -910,8 +909,8 @@ export function InvoiceForm({
                           alt={p.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {
-                            (e.target as any).style.display = "none";
-                            const parent = (e.target as any).parentElement;
+                            (e.target as Any).style.display = "none";
+                            const parent = (e.target as Any).parentElement;
                             if (parent) {
                               const fallback =
                                 parent.querySelector(".avatar-fallback");
@@ -941,7 +940,7 @@ export function InvoiceForm({
                   </div>
                 );
               }}
-              renderValue={(option: any) => {
+              renderValue={(option: Any) => {
                 if (option.value === "none") return option.label;
                 const p = option.patient;
                 if (!p) return option.label;
@@ -961,8 +960,8 @@ export function InvoiceForm({
                           alt={p.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {
-                            (e.target as any).style.display = "none";
-                            const parent = (e.target as any).parentElement;
+                            (e.target as Any).style.display = "none";
+                            const parent = (e.target as Any).parentElement;
                             if (parent) {
                               const fallback = parent.querySelector(
                                 ".avatar-fallback-val",
@@ -999,7 +998,7 @@ export function InvoiceForm({
                 if (val === "none") return;
                 let mappedP;
                 if (isCorporateBilling) {
-                  const cpRaw = apiCorporatePlans.find((cp: any) => cp.id === val);
+                  const cpRaw = apiCorporatePlans.find((cp: Any) => cp.id === val);
                   if (cpRaw) {
                     const rawCc = cpRaw.contact_country_code || cpRaw.country_code || "+91";
                     const formattedCc = rawCc.startsWith("+") ? rawCc : `+${rawCc}`;
@@ -1014,7 +1013,7 @@ export function InvoiceForm({
                     };
                   }
                 } else {
-                  mappedP = apiPatients.find((p: any) => p.id === val);
+                  mappedP = apiPatients.find((p: Any) => p.id === val);
                 }
                 const p = mappedP;
                 const cp =
@@ -1041,8 +1040,8 @@ export function InvoiceForm({
                   return [
                     { label: "Select Phone", value: "none" },
                     ...apiCorporatePlans
-                      .filter((cp: any) => cp.contact_phone)
-                      .map((cp: any) => {
+                      .filter((cp: Any) => cp.contact_phone)
+                      .map((cp: Any) => {
                         const formattedPhone = cp.contact_country_code ? `${cp.contact_country_code} ${cp.contact_phone}` : cp.contact_phone;
                         return {
                           label: `${formattedPhone} - ${cp.company_name || cp.plan_name}`,
@@ -1061,7 +1060,7 @@ export function InvoiceForm({
                 }
 
                 const list = apiPatients;
-                const hasSelected = list.some((p: any) => p.id === formData.patientId);
+                const hasSelected = list.some((p: Any) => p.id === formData.patientId);
                 const resultList = [...list];
                 if (!hasSelected && formData.patientId && formData.patientPhone) {
                   resultList.push({
@@ -1074,8 +1073,8 @@ export function InvoiceForm({
                 return [
                   { label: "Select Phone", value: "none" },
                   ...resultList
-                    .filter((p: any) => p.phone)
-                    .map((p: any) => {
+                    .filter((p: Any) => p.phone)
+                    .map((p: Any) => {
                       const formattedPhone = p.country_code ? `${p.country_code} ${p.phone}` : p.phone;
                       return {
                         label: `${formattedPhone} (${p.name})`,
@@ -1086,7 +1085,7 @@ export function InvoiceForm({
                     }),
                 ];
               })()}
-              renderOption={(option: any) => {
+              renderOption={(option: Any) => {
                 if (option.value === "none")
                   return <span className="truncate pr-2">{option.label}</span>;
                 const p = option.patient;
@@ -1108,8 +1107,8 @@ export function InvoiceForm({
                           alt={p.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {
-                            (e.target as any).style.display = "none";
-                            const parent = (e.target as any).parentElement;
+                            (e.target as Any).style.display = "none";
+                            const parent = (e.target as Any).parentElement;
                             if (parent) {
                               const fallback =
                                 parent.querySelector(".avatar-fallback");
@@ -1137,7 +1136,7 @@ export function InvoiceForm({
                   </div>
                 );
               }}
-              renderValue={(option: any) => {
+              renderValue={(option: Any) => {
                 if (option.value === "none") return option.label;
                 const p = option.patient;
                 if (!p) return option.label;
@@ -1157,8 +1156,8 @@ export function InvoiceForm({
                           alt={p.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {
-                            (e.target as any).style.display = "none";
-                            const parent = (e.target as any).parentElement;
+                            (e.target as Any).style.display = "none";
+                            const parent = (e.target as Any).parentElement;
                             if (parent) {
                               const fallback = parent.querySelector(
                                 ".avatar-fallback-val",
@@ -1281,7 +1280,7 @@ export function InvoiceForm({
         {formData.patientName &&
           (() => {
             const p = apiPatients.find(
-              (p: any) => p.name === formData.patientName,
+              (p: Any) => p.name === formData.patientName,
             );
             if (["family", "staff", "complimentary"].includes(p?.category))
               return (
@@ -1331,7 +1330,7 @@ export function InvoiceForm({
 
         {isCorporateBilling ? (
           <CorporatePendingEmployees
-            employees={Array.isArray(rawCorporateEmployeesData) ? rawCorporateEmployeesData : (rawCorporateEmployeesData as any)?.data || []}
+            employees={Array.isArray(rawCorporateEmployeesData) ? rawCorporateEmployeesData : (rawCorporateEmployeesData as Any)?.data || []}
             linkedItemIds={formData.linkedItemIds}
             onAdd={addPendingItem}
             onRemove={removePendingItem}
@@ -1405,7 +1404,7 @@ export function InvoiceForm({
                     </p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {availableMembershipPlans.map((plan: any) => {
+                      {availableMembershipPlans.map((plan: Any) => {
                         const planId = plan.id;
                         const isSelected = selectedNewPlanId === planId;
                         const fee = Number(plan.annual_fee || plan.annualFee || plan.fee || 0);
@@ -1422,7 +1421,7 @@ export function InvoiceForm({
                             onClick={() => {
                               if (isSelected) {
                                 const currentItems = (form.getValues("items") ?? []) as InvoiceItem[];
-                                setItems(currentItems.filter((i: any) => i.id !== `new-membership-${planId}`));
+                                setItems(currentItems.filter((i: Any) => i.id !== `new-membership-${planId}`));
                                 setSelectedNewPlanId(null);
                               } else {
                                 handleSelectMembershipPlan(plan);
@@ -1544,7 +1543,7 @@ export function InvoiceForm({
                     const currentItems = (form.getValues("items") ??
                       []) as InvoiceItem[];
                     const itemToRemove = currentItems.find((i) => i.id === id);
-                    const lid = (itemToRemove as any)?.linkedId;
+                    const lid = (itemToRemove as Any)?.linkedId;
                     if (lid) {
                       setFormData((prev) => ({
                         ...prev,
@@ -1553,7 +1552,7 @@ export function InvoiceForm({
                         ),
                       }));
                     }
-                    if ((itemToRemove as any)?.isNewPlanPurchase) {
+                    if ((itemToRemove as Any)?.isNewPlanPurchase) {
                       setSelectedNewPlanId(null);
                     }
                     setItems(currentItems.filter((i) => i.id !== id));

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 import { Users, UserCheck, UserPlus, CreditCard } from 'lucide-react';
 import { useSidebar } from "../../../contexts/SidebarContext";

@@ -14,6 +14,14 @@ export interface UpdateEmployeeVariables {
   parent_member_id?: string;
   expiry_date?: string;
   status?: string;
+  is_lifetime?: boolean;
+  family_members?: Array<{
+    id?: string;
+    name: string;
+    relationship_type: string;
+    phone?: string;
+    is_lifetime?: boolean;
+  }>;
 }
 
 export function useUpdateEmployeeMutation() {
@@ -21,6 +29,7 @@ export function useUpdateEmployeeMutation() {
   return useApiMutation<CreateEmployeeResponse, UpdateEmployeeVariables>({
     getEndpoint: (variables) => `/member/${variables.id}`,
     method: "put",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ id: _id, ...rest }) => rest,
     options: {
       onSuccess: () => {

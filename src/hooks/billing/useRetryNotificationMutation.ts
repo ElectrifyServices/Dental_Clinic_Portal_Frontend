@@ -8,6 +8,7 @@ export interface RetryNotificationVariables {
 export function useRetryNotificationMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, RetryNotificationVariables>({
     getEndpoint: (variables) => `/notifications/${variables.id}/retry`,
     method: "post",

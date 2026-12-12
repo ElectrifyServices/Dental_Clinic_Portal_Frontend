@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Button } from "@/components/ui/Button";
 import { X, Stethoscope, User } from "lucide-react";
 import { toTitleCase } from "@/utils/stringUtils";

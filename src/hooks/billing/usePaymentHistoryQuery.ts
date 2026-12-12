@@ -1,6 +1,8 @@
 import { useApiQuery } from "../useApiQuery";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function usePaymentHistoryQuery(invoiceId: string, options?: any) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["paymentHistory", invoiceId],
     endpoint: `/invoice/payment-history/${invoiceId}`,

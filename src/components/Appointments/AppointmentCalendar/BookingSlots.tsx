@@ -11,7 +11,7 @@ interface BookingSlotsProps {
   selectedDate?: string;
   selectedTime: string | null;
   setSelectedTime: (time: string | null) => void;
-  availableSlots: any[];
+  availableSlots: unknown[];
   isLoading?: boolean;
   onBookAppointment?: (doctorId: string, time: string) => void;
 }

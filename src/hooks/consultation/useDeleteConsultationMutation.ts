@@ -9,6 +9,7 @@ export interface DeleteConsultationVariables {
 export function useDeleteConsultationMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, DeleteConsultationVariables>({
     getEndpoint: (variables) => `/consultations/${variables.id}`,
     method: "delete",

@@ -13,7 +13,6 @@ import {
   Package,
   BarChart3,
   UserCheck,
-  IndianRupee,
   Building2,
   Menu,
   X,

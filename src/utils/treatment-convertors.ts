@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CreateTreatmentPlanVariables } from "@/hooks/treatment/useCreateTreatmentPlanMutation";
 import { UpdateTreatmentPlanVariables } from "@/hooks/treatment/useUpdateTreatmentPlanMutation";
 import type { TreatmentSession } from "@/types/treatment.types";

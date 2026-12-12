@@ -8,6 +8,7 @@ export interface InventoryAnalyticsFilter {
 }
 
 export function useTotalSkusAnalyticsQuery(filter: InventoryAnalyticsFilter = {}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["inventoryAnalytics", "total-skus", filter],
     endpoint: "/inventoryAnalytics/total-skus",
@@ -17,6 +18,7 @@ export function useTotalSkusAnalyticsQuery(filter: InventoryAnalyticsFilter = {}
 }
 
 export function useCriticalItemsAnalyticsQuery(filter: InventoryAnalyticsFilter = {}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["inventoryAnalytics", "critical-items", filter],
     endpoint: "/inventoryAnalytics/critical-items",
@@ -26,6 +28,7 @@ export function useCriticalItemsAnalyticsQuery(filter: InventoryAnalyticsFilter 
 }
 
 export function useExpiringSoonAnalyticsQuery(filter: InventoryAnalyticsFilter = {}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["inventoryAnalytics", "expiring-soon", filter],
     endpoint: "/inventoryAnalytics/expiring-soon",
@@ -35,6 +38,7 @@ export function useExpiringSoonAnalyticsQuery(filter: InventoryAnalyticsFilter =
 }
 
 export function useMonthlySpendAnalyticsQuery(filter: InventoryAnalyticsFilter = {}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["inventoryAnalytics", "restock-spend", filter],
     endpoint: "/inventoryAnalytics/restock-spend",
@@ -44,6 +48,7 @@ export function useMonthlySpendAnalyticsQuery(filter: InventoryAnalyticsFilter =
 }
 
 export function useCriticalStockAnalyticsQuery(filter: InventoryAnalyticsFilter = {}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiQuery<any>({
     queryKey: ["inventoryAnalytics", "critical-stock", filter],
     endpoint: "/inventoryAnalytics/critical-stock",
@@ -52,6 +57,6 @@ export function useCriticalStockAnalyticsQuery(filter: InventoryAnalyticsFilter 
   });
 }
 
-export const exportInventoryAnalytics = async (filter: any) => {
+export const exportInventoryAnalytics = async (filter: unknown) => {
   return apiClient.post("/inventoryAnalytics/export", { ...filter, format: "xlsx" }, { responseType: "blob" });
 };

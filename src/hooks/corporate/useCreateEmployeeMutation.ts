@@ -6,6 +6,7 @@ export interface CreateEmployeeVariables {
   name: string;
   phone?: string;
   status?: string;
+  is_lifetime?: boolean;
   family_members?: Array<{
     name: string;
     relationship_type: string;
@@ -28,7 +29,7 @@ export interface CreateEmployeeResponse {
   patient_id: string | null;
   eligible_date: string;
   status: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function useCreateEmployeeMutation() {

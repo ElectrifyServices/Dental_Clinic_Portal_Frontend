@@ -32,6 +32,7 @@ function formatDate(iso: string): string {
 export function RecordRefundModal({ employee, onClose }: RecordRefundModalProps) {
   const { data: summaryResponse, isLoading } = useMembershipRefundSummaryQuery(employee.id);
   const summary = summaryResponse?.data;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const enrollments = summary?.enrollments || [];
 
   const [selectedEnrollmentId, setSelectedEnrollmentId] = useState<string>("");
@@ -54,6 +55,7 @@ export function RecordRefundModal({ employee, onClose }: RecordRefundModalProps)
     if (selected) {
       setAmount(selected.refund_remaining > 0 ? String(selected.refund_remaining) : "");
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.enrollment_id]);
 
   const recordRefund = useRecordMembershipRefundMutation();

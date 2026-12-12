@@ -6,9 +6,11 @@ export interface RegenerateInvoiceVariables {
 }
 
 export function useRegenerateInvoiceMutation() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return useApiMutation<any, RegenerateInvoiceVariables>({
     getEndpoint: (variables) => `/invoice/regenerate/${variables.memberId}`,
     method: "post",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     transformRequest: ({ memberId: _memberId, ...rest }) => rest,
   });
 }

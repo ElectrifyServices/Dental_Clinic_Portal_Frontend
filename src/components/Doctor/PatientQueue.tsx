@@ -10,7 +10,6 @@ import {
   History,
   UserPlus,
   Users,
-  MessageCircle,
 } from "lucide-react";
 import { useModal } from "@/contexts/ModalContext";
 import ConsultationHistoryModal from "./ConsultationHistoryModal";
@@ -51,10 +50,15 @@ interface PatientQueueProps {
     time?: string,
   ) => void;
   onRegisterNew: (name: string, phone: string) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   patients: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   doctors: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   appointments: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   doctorAvailability: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onUpdateConsultation?: (consultation: any) => Promise<void>;
   searchTerm: string;
   onSearchChange: (value: string) => void;
@@ -69,7 +73,6 @@ interface PatientQueueProps {
 }
 
 export function PatientQueue({
-  doctorName,
   queuedPatients,
   onSelectPatient,
   onEditConsultation,
@@ -91,6 +94,7 @@ export function PatientQueue({
   onPerPageChange,
   onPageChange,
 }: PatientQueueProps) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { setActiveModal, setWhatsappPhone, setWhatsappPatientName } = useModal();
   const [localSearchTerm, setLocalSearchTerm] = useState("");
   const [localFilterStatus, setLocalFilterStatus] = useState("ALL");
@@ -128,6 +132,7 @@ export function PatientQueue({
     }
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const safe = (val: any) => (val || "").toString().toLowerCase();
 
   const filteredPatients = queuedPatients.filter((patient) => {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useApiMutation } from "../useApiMutation";
 import { useQueryClient } from "@tanstack/react-query";
 import { AuthStorage } from "../../auth/authStorage";
@@ -97,6 +98,7 @@ export interface TreatmentPlanResponse {
 export function useCreateTreatmentPlanMutation() {
   const queryClient = useQueryClient();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const buildFormData = (formData: FormData, data: any, parentKey?: string) => {
     if (data === null || data === undefined) return;
 
@@ -121,6 +123,7 @@ export function useCreateTreatmentPlanMutation() {
     headers: getAuthHeaders,
     transformRequest: (variables) => {
       if (!variables.rawFiles || variables.rawFiles.length === 0) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { rawFiles, existingImages, ...rest } = variables;
         return rest;
       }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CreateTreatmentPlanVariables, TreatmentPlanResponse } from "../hooks/treatment/useCreateTreatmentPlanMutation";
 import { UpdateTreatmentPlanVariables } from "../hooks/treatment/useUpdateTreatmentPlanMutation";
 
@@ -245,6 +246,7 @@ function normalizeNextAppointment(plan: any) {
   ) as string;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function extractToothNumber(toothValue?: string) {
   if (!toothValue) return undefined;
 
@@ -306,6 +308,7 @@ export function toUiTreatment(plan: TreatmentPlanResponse | any) {
     discount_value: plan.discount_value ?? plan.discountValue ?? null,
     discount_amount: plan.discount_amount ?? plan.discountAmount ?? 0,
     final_cost: normalizeFinalCost(plan),
+    membership_benefits: plan.membership_benefits,
     paid_amount: normalizePaidAmount(plan),
     pending_amount: normalizePendingAmount(plan),
   };

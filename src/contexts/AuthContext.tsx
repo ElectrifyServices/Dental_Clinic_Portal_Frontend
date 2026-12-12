@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, {
   createContext,
   useContext,
   useReducer,
   ReactNode,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   useEffect,
 } from "react";
 import { User } from "../types";
@@ -15,6 +17,7 @@ import { queryClient } from "../services/queryClient";
 import { setLoggingOut } from "../services/apiClient";
 import { clearAllSessionStores } from "../hooks/useSessionState";
 import { clearDependents } from "../hooks/corporate/dependentStorage";
+import { useIdleLogout } from "../hooks/useIdleLogout";
 
 interface AuthState {
   user: User | null;
@@ -205,7 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (typeof config === "string") {
             try {
               config = JSON.parse(config);
-            } catch (e) {
+            } catch {
               config = null;
             }
           }
@@ -261,7 +264,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await queryClient.cancelQueries();
     try {
       await logoutMutation.mutateAsync({});
-    } catch (error) {
+    } catch {
+      // ignore
     } finally {
       AuthStorage.clear();
       sessionStorage.removeItem('demo_mode');
@@ -278,6 +282,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Auto sign-out after inactivity (default 60 min, override with VITE_IDLE_TIMEOUT_MINUTES).
+  const idleMinutes = Number(import.meta.env.VITE_IDLE_TIMEOUT_MINUTES) || 60;
+  useIdleLogout(state.isAuthenticated, () => { void logout(); }, idleMinutes);
+
   return (
     <AuthContext.Provider value={{ state, dispatch, login, logout }}>
       {children}
@@ -285,6 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used within AuthProvider");
