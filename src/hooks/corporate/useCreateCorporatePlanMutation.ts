@@ -23,6 +23,7 @@ export interface CreateCorporatePlanVariables {
   benefits: CreatePlanBenefitVariables[];
   plan_type?: 'COMPANY' | 'INDIVIDUAL';
   plan_tier?: string;
+  validity_type?: 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
   annual_fee?: number;
   family_coverage_limit?: number;
 }

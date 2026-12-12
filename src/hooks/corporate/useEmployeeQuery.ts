@@ -1,6 +1,6 @@
 import { useApiQuery } from "../useApiQuery";
 
-export function useEmployeeQuery(id?: string, options?: { enabled?: boolean }) {
+export function useEmployeeQuery(id?: string, options?: { enabled?: boolean; refetchOnMount?: boolean | "always" }) {
   const enabled = (options?.enabled ?? true) && !!id;
   
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -11,6 +11,7 @@ export function useEmployeeQuery(id?: string, options?: { enabled?: boolean }) {
     options: {
       enabled,
       staleTime: 0,
+      ...(options?.refetchOnMount !== undefined && { refetchOnMount: options.refetchOnMount }),
     },
   });
 }

@@ -53,6 +53,7 @@ export const mkForm = () => {
     annualFee: undefined as number | undefined,
     maxDependents: 0,
     planTier: undefined as CorporatePlanTier | undefined,
+    validityType: '' as string,
     contactName: '',
     contactPhone: '',
     contactEmail: '',
@@ -97,3 +98,13 @@ export function autoDesc(b: PlanBenefit): string {
     default: return '';
   }
 }
+
+// How long each member's enrollment lasts on this plan.
+export const VALIDITY_TYPES = [
+  { value: 'MONTHLY', label: 'Monthly', hint: '1 month from enrollment' },
+  { value: 'QUARTERLY', label: 'Quarterly', hint: '3 months from enrollment' },
+  { value: 'YEARLY', label: 'Yearly', hint: '12 months from enrollment' },
+] as const;
+
+export const validityTypeLabel = (v?: string | null) =>
+  VALIDITY_TYPES.find(t => t.value === v)?.label || '';

@@ -6,6 +6,7 @@ export interface CreateEmployeeVariables {
   name: string;
   phone?: string;
   status?: string;
+  is_lifetime?: boolean;
   family_members?: Array<{
     name: string;
     relationship_type: string;

@@ -65,6 +65,8 @@ export interface CorporatePlan {
   annualFee?: number;            // for individual plans (e.g. 1000)
   maxDependents?: number;        // 0 = self only; admin configures per plan
   planTier?: CorporatePlanTier;
+  /** MONTHLY | QUARTERLY | YEARLY; empty on plans created before this option. */
+  validityType?: string;
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -312,6 +314,10 @@ export interface CorporateEmployee {
   patientId?: string;          // linked patient record if registered
   coverageType?: CoverageType; // 'self' | 'family'
   dependents?: PlanDependent[];
+  /** Registered as a lifetime member: valid till the plan end date. */
+  isLifetime?: boolean;
+  /** Expiry of the active enrollment (ISO date). */
+  expiryDate?: string;
 }
 
 export * from "./consultationTypes";

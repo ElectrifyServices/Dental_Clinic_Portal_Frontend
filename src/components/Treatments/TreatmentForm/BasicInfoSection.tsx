@@ -80,14 +80,17 @@ export function BasicInfoSection({
           Patient Details
         </Label>
         <SearchableSelect
-          value={formData.patientName}
+          // Option value is the patient id (names can repeat); falls back to the name when no id exists.
+          value={formData.patientId || formData.patientName}
+          displayValue={formData.patientName}
           onChange={(val) => {
             const selectedPat = allPatients.find(
-              (p) => (typeof p === "string" ? p : p.name) === val
+              (p) => (typeof p === "string" ? p : p.id || p.name) === val
             );
+            const selectedName = typeof selectedPat === "string" ? selectedPat : selectedPat?.name ?? val;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            handleChange({ target: { name: "patientName", value: val } } as any);
-            if (selectedPat) {
+            handleChange({ target: { name: "patientName", value: selectedName } } as any);
+            if (selectedPat && typeof selectedPat !== "string") {
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               handleChange({ target: { name: "patientId", value: selectedPat.id } } as any);
             }
@@ -99,7 +102,7 @@ export function BasicInfoSection({
             const formattedPhone = phone ? (countryCode ? `${countryCode} ${phone}` : phone) : "";
             return {
               label: name,
-              value: name,
+              value: typeof p === "object" && p.id ? p.id : name,
               phone: formattedPhone,
               avatar: typeof p === "object" ? p.avatar : "",
               searchLabel: `${name} ${formattedPhone}`

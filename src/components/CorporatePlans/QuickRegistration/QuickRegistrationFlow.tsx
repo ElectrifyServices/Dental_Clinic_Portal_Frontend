@@ -100,7 +100,8 @@ export function QuickRegistrationFlow({ plans, onRegistered }: QuickRegistration
   );
 
   const isIndividual = selectedPlan?.planCategory === 'individual';
-  const maxDependents = selectedPlan?.maxDependents ?? 0;
+  // Plan limit counts the primary member too: family members allowed = limit - 1.
+  const maxDependents = Math.max((selectedPlan?.maxDependents ?? 0) - 1, 0);
 
   const validateStep = (s: number) => {
     const e: Record<string, string> = {};
@@ -307,7 +308,7 @@ export function QuickRegistrationFlow({ plans, onRegistered }: QuickRegistration
                     {/* Family info */}
                     <div className="text-right flex-shrink-0">
                       <span className="text-[10px] font-bold text-muted-foreground block">
-                        {(plan.maxDependents ?? 0) === 0 ? 'Self Only' : `+${plan.maxDependents} family`}
+                        {(plan.maxDependents ?? 0) <= 1 ? 'Self Only' : `+${(plan.maxDependents ?? 0) - 1} family`}
                       </span>
                     </div>
 

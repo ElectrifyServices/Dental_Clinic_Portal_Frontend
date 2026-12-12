@@ -37,11 +37,28 @@ export function EmployeeDependentFormModal({ showForm, setShowForm, employee, ed
     gender: 'male',
     isActive: true,
   });
+  // Lifetime: valid till the plan end date. While editing it stays
+  // undefined until the member's saved value has loaded, and is only sent
+  // once known, so an early save can never switch it off by accident.
+  const [isLifetime, setIsLifetime] = useState<boolean | undefined>(undefined);
 
   const toTitleCase = (str?: string) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
+
+  React.useEffect(() => {
+    if (!editDep) {
+      setIsLifetime(false);
+    } else if (dependentDetails) {
+      const detail = dependentDetails.data || dependentDetails;
+      const enrollments: Array<{ status?: string; is_lifetime?: boolean }> = detail.enrollments || [];
+      const activeEnrollment = enrollments.find((en) => en.status === 'ACTIVE') || enrollments[0];
+      setIsLifetime(!!activeEnrollment?.is_lifetime);
+    } else {
+      setIsLifetime(undefined);
+    }
+  }, [editDep, dependentDetails, showForm]);
 
   React.useEffect(() => {
     if (dependentDetails) {
@@ -91,6 +108,11 @@ export function EmployeeDependentFormModal({ showForm, setShowForm, employee, ed
             name: formData.name,
             relationship_type: formData.relationship.toUpperCase(),
             phone: formData.phone || undefined,
+            // New member: only when ticked (otherwise follows the primary
+            // member). Existing member: the saved/edited value once loaded.
+            ...(editDep
+              ? isLifetime !== undefined && { is_lifetime: isLifetime }
+              : isLifetime && { is_lifetime: true }),
           }
         ]
       };
@@ -104,6 +126,7 @@ export function EmployeeDependentFormModal({ showForm, setShowForm, employee, ed
       onSave();
       setShowForm(false);
       setFormData({ gender: 'male', isActive: true });
+      setIsLifetime(undefined);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error("API Error:", err?.response?.data || err);
@@ -219,6 +242,28 @@ export function EmployeeDependentFormModal({ showForm, setShowForm, employee, ed
             </Select>
           </div>
         </div>
+
+        <Label
+          htmlFor="dependent-lifetime"
+          className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+            isLifetime ? 'border-primary bg-primary/5' : 'border-border bg-background hover:border-primary/40'
+          }`}
+        >
+          <Input
+            id="dependent-lifetime"
+            type="checkbox"
+            checked={!!isLifetime}
+            disabled={!!editDep && isLifetime === undefined}
+            onChange={(e) => setIsLifetime(e.target.checked)}
+            className="mt-0.5 w-4 h-4 shrink-0 rounded border-border text-primary"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-bold text-foreground">Lifetime membership</span>
+            <span className="text-[11px] font-medium text-muted-foreground">
+              Valid till the plan's end date, whether the plan is monthly, quarterly or yearly.
+            </span>
+          </span>
+        </Label>
 
         <div className="flex justify-end gap-3 pt-4 mt-6 border-t border-border">
           <Button type="button" variant="outline" onClick={() => setShowForm(false)}>

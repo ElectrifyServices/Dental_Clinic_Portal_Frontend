@@ -310,6 +310,13 @@ function ExpandedTreatmentRow({
       render: (plan: any) => <span className="text-sm font-black text-foreground">{formatCurrency(plan.cost)}</span>,
     },
     {
+      key: "finalCost",
+      header: "Final Cost",
+      align: "right" as const,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      render: (plan: any) => <span className="text-sm font-black text-emerald-700">{formatCurrency(Number(plan.membership_benefits?.final_cost) || Number(plan.final_cost) || Number(plan.cost) || 0)}</span>,
+    },
+    {
       key: "nextSession",
       header: "Next Session",
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -89,10 +89,17 @@ export function normalizeInvoice(payload: unknown, expectedId?: string) {
   }
 
   // Consolidate corporate membership items if present
+  // An individual plan's own fee ("Membership Fee - <plan>", no company) keeps
+  // its description; only corporate/employee items are merged into one line.
+  const isIndividualMembershipFee = (item: unknown) =>
+    item.item_type === "MEMBERSHIP" &&
+    !item.billing_description_name &&
+    !(item.description && item.description.startsWith("Employee Membership"));
   const isCorporateItem = (item: unknown) =>
-    item.item_type === "MEMBERSHIP" ||
-    (item.description && item.description.startsWith("Employee Membership")) ||
-    (isCorporateInvoice && !!item.billing_description_name);
+    !isIndividualMembershipFee(item) &&
+    (item.item_type === "MEMBERSHIP" ||
+      (item.description && item.description.startsWith("Employee Membership")) ||
+      (isCorporateInvoice && !!item.billing_description_name));
 
   const corpItems = parsedItems.filter(isCorporateItem);
   const otherItems = parsedItems.filter((item: unknown) => !isCorporateItem(item));

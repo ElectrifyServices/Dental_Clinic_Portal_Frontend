@@ -3,6 +3,7 @@ import { useApiQuery } from "../useApiQuery";
 
 export interface EmployeeListFilters {
   status?: string[];
+  membership_status?: string[];
   company_name?: string[];
   plan_id?: string[];
   plan_type?: string[];

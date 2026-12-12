@@ -50,7 +50,7 @@ export const MemberCard: React.FC<MemberCardProps> = ({
   isExpanded,
   onToggleExpand,
   onEdit,
-  onChangePlan,
+  // onChangePlan (Change Plan disabled for now)
   onDelete,
   onToggleStatus,
   isStatusPending,
@@ -125,9 +125,10 @@ export const MemberCard: React.FC<MemberCardProps> = ({
               <DropdownMenuItem onSelect={onEdit}>
                 <Edit2 className="w-4 h-4 mr-2 text-primary" /> Edit Member
               </DropdownMenuItem>
+              {/* Change Plan disabled for now.
               <DropdownMenuItem onSelect={onChangePlan}>
                 <ArrowRightLeft className="w-4 h-4 mr-2" /> Change Plan
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               {/* Resend Invoice disabled for now.
               <DropdownMenuItem onSelect={onResendInvoice}>
                 <Send className="w-4 h-4 mr-2 text-violet-600" /> Resend Invoice

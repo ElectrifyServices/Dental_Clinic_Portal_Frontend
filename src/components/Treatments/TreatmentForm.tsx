@@ -533,6 +533,7 @@ export function TreatmentForm({
             onRemoveSession={removeSession}
             onUpdateSession={updateSession}
             baseDate={formData.date}
+            doctorId={formData.doctorId}
             onCompleteSessionTrigger={handleOpenCompleteSession}
             readOnly={!!treatment}
           />

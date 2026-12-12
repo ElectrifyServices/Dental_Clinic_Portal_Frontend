@@ -127,9 +127,9 @@ export const PlanCoverageCard: React.FC<PlanCoverageCardProps> = ({ patient }) =
             </div>
           )}
 
-          {plan.maxDependents && plan.maxDependents > 0 && dependents.length === 0 && (
+          {plan.maxDependents && plan.maxDependents > 1 && dependents.length === 0 && (
             <p className="text-[11px] text-muted-foreground/60 italic">
-              No family members added yet (up to {plan.maxDependents} allowed)
+              No family members added yet (up to {plan.maxDependents - 1} allowed)
             </p>
           )}
         </div>

@@ -37,6 +37,14 @@ export function LinkFamilyModal({ members, onClose, onLinked }: LinkFamilyModalP
   // mirrors the backend's own check, surfaced here before the user submits.
   const cancelledMembers = members.filter(m => m.status === 'CANCELLED');
 
+  // The head's plan decides how many family members it can have in total
+  // (same rule as when adding family members to a plan).
+  const headCoverageLimit = Number((head as CorporateEmployee & { familyCoverageLimit?: number })?.familyCoverageLimit) || 0;
+  const headCurrentFamily = (head as CorporateEmployee & { dependents?: unknown[] })?.dependents?.length ?? 0;
+  // The limit counts the head too: family members allowed = limit - 1.
+  const headMaxFamily = Math.max(headCoverageLimit - 1, 0);
+  const coverageExceeded = !!head && headCurrentFamily + others.length > headMaxFamily;
+
   const handleHeadChange = (val: string) => {
     setHeadId(val);
     setRelationships(prev => {
@@ -121,6 +129,20 @@ export function LinkFamilyModal({ members, onClose, onLinked }: LinkFamilyModalP
           </div>
         )}
 
+        {coverageExceeded && (
+          <div className="card border-red-200 bg-red-50 p-3 flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="text-xs text-red-800 space-y-1">
+              <p className="font-semibold">
+                {headMaxFamily === 0
+                  ? `${head?.name?.trim()}'s plan does not allow family members.`
+                  : `Family limit exceeded for ${head?.name?.trim()}'s plan: maximum ${headMaxFamily} family member${headMaxFamily > 1 ? 's' : ''} (limit ${headCoverageLimit} includes the head), already ${headCurrentFamily}, trying to add ${others.length}.`}
+              </p>
+              <p>Remove some members from this selection or choose a different head.</p>
+            </div>
+          </div>
+        )}
+
         <div className="space-y-2">
           <p className="text-xs font-semibold text-foreground">Relationship to {head?.name?.trim() || 'head member'}</p>
           <div className="space-y-2 max-h-56 overflow-y-auto">
@@ -154,7 +176,7 @@ export function LinkFamilyModal({ members, onClose, onLinked }: LinkFamilyModalP
             onClick={handleConfirm}
             variant="default"
             className="gap-2"
-            disabled={linkMutation.isPending || others.length === 0 || blockedOthers.length > 0 || cancelledMembers.length > 0}
+            disabled={linkMutation.isPending || others.length === 0 || blockedOthers.length > 0 || cancelledMembers.length > 0 || coverageExceeded}
           >
             <Users className="w-4 h-4" />
             {linkMutation.isPending ? 'Linking…' : `Link ${others.length} Member${others.length > 1 ? 's' : ''}`}

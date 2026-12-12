@@ -3,9 +3,9 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   Plus, Trash2, Edit2, Upload, Building2, User,
   Users, Phone,
-  MoreHorizontal, ArrowRightLeft,
+  MoreHorizontal,
   MessageCircle, Activity, Ban, Wallet,
-  Link2, X,
+  Link2, X, Eye, RefreshCw,
 } from 'lucide-react';
 import { CorporateEmployee, CorporatePlan, CoverageType } from '../../types';
 import {
@@ -27,6 +27,9 @@ import { EmployeeDependentFormModal } from './Employee/EmployeeDependentFormModa
 import { MemberCard } from './Employee/MemberCard';
 import { WhatsAppHistoryModal } from './Employee/WhatsAppHistoryModal';
 import { BenefitUsageModal } from './Employee/BenefitUsageModal';
+import { MemberDetailsModal } from './Employee/MemberDetailsModal';
+import { RenewMemberModal } from './Employee/RenewMemberModal';
+import { isRenewable } from '../../utils/membershipRenewal';
 import { CancelMembershipModal } from './Employee/CancelMembershipModal';
 import { RecordRefundModal } from './Employee/RecordRefundModal';
 import { LinkFamilyModal } from './Employee/LinkFamilyModal';
@@ -59,6 +62,7 @@ export function EmployeeManagement({
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [planTypeFilter, setPlanTypeFilter] = useState<'all' | 'corporate' | 'individual'>('all');
   const [selectedPlanFilter, setSelectedPlanFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
@@ -80,6 +84,8 @@ export function EmployeeManagement({
   const [viewDependentsEmpId, setViewDependentsEmpId] = useState<string | null>(null);
   const [whatsappHistoryEmp, setWhatsappHistoryEmp] = useState<CorporateEmployee | null>(null);
   const [benefitUsageEmp, setBenefitUsageEmp] = useState<CorporateEmployee | null>(null);
+  const [viewMemberEmp, setViewMemberEmp] = useState<CorporateEmployee | null>(null);
+  const [renewEmp, setRenewEmp] = useState<CorporateEmployee | null>(null);
   const [statusToggleEmp, setStatusToggleEmp] = useState<CorporateEmployee | null>(null);
   const [statusToggleDep, setStatusToggleDep] = useState<any | null>(null);
   const [linkMode, setLinkMode] = useState(false);
@@ -97,6 +103,16 @@ export function EmployeeManagement({
     return () => clearTimeout(handler);
   }, [search]);
 
+  // Link as Family: members of different plans cannot be linked together, so
+  // once someone is selected the list is limited to members of that same plan.
+  const linkFirstSelected = Array.from(linkSelectedMembers.values())[0];
+  const linkPlanId = linkMode ? linkFirstSelected?.corporatePlanId : undefined;
+
+  // The locked plan changes the result set, so go back to the first page.
+  useEffect(() => {
+    setPage(1);
+  }, [linkPlanId]);
+
   const queryFilters = useMemo(() => {
     const filters: any = {};
 
@@ -110,9 +126,17 @@ export function EmployeeManagement({
       filters.plan_id = [selectedPlanFilter];
     }
 
+    if (statusFilter !== 'all') {
+      filters.membership_status = [statusFilter];
+    }
+
+    if (linkPlanId) {
+      filters.plan_id = [linkPlanId];
+    }
+
     return filters;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [planTypeFilter, selectedPlanFilter, plans]);
+  }, [planTypeFilter, selectedPlanFilter, statusFilter, linkPlanId, plans]);
 
   const { data: employeesData, isLoading: employeesLoading, refetch } = useEmployeesQuery({
     search: debouncedSearch,
@@ -146,8 +170,20 @@ export function EmployeeManagement({
       status?: string;
       plan_id?: string;
       enrollment_date?: string;
-      plan?: { plan_name?: string; company_name?: string; family_coverage_limit?: number };
+      expiry_date?: string;
+      plan?: { plan_name?: string; company_name?: string; family_coverage_limit?: number; valid_till?: string };
     }
+    // Nothing in the backend flips a member to EXPIRED when the date passes,
+    // but billing already stops benefits then. Show it as Expired here too
+    // (display only — the stored status is not changed).
+    const displayStatus = (status: string, enrollment?: EnrollmentLike) => {
+      if (status !== 'ACTIVE' || !enrollment || enrollment.status !== 'ACTIVE') return status;
+      const now = Date.now();
+      const ends = [enrollment.expiry_date, enrollment.plan?.valid_till]
+        .filter(Boolean)
+        .map((d) => new Date(d as string).getTime());
+      return ends.some((t) => t < now) ? 'EXPIRED' : status;
+    };
     const resolveActivePlan = (member: { enrollments?: EnrollmentLike[] }) => {
       const enrollments = member.enrollments ?? [];
       const activeEnrollment = enrollments.find((en) => en.status === 'ACTIVE') ?? enrollments[0];
@@ -180,14 +216,17 @@ export function EmployeeManagement({
         corporatePlanName: planName,
         enrolledAt: activeEnrollment?.enrollment_date || e.created_at || new Date().toISOString(),
         eligible_date: activeEnrollment?.enrollment_date || e.created_at || new Date().toISOString(),
+        expiryDate: activeEnrollment?.expiry_date,
         isActive: e.status === 'ACTIVE',
-        status: e.status,
+        status: displayStatus(e.status, activeEnrollment),
         patientId: e.patient_id || undefined,
         coverageType: (e.family_members?.length > 0 ? 'family' : 'self') as CoverageType,
         dependents: (e.family_members || getDependentsByMember(e.id)).map((dep) => {
           const depPlan = resolveActivePlan(dep);
           return {
             ...dep,
+            // Same display rule as the head: expired by date shows as Expired.
+            status: displayStatus(dep.status, depPlan.activeEnrollment),
             corporatePlanId: depPlan.planId,
             corporatePlanName: depPlan.planName,
           };
@@ -229,7 +268,13 @@ export function EmployeeManagement({
     employeesData?.data?.pagination?.total_pages ??
     employeesData?.data?.pagination?.totalPages;
   const totalPages = explicitTotalPages ?? Math.max(1, Math.ceil(totalItems / limit));
-  const displayMembers = apiMembers.length > limit ? apiMembers.slice((page - 1) * limit, page * limit) : apiMembers;
+  const pagedMembers = apiMembers.length > limit ? apiMembers.slice((page - 1) * limit, page * limit) : apiMembers;
+
+  // Safety net: the list is already limited to the locked plan by the server
+  // (see queryFilters), this only guards against stray rows.
+  const displayMembers = linkPlanId
+    ? pagedMembers.filter(m => m.corporatePlanId === linkPlanId)
+    : pagedMembers;
 
   const planTypeTabs = [
     { key: 'all', label: 'All Members' },
@@ -301,6 +346,13 @@ export function EmployeeManagement({
       const msg = d?.responseStatusList?.statusList?.[0]?.statusDesc || d?.statusDesc || d?.message || (e as any).message || 'Failed to resend invoice';
       showToast(msg, 'error');
     }
+  };
+
+  // A family member keeps its own enrollment, so Renew is judged on that one.
+  const isDepRenewable = (dep: any) => {
+    const enrollments: any[] = dep?.enrollments || [];
+    const enrollment = enrollments.find((en) => en.status === 'ACTIVE') ?? enrollments[0];
+    return isRenewable(enrollment?.expiry_date, enrollment?.status === 'CANCELLED' ? 'CANCELLED' : dep?.status);
   };
 
   const handleRowClick = (emp: CorporateEmployee) => {
@@ -396,6 +448,32 @@ export function EmployeeManagement({
             <Button
               variant="outline"
               size="icon"
+              className="h-8 w-8 rounded-lg hover:text-primary hover:border-primary/30"
+              title="View"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                setViewMemberEmp(dep);
+              }}
+            >
+              <Eye className="w-3.5 h-3.5" />
+            </Button>
+            {isDepRenewable(dep) && (
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 rounded-lg hover:text-emerald-600 hover:border-emerald-300"
+                title="Renew"
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  setRenewEmp(dep);
+                }}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="icon"
               className="h-8 w-8 rounded-lg hover:text-blue-600 hover:border-blue-300"
               title="Uses benefits"
               onClick={(ev) => {
@@ -460,6 +538,13 @@ export function EmployeeManagement({
     AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
 
   const toggleLinkSelect = (id: string) => {
+    if (!linkSelectedIds.has(id)) {
+      const candidate = apiMembers.find(e => e.id === id);
+      if (linkPlanId && candidate && candidate.corporatePlanId !== linkPlanId) {
+        showToast('Members of different plans cannot be linked together. Select members of the same plan.', 'error');
+        return;
+      }
+    }
     setLinkSelectedIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
@@ -609,12 +694,16 @@ export function EmployeeManagement({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); setEditEmp(e); setShowForm(true); }}>
+              <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); setViewMemberEmp(e); }}>
+              <Eye className="w-4 h-4 mr-2 text-primary" /> View
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); setEditEmp(e); setShowForm(true); }}>
                 <Edit2 className="w-4 h-4 mr-2 text-primary" /> Edit Member
               </DropdownMenuItem>
+              {/* Change Plan disabled for now.
               <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); setChangePlanEmp(e); }}>
                 <ArrowRightLeft className="w-4 h-4 mr-2" /> Change Plan
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               {/* Resend Invoice disabled for now.
               <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); handleResendInvoice(e); }}>
                 <Send className="w-4 h-4 mr-2 text-violet-600" /> Resend Invoice
@@ -634,6 +723,11 @@ export function EmployeeManagement({
               }}>
                 <MessageCircle className="w-4 h-4 mr-2 text-emerald-600" /> WhatsApp Logs
               </DropdownMenuItem>
+              {isRenewable(e.expiryDate, e.status) && (
+                <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); setRenewEmp(e); }}>
+                  <RefreshCw className="w-4 h-4 mr-2 text-emerald-600" /> Renew
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={ev => { ev.stopPropagation(); setBenefitUsageEmp(e); }}>
                 <Activity className="w-4 h-4 mr-2 text-blue-600" /> Uses benefits
               </DropdownMenuItem>
@@ -712,9 +806,19 @@ export function EmployeeManagement({
               <div className="flex items-center justify-between gap-2 px-1">
                 <p className="text-xs text-muted-foreground">
                   Select 2 or more members to link as a family ({linkSelectedIds.size} selected)
+                  {linkPlanId && linkFirstSelected?.corporatePlanName
+                    ? ` — showing only ${linkFirstSelected.corporatePlanName} members (different plans cannot be linked)`
+                    : ''}
                 </p>
                 <Button
-                  onClick={() => setShowLinkModal(true)}
+                  onClick={() => {
+                    const planIds = new Set(Array.from(linkSelectedMembers.values()).map(m => m.corporatePlanId));
+                    if (planIds.size > 1) {
+                      showToast('Members of different plans cannot be linked together.', 'error');
+                      return;
+                    }
+                    setShowLinkModal(true);
+                  }}
                   disabled={linkSelectedIds.size < 2}
                   size="sm"
                   className="gap-1.5 rounded-xl bg-primary text-white hover:bg-primary/90"
@@ -770,6 +874,25 @@ export function EmployeeManagement({
                         {opt.label}
                       </SelectItem>
                     ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Status Select */}
+              <div className="shrink-0 w-[140px] min-w-[120px]">
+                <Select
+                  value={statusFilter}
+                  onValueChange={val => { setStatusFilter(val); setPage(1); }}
+                >
+                  <SelectTrigger className="w-full h-10 rounded-xl text-xs bg-white border-border/60 hover:bg-slate-50">
+                    <SelectValue placeholder="Filter by Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all" className="text-xs font-bold text-primary">All Status</SelectItem>
+                    <SelectItem value="ACTIVE" className="text-xs">Active</SelectItem>
+                    <SelectItem value="EXPIRED" className="text-xs">Expired</SelectItem>
+                    <SelectItem value="CANCELLED" className="text-xs">Cancelled</SelectItem>
+                    <SelectItem value="INACTIVE" className="text-xs">Inactive</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1025,6 +1148,26 @@ export function EmployeeManagement({
                         <Button
                           variant="outline"
                           size="icon"
+                          className="h-8 w-8 rounded-lg hover:text-primary hover:border-primary/30"
+                          title="View"
+                          onClick={() => setViewMemberEmp(dep)}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                        {isDepRenewable(dep) && (
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg hover:text-emerald-600 hover:border-emerald-300"
+                            title="Renew"
+                            onClick={() => setRenewEmp(dep)}
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="icon"
                           className="h-8 w-8 rounded-lg hover:text-blue-600 hover:border-blue-300"
                           title="Uses benefits"
                           onClick={() => {
@@ -1081,6 +1224,14 @@ export function EmployeeManagement({
         onClose={() => setWhatsappHistoryEmp(null)}
         employee={whatsappHistoryEmp}
       />
+
+      {viewMemberEmp && (
+        <MemberDetailsModal employee={viewMemberEmp} onClose={() => setViewMemberEmp(null)} />
+      )}
+
+      {renewEmp && (
+        <RenewMemberModal employee={renewEmp} onClose={() => setRenewEmp(null)} />
+      )}
 
       {benefitUsageEmp && (
         <BenefitUsageModal

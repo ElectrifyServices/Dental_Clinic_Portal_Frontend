@@ -64,6 +64,7 @@ const EMPTY_EMP = (): Partial<CorporateEmployee> => ({
   eligible_date: new Date().toISOString().split("T")[0],
   isActive: true,
   coverageType: "self",
+  isLifetime: false,
 });
 
 interface PendingDependent {
@@ -331,6 +332,10 @@ export function EmployeeFormModal({
     0
     : 0;
 
+  // The plan's coverage limit counts the primary member too, so family
+  // members allowed = limit - 1.
+  const maxFamilyMembers = Math.max(maxDependents - 1, 0);
+
   // Merge API-fetched family members with localStorage dependents (deduplicate by id)
   const mergedDependents = React.useMemo(() => {
     const localDeps = existingDependents || [];
@@ -455,6 +460,7 @@ export function EmployeeFormModal({
               empData.status === "ACTIVE" ||
               (empData.status === undefined ? editEmp.isActive : false),
             patientId: empData.patient_id || editEmp.patientId,
+            isLifetime: !!activeEnrollment?.is_lifetime,
             coverageType: (
               (empData.family_members?.length > 0 || editEmp.dependents?.length > 0)
                 ? "family"
@@ -645,6 +651,7 @@ export function EmployeeFormModal({
           phone: form.phone!,
           country_code: formCountryCode,
           status: form.isActive !== false ? "ACTIVE" : "INACTIVE",
+          is_lifetime: !!form.isLifetime,
         };
 
         if (form.patientId) {
@@ -726,6 +733,9 @@ export function EmployeeFormModal({
           phone: form.phone!,
           country_code: formCountryCode,
           status: form.isActive !== false ? "ACTIVE" : "INACTIVE",
+          // Only sent once the member's saved choice has loaded, so an early
+          // save can never switch a lifetime member back.
+          ...(form.isLifetime !== undefined && { is_lifetime: form.isLifetime }),
         };
 
         if (form.patientId) {
@@ -802,7 +812,7 @@ export function EmployeeFormModal({
   if (!showForm) return null;
 
   const coverageLimitReached =
-    totalDependents >= maxDependents && maxDependents > 0;
+    totalDependents >= maxFamilyMembers && maxFamilyMembers > 0;
 
   return (
     <Modal
@@ -1046,6 +1056,30 @@ export function EmployeeFormModal({
                   {formErrors.corporatePlanId}
                 </p>
               )}
+
+              <Label
+                htmlFor="member-lifetime"
+                className={`mt-4 flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                  form.isLifetime
+                    ? "border-primary bg-primary/5"
+                    : "border-border bg-background hover:border-primary/40"
+                }`}
+              >
+                <Input
+                  id="member-lifetime"
+                  type="checkbox"
+                  checked={!!form.isLifetime}
+                  disabled={editEmp ? form.isLifetime === undefined : false}
+                  onChange={(e) => handleFormChange("isLifetime", e.target.checked)}
+                  className="mt-0.5 w-4 h-4 shrink-0 rounded border-border text-primary"
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-bold text-foreground">Lifetime membership</span>
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    Valid till the plan's end date, whether the plan is monthly, quarterly or yearly.
+                  </span>
+                </span>
+              </Label>
             </div>
           </ContentCard>
 
@@ -1067,7 +1101,7 @@ export function EmployeeFormModal({
         </div>
 
         {/* Dependents — only shown when plan allows dependents */}
-        {maxDependents > 0 && (
+        {maxFamilyMembers > 0 && (
           <div className="bg-card/50 rounded-2xl border border-border/80 shadow-sm overflow-hidden">
             <div className="p-5 space-y-4">
               <div className="flex items-center justify-between">
@@ -1076,7 +1110,7 @@ export function EmployeeFormModal({
                     Family Members (Optional)
                   </Label>
                   <p className="text-[11px] text-muted-foreground mt-0.5 font-semibold">
-                    {totalDependents} / {maxDependents} added
+                    {totalDependents} / {maxFamilyMembers} added
                   </p>
                 </div>
               </div>
@@ -1323,8 +1357,8 @@ export function EmployeeFormModal({
 
               {coverageLimitReached && (
                 <p className="text-[11px] text-amber-600 font-semibold bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
-                  Maximum {maxDependents} dependent
-                  {maxDependents !== 1 ? "s" : ""} allowed for this plan.
+                  Maximum {maxFamilyMembers} dependent
+                  {maxFamilyMembers !== 1 ? "s" : ""} allowed for this plan.
                 </p>
               )}
             </div>

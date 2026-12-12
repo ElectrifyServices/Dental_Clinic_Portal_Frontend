@@ -308,6 +308,7 @@ export function toUiTreatment(plan: TreatmentPlanResponse | any) {
     discount_value: plan.discount_value ?? plan.discountValue ?? null,
     discount_amount: plan.discount_amount ?? plan.discountAmount ?? 0,
     final_cost: normalizeFinalCost(plan),
+    membership_benefits: plan.membership_benefits,
     paid_amount: normalizePaidAmount(plan),
     pending_amount: normalizePendingAmount(plan),
   };
