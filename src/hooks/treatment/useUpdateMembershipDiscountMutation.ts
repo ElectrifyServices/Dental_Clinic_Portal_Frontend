@@ -12,6 +12,7 @@ export interface UpdateMembershipDiscountVariables {
   id: string;
   waived: boolean;
   reason?: string;
+  custom_percent?: number;
 }
 
 export function useUpdateMembershipDiscountMutation() {
@@ -21,7 +22,7 @@ export function useUpdateMembershipDiscountMutation() {
     getEndpoint: (variables) => `/treatment/${variables.id}/membership-discount`,
     method: "patch",
     headers: getAuthHeaders,
-    transformRequest: ({ waived, reason }) => ({ waived, reason }),
+    transformRequest: ({ waived, reason, custom_percent }) => ({ waived, reason, custom_percent }),
     options: {
       onSuccess: (_data, variables) => {
         queryClient.invalidateQueries({ queryKey: ["treatmentPlans"] });
