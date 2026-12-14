@@ -17,7 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
-import { Modal, Button, ContentCard, Badge, Loading, Textarea, toast } from "@/components/ui";
+import { Modal, Button, ContentCard, Badge, Loading, Textarea, Input, toast } from "@/components/ui";
 import { useTreatmentPlanQuery } from "@/hooks/treatment/useTreatmentPlanQuery";
 import { useUpdateMembershipDiscountMutation } from "@/hooks/treatment/useUpdateMembershipDiscountMutation";
 import { ConsultationFeedback } from "./ConsultationFeedback";
@@ -42,6 +42,7 @@ export function TreatmentViewer({
   const [showConsultationFeedback, setShowConsultationFeedback] = useState(false);
   const [showWaiveForm, setShowWaiveForm] = useState(false);
   const [waiveReason, setWaiveReason] = useState("");
+  const [customPercent, setCustomPercent] = useState("");
   const updateMembershipDiscount = useUpdateMembershipDiscountMutation();
 
   // Fetch treatment data using the ID
@@ -373,7 +374,11 @@ export function TreatmentViewer({
                     <p className="text-xs text-muted-foreground mt-0.5">Enrolled Member: {treatment.membership_benefits.member_name}</p>
                   </div>
                   <Badge variant="indigo" className="px-2 py-0.5 text-[9px] font-black uppercase tracking-widest">
-                    {treatment.membership_discount_waived ? "Discount Waived" : "Active"}
+                    {treatment.membership_discount_waived
+                      ? "Discount Waived"
+                      : treatment.membership_discount_custom_percent != null
+                        ? `${Number(treatment.membership_discount_custom_percent)}% Discount`
+                        : "Active"}
                   </Badge>
                 </div>
               </div>
@@ -408,27 +413,38 @@ export function TreatmentViewer({
                 </div>
               </div>
             </div>
-            {(treatment.membership_discount_waive_enabled ||
-              treatment.membership_discount_waived) && (
+            {(() => {
+              const hasCustomPct = treatment.membership_discount_custom_percent != null;
+              const isOverridden = treatment.membership_discount_waived || hasCustomPct;
+              const defaultPct = Number(
+                (treatment.membership_benefits?.benefits || []).find(
+                  (b: Any) => b.type === "FLAT_DISCOUNT"
+                )?.discount_percentage ?? 0
+              );
+              const pctNum = Number(customPercent);
+              const pctValid = customPercent.trim() !== "" && !isNaN(pctNum) && pctNum >= 0 && pctNum <= 100;
+              return (
             <div
               className={`mt-4 rounded-xl border p-4 ${
-                treatment.membership_discount_waived
+                isOverridden
                   ? "bg-amber-50/60 border-amber-200"
                   : "bg-card border-indigo-100/60"
               }`}
             >
-              {treatment.membership_discount_waived ? (
+              {isOverridden ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1.5 text-xs">
                     <p className="text-sm font-bold text-amber-800">
-                      Membership discount waived for this plan
+                      {hasCustomPct
+                        ? `Membership discount set to ${Number(treatment.membership_discount_custom_percent)}% for this plan`
+                        : "Membership discount waived for this plan (0%)"}
                     </p>
                     <p className="text-foreground">
                       <span className="font-semibold text-muted-foreground">Reason: </span>
                       {treatment.membership_discount_waived_reason || "—"}
                     </p>
                     <p className="text-muted-foreground">
-                      Waived by {treatment.membership_discount_waived_by || "—"}
+                      Changed by {treatment.membership_discount_waived_by || "—"}
                       {treatment.membership_discount_waived_at
                         ? ` · ${new Date(treatment.membership_discount_waived_at).toLocaleString()}`
                         : ""}
@@ -449,23 +465,33 @@ export function TreatmentViewer({
                     }
                     className="h-9 shrink-0 px-4 text-xs font-bold"
                   >
-                    Restore membership discount
+                    Restore membership discount ({defaultPct}%)
                   </Button>
                 </div>
               ) : showWaiveForm ? (
                 <div className="space-y-3">
                   <div>
-                    <p className="text-sm font-bold text-foreground">Don&apos;t give membership discount</p>
+                    <p className="text-sm font-bold text-foreground">Change membership discount</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      This plan will be billed at full cost (plan discount, if any, still applies). A reason is required.
+                      Enter the membership discount % to give on this plan (0% = no membership discount). Plan discount, if any, still applies. A reason is required.
                     </p>
+                  </div>
+                  <div className="max-w-[200px]">
+                    <Input
+                      type="number"
+                      min={0}
+                      max={100}
+                      step="0.01"
+                      value={customPercent}
+                      onChange={(e) => setCustomPercent(e.target.value)}
+                      placeholder={`Discount % (default ${defaultPct}%)`}
+                    />
                   </div>
                   <Textarea
                     rows={3}
                     value={waiveReason}
                     onChange={(e) => setWaiveReason(e.target.value)}
-                    placeholder="Reason for not giving the membership discount"
-                    autoFocus
+                    placeholder="Reason for changing the membership discount"
                   />
                   <div className="flex justify-end gap-2">
                     <Button
@@ -473,25 +499,36 @@ export function TreatmentViewer({
                       onClick={() => {
                         setShowWaiveForm(false);
                         setWaiveReason("");
+                        setCustomPercent("");
                       }}
                       className="h-9 px-4 text-xs font-bold"
                     >
                       Cancel
                     </Button>
                     <Button
-                      disabled={!waiveReason.trim()}
+                      disabled={!waiveReason.trim() || !pctValid}
                       loading={updateMembershipDiscount.isPending}
                       onClick={() =>
                         updateMembershipDiscount.mutate(
-                          { id: treatment.id, waived: true, reason: waiveReason.trim() },
+                          {
+                            id: treatment.id,
+                            waived: true,
+                            reason: waiveReason.trim(),
+                            ...(pctNum > 0 ? { custom_percent: pctNum } : {}),
+                          },
                           {
                             onSuccess: () => {
-                              toast.success("Membership discount waived");
+                              toast.success(
+                                pctNum > 0
+                                  ? `Membership discount set to ${pctNum}%`
+                                  : "Membership discount waived"
+                              );
                               setShowWaiveForm(false);
                               setWaiveReason("");
+                              setCustomPercent("");
                             },
                             onError: (err: { message?: string }) =>
-                              toast.error(err?.message || "Failed to waive membership discount"),
+                              toast.error(err?.message || "Failed to change membership discount"),
                           }
                         )
                       }
@@ -506,7 +543,7 @@ export function TreatmentViewer({
                   <div>
                     <p className="text-sm font-bold text-foreground">Membership discount</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Member discount is applied to this plan. You can choose not to give it.
+                      {defaultPct}% member discount is applied to this plan. You can change it for this plan.
                     </p>
                   </div>
                   <Button
@@ -514,12 +551,13 @@ export function TreatmentViewer({
                     onClick={() => setShowWaiveForm(true)}
                     className="h-9 shrink-0 px-4 text-xs font-bold"
                   >
-                    Don&apos;t give membership discount
+                    Change membership discount %
                   </Button>
                 </div>
               )}
             </div>
-            )}
+              );
+            })()}
             {treatment.reason && (
               <div className="mt-4 p-3 bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 leading-relaxed">
                 <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">Reason for Complimentary Treatment</p>
