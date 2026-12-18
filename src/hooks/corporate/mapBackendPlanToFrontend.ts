@@ -69,6 +69,7 @@ export function mapBackendPlanToFrontend(plan: any): CorporatePlan {
           // Teeth cleaning is always hardcoded in for this benefit type on
           // the backend, so don't show it as a separately-selected chip.
           if (b.type === "COMPLIMENTARY_SESSION" && lower === "teeth cleaning") return false;
+          if (b.type === "COMPLIMENTARY_SESSION" && lower === "teeth cleaning & polishing") return false;
           return true;
         })
         .map((proc: string) => {

@@ -295,6 +295,9 @@ export const ConsultationPage: React.FC = () => {
             toothArray = [tp.tooth];
           }
 
+          // Several Full Mouth findings each map to -1; keep each tooth once.
+          toothArray = Array.from(new Set(toothArray));
+
           if (toothArray.length === 0) {
             toothArray = [-1]; // Fallback to -1 / FM
           }

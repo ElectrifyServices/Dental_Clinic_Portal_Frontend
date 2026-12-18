@@ -150,6 +150,7 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
             // Teeth cleaning is always hardcoded in for this benefit type on
             // the backend, so don't show it as a separately-selected chip.
             if (b.type === "COMPLIMENTARY_SESSION" && lower === "teeth cleaning") return false;
+            if (b.type === "COMPLIMENTARY_SESSION" && lower === "teeth cleaning & polishing") return false;
             return true;
           }).map((proc: string) => {
             const key = mapProcedureLabelToKey(proc);
@@ -328,7 +329,12 @@ export function CorporatePlanFormModal({ showForm, setShowForm, editing, onSave 
               return TREATMENT_LABELS[t] || t;
             })
           : [];
-        clinical_procedures = Array.from(new Set(["Teeth Cleaning", "Teeth Whitening", ...selected]));
+        // Cleaning + whitening are one complimentary treatment (one free session).
+        const legacy = ["teeth cleaning", "teeth whitening"];
+        clinical_procedures = Array.from(new Set([
+          "Teeth Cleaning & Polishing",
+          ...selected.filter(s => !legacy.includes(String(s).trim().toLowerCase())),
+        ]));
       }
       else if (Array.isArray(b.treatmentTypes)) {
         clinical_procedures = b.treatmentTypes.map(t => {
