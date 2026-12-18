@@ -158,23 +158,28 @@ function ModalRegistryContent() {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     toothFindingsRaw.forEach((tf: any) => {
-      if (!toothChartState[tf.tooth_number]) {
-        toothChartState[tf.tooth_number] = [];
+      // Full Mouth is stored as tooth -1; the chart and save logic use "FM".
+      const toothKey = String(tf.tooth_number) === "-1" ? "FM" : tf.tooth_number;
+      if (!toothChartState[toothKey]) {
+        toothChartState[toothKey] = [];
       }
       let mappedCond = tf.condition.toLowerCase();
       if (mappedCond === 'endo_rct') mappedCond = 'endo';
       else if (mappedCond === 'for_extraction') mappedCond = 'extract';
       else if (mappedCond === 'healthy') mappedCond = 'normal';
+      // Custom "Other" text (e.g. "Scaling") is kept as the condition itself,
+      // same as the chart stores it, so several Other findings don't collapse.
+      else if (mappedCond === 'other' && tf.other_condition) mappedCond = tf.other_condition;
 
       if (mappedCond === 'normal') {
-        const hasNonNormal = toothChartState[tf.tooth_number].some((c: string) => c !== 'normal');
-        if (!hasNonNormal && !toothChartState[tf.tooth_number].includes('normal')) {
-          toothChartState[tf.tooth_number].push('normal');
+        const hasNonNormal = toothChartState[toothKey].some((c: string) => c !== 'normal');
+        if (!hasNonNormal && !toothChartState[toothKey].includes('normal')) {
+          toothChartState[toothKey].push('normal');
         }
       } else {
-        toothChartState[tf.tooth_number] = toothChartState[tf.tooth_number].filter((c: string) => c !== 'normal');
-        if (!toothChartState[tf.tooth_number].includes(mappedCond)) {
-          toothChartState[tf.tooth_number].push(mappedCond);
+        toothChartState[toothKey] = toothChartState[toothKey].filter((c: string) => c !== 'normal');
+        if (!toothChartState[toothKey].includes(mappedCond)) {
+          toothChartState[toothKey].push(mappedCond);
         }
       }
     });
@@ -205,8 +210,9 @@ function ModalRegistryContent() {
       }
 
       const toothStrArray = toothNums.map((tn) => {
-        const key = String(tn);
-        const displayTooth = key === "-1" || key === "FM" ? "Full Mouth" : key;
+        // Full Mouth findings are loaded under the "FM" key (see toothChartState above).
+        const key = String(tn) === "-1" ? "FM" : String(tn);
+        const displayTooth = key === "FM" ? "Full Mouth" : key;
 
         const conds = availableConditionsByTooth[key] || [];
         const cond = conds.length > 0 ? conds.shift() : '';
@@ -840,6 +846,9 @@ function ModalRegistryContent() {
                   } else if (typeof tp.tooth === "number") {
                     toothArray = [tp.tooth];
                   }
+
+                  // Several Full Mouth findings each map to -1; keep each tooth once.
+                  toothArray = Array.from(new Set(toothArray));
 
                   if (toothArray.length === 0) {
                     toothArray = [-1]; // Fallback to -1 / FM

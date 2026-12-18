@@ -141,13 +141,13 @@ export function TreatmentViewer({
         if (!treatment.tooth_number) return "Tooth -";
         const parts = String(treatment.tooth_number).split(",").map(p => p.trim());
         let hasFm = false;
-        const formatted = parts.map(p => {
+        const formatted = Array.from(new Set(parts.map(p => {
           if (p === "-1" || p.toUpperCase() === "FM" || p.toUpperCase() === "FULL MOUTH") {
             hasFm = true;
             return "FM";
           }
           return p;
-        });
+        })));
         return `Tooth ${formatted.join(", ")}${hasFm ? " (Full Mouth)" : ""}`;
       })()}`}
       onClose={onClose}
@@ -203,7 +203,13 @@ export function TreatmentViewer({
                   Tooth
                 </span>
                 <span className="text-sm font-black text-foreground">
-                  {String(treatment.tooth_number) === "-1" || String(treatment.tooth_number) === "FM" ? "Full Mouth" : `#${treatment.tooth_number}`}
+                  {Array.from(new Set(
+                    String(treatment.tooth_number ?? "")
+                      .split(",")
+                      .map((p) => p.trim())
+                      .filter(Boolean)
+                      .map((p) => (p === "-1" || p.toUpperCase() === "FM" || p.toUpperCase() === "FULL MOUTH" ? "Full Mouth" : `#${p}`)),
+                  )).join(", ") || "—"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
